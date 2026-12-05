@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Mantém a Vercel como destino principal e também gera um artefato
+  // autocontido para uma futura execução em ECS/EC2 ou outro provedor.
+  output: "standalone",
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "randomuser.me" },

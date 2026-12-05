@@ -1,7 +1,7 @@
 @startchen Denguinhos_DER_07_clientes_organizacao
 left to right direction
 ' Tenant = cliente_id; município é geografia, secretaria é unidade organizacional.
-entity "Cliente" as Client {
+entity "Prefeitura" as Client {
 }
 entity "Município (geografia)" as City {
 }
@@ -11,7 +11,7 @@ entity "Unidade organizacional" as Unit {
 }
 entity "Vínculo usuário [ref]" as Mem {
 }
-entity "Lotação" as Lot {
+entity "Alocacao usuario" as Lot {
 }
 entity "Concessão papel [ref]" as Grant {
 }
@@ -21,7 +21,7 @@ entity "Módulo do cliente" as CM {
 }
 entity "Módulo da unidade" as UM {
 }
-entity "Configuração versão" as Config {
+entity "Versão configuração municipal" as Config {
 }
 entity "Compartilhamento autorizado" as Share {
 }
@@ -45,11 +45,11 @@ relationship "Vincula usuário" as R05 {
 }
 R05 -(0,N)- Client
 R05 -(1,1)- Mem
-relationship "Possui lotação" as R06 {
+relationship "Possui alocação" as R06 {
 }
 R06 -(0,N)- Mem
 R06 -(1,1)- Lot
-relationship "Recebe lotação" as R07 {
+relationship "Recebe alocação" as R07 {
 }
 R07 -(0,N)- Unit
 R07 -(1,1)- Lot

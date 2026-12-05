@@ -5,7 +5,7 @@ left to right direction
 ' Atributos e restrições de implementação: dicionario_entidades.md e README.md.
 entity "Vinculo usuario [ref]" as Mem {
 }
-entity "Territorio [ref]" as Ter {
+entity "Unidade territorial [ref]" as Ter {
 }
 entity "Previsao territorial [ref]" as Pred {
 }

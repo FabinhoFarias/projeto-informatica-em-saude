@@ -3,7 +3,7 @@ left to right direction
 ' Entidades em retângulos; relacionamentos em losangos; cardinalidades min–máx.
 ' Cada cardinalidade indica a participação da entidade ligada naquele relacionamento.
 ' Atributos e restrições de implementação: dicionario_entidades.md e README.md.
-entity "Visita revisao [ref]" as Rev {
+entity "Visita [ref]" as Rev {
 }
 entity "Vinculo usuario [ref]" as Mem {
 }

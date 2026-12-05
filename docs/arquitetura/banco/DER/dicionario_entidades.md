@@ -1,55 +1,68 @@
 # Dicionário preliminar de entidades — multiclientes
 
-**Revisão:** 27/10/2026. Tenant = `cliente_id`; prefeitura é a organização cliente, secretaria/departamento/setor são unidades organizacionais. `municipio_id` serve à localização e aos códigos geográficos. As entidades identificadas por `[ref]` nos diagramas são as mesmas definições abaixo.
+**Revisão:** 04/12/2026. Hierarquia: plataforma → prefeitura → secretaria → usuários vinculados → dados operacionais. Cada prefeitura contratante pertence a uma plataforma e possui várias secretarias (Saúde, Obras etc.). Município é referência geográfica, não autorização de acesso.
 
-Todas as tabelas operacionais têm `cliente_id NOT NULL`, mesmo quando herdado do agregado. As exceções globais são `usuario`, `municipio`, `permissao` e `modulo`; `cliente` é a própria raiz do isolamento. `prefeitura` usa a PK do cliente como FK. Papéis e cadastros de pessoas pertencem ao cliente, não são compartilhados globalmente.
+Registros operacionais possuem prefeitura_id obrigatório. A plataforma é derivada da prefeitura. FKs compostas por prefeitura e RLS impedem referências e leituras entre prefeituras/plataformas. Secretaria tem identidade própria; unidades internas pertencem a uma secretaria. Usuarios são identidades globais e participam por vinculo_usuario, alocacao_usuario e concessao_papel; um usuário pode trabalhar em várias secretarias mediante concessões independentes e vigentes.
 
-FKs de dados operacionais usam o par `(cliente_id, id_referenciado)`; unidade, vínculo de usuário e referências de origem também devem pertencer ao mesmo cliente. Dados de uma unidade não são automaticamente visíveis às outras. Consulte as regras de isolamento e compartilhamento no [guia do banco](README.md).
+Imóveis, quarteirões e geometrias são cadastros municipais, sem duplicação por secretaria ou usuário. Visitas, amostras e demais operações mantêm unidade responsável e autor; a secretaria responsável deriva da unidade. A hierarquia expressa autorização, não propriedade pessoal dos registros: desligar um usuário preserva o histórico municipal.
 
-Os atributos indicam um esboço lógico; catálogos, relações históricas e decisões de acesso exigem refinamento físico antes de migrations. Os requisitos continuam no documento principal.
+Por padrão, secretaria só consulta operações sob seu escopo. Obras pode receber leitura de mapas, coordenadas e cadastro territorial por permissões específicas; isso não autoriza prontuários, moradores, visitas ou resultados laboratoriais. compartilhamento_autorizado define secretarias de origem/destino, recurso, registros, campos, finalidade, aprovação e vigência. Unidades informadas devem pertencer às respectivas secretarias e à mesma prefeitura. Nunca há compartilhamento implícito entre plataformas ou prefeituras.
 
+Na implementação física, exigir FK composta (prefeitura_id, secretaria_id, unidade_id) para unidades escopadas e validar alocações/concessões ativas. API e RLS extraem o contexto autorizado da sessão, validam plataforma/prefeitura/secretaria e negam por padrão. Catálogos globais usuario, municipio, permissao e modulo não concedem acesso municipal. Estas regras documentadas ainda precisam de schema e políticas na API/banco.
 
 ## Clientes e estrutura organizacional
 
 
-### `cliente`
+### `plataforma`
 
 ```text
 id : uuid PK
-tipo : PREFEITURA (demais tipos dependem de habilitação)
-nome / status / fuso_horario / criado_em
+codigo : text
+nome / status / criado_em
+UNIQUE(codigo)
 ```
 
+### `secretaria`
+
+```text
+id : uuid PK
+prefeitura_id : uuid FK obrigatório
+nome / identificador_institucional / status / criado_em
+codigo : text
+UNIQUE(prefeitura_id, codigo)
+```
 
 ### `prefeitura`
 
 ```text
-cliente_id : uuid PK, FK cliente
+id : uuid PK
+plataforma_id : uuid FK obrigatório
 municipio_id : uuid FK município (geografia)
-nome_oficial / identificador_institucional opcional
-UNIQUE(cliente_id); identidade contratual não deriva do código IBGE
+nome_oficial / identificador_institucional / status / fuso_horario / criado_em
+UNIQUE(plataforma_id, id)
 ```
-
 
 ### `unidade_organizacional`
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
-unidade_pai_id : uuid FK opcional no mesmo cliente
-tipo : SECRETARIA / DEPARTAMENTO / SETOR / OUTRA
+prefeitura_id : uuid FK obrigatório
+unidade_pai_id : uuid FK opcional na mesma prefeitura
+secretaria_id : uuid FK obrigatório
+tipo : DEPARTAMENTO / SETOR / OUTRA
 codigo / nome / status / inicio / fim
-UNIQUE(cliente_id, codigo); impedir ciclos de subordinação
+UNIQUE(prefeitura_id, codigo); impedir ciclos de subordinação
 ```
 
 
-### `lotacao`
+### `alocacao_usuario`
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 vinculo_usuario_id : uuid FK
-unidade_id : uuid FK
+secretaria_id : uuid FK obrigatório
+unidade_id : uuid FK opcional na mesma secretaria
 inicio / fim / status
 vínculo não concede papéis ou acesso automaticamente
 ```
@@ -64,14 +77,14 @@ nome / versao_contrato; catálogo de capacidades técnicas
 ```
 
 
-### `cliente_modulo`
+### `prefeitura_modulo`
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 modulo_id : uuid FK
 status / inicio / fim
-UNIQUE(cliente_id, modulo_id, inicio)
+UNIQUE(prefeitura_id, modulo_id, inicio)
 ```
 
 
@@ -79,23 +92,23 @@ UNIQUE(cliente_id, modulo_id, inicio)
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
-cliente_modulo_id : uuid FK
+prefeitura_id : uuid FK obrigatório
+prefeitura_modulo_id : uuid FK
 unidade_id : uuid FK
 status / inicio / fim
 habilitação na unidade requer módulo habilitado no cliente
 ```
 
 
-### `configuracao_versao`
+### `versao_configuracao_municipal`
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
-unidade_id : uuid FK opcional; nulo = configuração do cliente
+prefeitura_id : uuid FK obrigatório
+unidade_id : uuid FK opcional; nulo = configuração da prefeitura
 modulo_id : uuid FK
 chave / versao / parametros validados / vigencia
-autor_id / aprovador_id : FK vínculo do cliente
+autor_id / aprovador_id : FK vínculo da prefeitura
 resolução de configuração por escopo explícita, sem vazamento de unidade
 ```
 
@@ -104,9 +117,11 @@ resolução de configuração por escopo explícita, sem vazamento de unidade
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 unidade_origem_id : uuid FK
-unidade_destino_id : uuid FK no mesmo cliente
+unidade_destino_id : uuid FK na mesma prefeitura
+secretaria_origem_id : uuid FK obrigatório
+secretaria_destino_id : uuid FK obrigatório
 tipo_recurso / escopo_registros / campos_permitidos / finalidade
 aprovador_id : uuid FK vínculo autorizado
 inicio / fim / estado / motivo_revogacao
@@ -140,10 +155,10 @@ ativo : boolean
 
 ```text
 id : uuid PK
-cliente_id : uuid FK
+prefeitura_id : uuid FK
 usuario_id : uuid FK
 inicio / fim : timestamptz
-UNIQUE(cliente_id, usuario_id, inicio); histórico de participação
+UNIQUE(prefeitura_id, usuario_id, inicio); histórico de participação
 status / vinculo_institucional
 ```
 
@@ -152,8 +167,8 @@ status / vinculo_institucional
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
-codigo : text; UNIQUE(cliente_id, codigo)
+prefeitura_id : uuid FK obrigatório
+codigo : text; UNIQUE(prefeitura_id, codigo)
 ```
 
 
@@ -161,13 +176,14 @@ codigo : text; UNIQUE(cliente_id, codigo)
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 vinculo_usuario_id : uuid FK
 papel_id : uuid FK
+secretaria_id : uuid FK obrigatório
 territorio_id : uuid FK opcional
 inicio / fim : timestamptz
 unidade_id : uuid FK opcional; nulo = escopo cliente autorizado, não acesso irrestrito
-finalidade; lotacao ativa ou compartilhamento explícito
+finalidade; alocação ativa ou compartilhamento explícito
 ```
 
 
@@ -183,38 +199,59 @@ codigo : text UK
 
 ```text
 papel_id : uuid PK, FK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 permissao_id : uuid PK, FK
 ```
 
 
-### `territorio`
+### `unidade_territorial`
 
 ```text
 id : uuid PK
-cliente_id : uuid FK
-tipo : bairro/distrito/area/quarteirao/lado/localidade; catálogo por cliente
+prefeitura_id : uuid FK
+tipo : bairro/distrito/area/quarteirao/lado/localidade; catálogo por prefeitura
 codigo_local : text
 municipio_id : uuid FK geográfica; não é chave do tenant
 ```
 
-
-### `territorio_versao`
+### `bairro`
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
+municipio_id : uuid FK município
+codigo / nome / geometria / status
+UNIQUE(prefeitura_id, codigo)
+```
+
+### `quarteirao`
+
+```text
+id : uuid PK
+prefeitura_id : uuid FK obrigatório
+bairro_id : uuid FK obrigatório; pertence ao mesmo município e prefeitura
+codigo_numero : int
+geometria / status
+UNIQUE(prefeitura_id, bairro_id, codigo_numero)
+```
+
+
+### `versao_unidade_territorial`
+
+```text
+id : uuid PK
+prefeitura_id : uuid FK obrigatório
 territorio_id : uuid FK
 versao : int
 nome / geometria / vigencia
 ```
 
 
-### `vinculo_territorial`
+### `relacao_unidade_territorial`
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 origem_versao_id : uuid FK
 destino_versao_id : uuid FK
 tipo_relacao / inicio / fim
@@ -225,17 +262,20 @@ tipo_relacao / inicio / fim
 
 ```text
 id : uuid PK
-cliente_id : uuid FK
+prefeitura_id : uuid FK
+municipio_id : uuid FK município
+bairro_id : uuid FK obrigatório
+quarteirao_id : uuid FK obrigatório
 codigo_local : text
 origem_cadastro : text
 ```
 
 
-### `imovel_versao`
+### `versao_cadastro_imovel`
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 imovel_id : uuid FK
 versao : int
 logradouro / numero / complemento
@@ -244,11 +284,11 @@ municipio_id : uuid FK geográfica; unidade de origem quando necessário
 ```
 
 
-### `imovel_territorio`
+### `classificacao_territorial_imovel`
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 imovel_versao_id : uuid FK
 territorio_versao_id : uuid FK
 tipo_vinculo : text
@@ -259,7 +299,7 @@ tipo_vinculo : text
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 codigo / versao / regras_campos
 vigencia / periodicidade
 ```
@@ -269,7 +309,7 @@ vigencia / periodicidade
 
 ```text
 id : uuid PK
-cliente_id : uuid FK
+prefeitura_id : uuid FK
 periodo_inicio / periodo_fim
 regra_calendario_versao
 ```
@@ -279,7 +319,7 @@ regra_calendario_versao
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 unidade_responsavel_id : uuid FK obrigatório
 ciclo_id : uuid FK opcional
 modalidade_versao_id : uuid FK
@@ -293,7 +333,7 @@ status / periodo
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 planejamento_id : uuid FK
 responsavel_id : uuid FK
 inicio / fim
@@ -304,7 +344,7 @@ inicio / fim
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 planejamento_id : uuid FK
 imovel_id : uuid FK
 sequencia_percurso : int opcional
@@ -317,7 +357,7 @@ estrato / origem_selecao
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 unidade_responsavel_id : uuid FK obrigatório
 responsavel_id : uuid FK
 data_atividade : date
@@ -329,29 +369,21 @@ status_entrega : text
 
 ```text
 id : uuid PK gerado offline
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 imovel_id : uuid FK
 retorno_de_visita_id : uuid FK opcional
-```
-
-
-### `visita_revisao`
-
-```text
-id : uuid PK
-cliente_id : uuid FK obrigatório
-visita_id : uuid FK
-revisao : int
-imovel_versao_id : uuid FK
+ciclo_id : uuid FK obrigatório
 jornada_id : uuid FK
 item_planejamento_id : uuid FK opcional
 modalidade_versao_id : uuid FK
 autor_id / digitador_id : uuid FK
-data_atividade / lancada_em
+datas_tentativas : date[] — datas de todas as tentativas no ciclo
+data_ultima_tentativa : date
+lancada_em : timestamptz
 acesso / origem / status_conteudo
 posicao / origem_posicao / precisao
 observacoes / motivo_correcao
-unidade_responsavel_id : uuid FK obrigatório, coerente com agregado de origem
+UNIQUE(prefeitura_id, imovel_id, ciclo_id, autor_id)
 ```
 
 
@@ -359,7 +391,7 @@ unidade_responsavel_id : uuid FK obrigatório, coerente com agregado de origem
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 visita_origem_id : uuid FK
 visita_resolucao_id : uuid FK opcional
 motivo / estado / prazo
@@ -370,7 +402,7 @@ motivo / estado / prazo
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 operation_uuid : uuid
 visita_id : uuid FK
 vinculo_usuario_id : uuid FK
@@ -383,7 +415,7 @@ status / recebida_em / resultado
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 codigo : A1/A2/B/C/D1/D2/E
 versao / descricao / vigencia
 ```
@@ -393,14 +425,14 @@ versao / descricao / vigencia
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
-visita_revisao_id : uuid FK
+prefeitura_id : uuid FK obrigatório
+visita_id : uuid FK
 categoria_versao_id : uuid FK
 modo : individual/quantitativo
 referencia_local : text opcional
 qtd_encontrados / inspecionados
 qtd_positivos / metodo_positividade
-unidade_responsavel_id : uuid FK obrigatório, coerente com agregado de origem
+
 ```
 
 
@@ -408,11 +440,11 @@ unidade_responsavel_id : uuid FK obrigatório, coerente com agregado de origem
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
-visita_revisao_id : uuid FK
+prefeitura_id : uuid FK obrigatório
+visita_id : uuid FK
 tipo_acao : text
 realizada_em : timestamptz
-unidade_responsavel_id : uuid FK obrigatório, coerente com agregado de origem
+
 ```
 
 
@@ -420,7 +452,7 @@ unidade_responsavel_id : uuid FK obrigatório, coerente com agregado de origem
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 acao_id : uuid FK
 observacao_id : uuid FK opcional
 qtd_alvos / tipo_alvo
@@ -431,7 +463,7 @@ qtd_alvos / tipo_alvo
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 codigo / nome / versao
 unidade_consumo / vigencia
 ```
@@ -441,7 +473,7 @@ unidade_consumo / vigencia
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 unidade_responsavel_id : uuid FK obrigatório
 produto_versao_id : uuid FK
 preparada_em / volume_calda / unidade
@@ -453,12 +485,12 @@ referencia_lote : text opcional
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 acao_id : uuid FK
 produto_versao_id : uuid FK
 carga_id : uuid FK opcional
 quantidade_consumida / unidade
-unidade_responsavel_id : uuid FK obrigatório, coerente com agregado de origem
+
 ```
 
 
@@ -466,12 +498,12 @@ unidade_responsavel_id : uuid FK obrigatório, coerente com agregado de origem
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
-visita_revisao_id : uuid FK
+prefeitura_id : uuid FK obrigatório
+visita_id : uuid FK
 observacao_id : uuid FK opcional
 codigo_fonte / coletor_id : FK
 coletada_em / estado
-unidade_responsavel_id : uuid FK obrigatório, coerente com agregado de origem
+
 ```
 
 
@@ -479,7 +511,7 @@ unidade_responsavel_id : uuid FK obrigatório, coerente com agregado de origem
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 codigo_local : text opcional
 tipo / origem
 ```
@@ -489,7 +521,7 @@ tipo / origem
 
 ```text
 amostra_id : uuid PK, FK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 recipiente_id : uuid PK, FK
 ```
 
@@ -498,7 +530,7 @@ recipiente_id : uuid PK, FK
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 amostra_id : uuid FK
 estado / ocorrido_em
 responsavel_id : uuid FK
@@ -510,12 +542,12 @@ motivo : text opcional
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 amostra_id : uuid FK
 versao / metodo / conclusao
 analisado_em / responsavel_id : FK
 substitui_resultado_id : uuid FK opcional
-unidade_responsavel_id : uuid FK obrigatório, coerente com agregado de origem
+unidade_responsavel_id : uuid FK obrigatório; laboratório executor, distinto da unidade de origem
 ```
 
 
@@ -523,7 +555,7 @@ unidade_responsavel_id : uuid FK obrigatório, coerente com agregado de origem
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 resultado_id : uuid FK
 especie / fase / quantidade
 ```
@@ -533,7 +565,7 @@ especie / fase / quantidade
 
 ```text
 id : uuid PK
-cliente_id : uuid FK
+prefeitura_id : uuid FK
 unidade_responsavel_id : uuid FK obrigatório
 tipo : diaria/semanal/mensal/ciclo
 periodo / data_corte / filtros
@@ -546,9 +578,8 @@ status / aprovador_id : FK opcional
 
 ```text
 consolidacao_id : uuid PK, FK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 visita_id : uuid PK, FK
-visita_revisao_id : uuid FK
 ```
 
 
@@ -556,7 +587,7 @@ visita_revisao_id : uuid FK
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 consolidacao_id : uuid FK
 metrica / dimensoes / unidade
 valor / qualidade
@@ -567,7 +598,7 @@ valor / qualidade
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 consolidacao_id : uuid FK
 autor_id : uuid FK
 tipo / motivo / ocorrido_em
@@ -578,7 +609,7 @@ tipo / motivo / ocorrido_em
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 consolidacao_id : uuid FK
 modelo_versao / versao
 object_key / checksum / emitido_em
@@ -590,7 +621,7 @@ assinatura_estado
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 documento_id : uuid FK
 destino / protocolo
 status / enviado_em / resposta
@@ -601,7 +632,7 @@ status / enviado_em / resposta
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 autor_id : uuid FK
 consolidacao_id : uuid FK opcional
 previsao_id : uuid FK opcional
@@ -613,9 +644,9 @@ orientacao / registrada_em
 
 ```text
 id : uuid PK
-cliente_id : uuid FK
+prefeitura_id : uuid FK
 unidade_responsavel_id : uuid FK obrigatório
-visita_revisao_id : uuid FK opcional
+visita_id : uuid FK opcional
 tipo / descricao / sigilo
 local / geometria opcional
 autor_id : uuid FK
@@ -627,7 +658,7 @@ status / registrada_em
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 decisao_id : uuid FK opcional
 ocorrencia_id : uuid FK opcional
 visita_origem_id : uuid FK opcional
@@ -641,7 +672,7 @@ prioridade / estado
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 tarefa_id : uuid FK
 autor_id : uuid FK
 tipo / ocorrido_em / motivo
@@ -653,7 +684,7 @@ visita_executada_id : uuid FK opcional
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 ocorrencia_id : uuid FK
 unidade_destino_id : uuid FK opcional; destino interno
 contrato_dados_versao / protocolo
@@ -666,7 +697,7 @@ orgao_externo_destino / contrato; não criar secretaria em outro cliente para si
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 encaminhamento_id : uuid FK
 autor_id : uuid FK
 estado / motivo / ocorrido_em
@@ -677,8 +708,8 @@ estado / motivo / ocorrido_em
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
-visita_revisao_id : uuid FK opcional
+prefeitura_id : uuid FK obrigatório
+visita_id : uuid FK opcional
 ocorrencia_id : uuid FK opcional
 object_key / checksum / tipo_mime
 autor_id : uuid FK
@@ -691,7 +722,7 @@ original_id : uuid FK opcional
 
 ```text
 id : uuid PK
-cliente_id : uuid FK
+prefeitura_id : uuid FK
 unidade_responsavel_id : uuid FK obrigatório
 nome / sistema / contrato_versao
 finalidade / campos_autorizados
@@ -702,7 +733,7 @@ finalidade / campos_autorizados
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 fonte_id : uuid FK
 checksum / competencia / schema_versao
 status / recebido_em / qualidade
@@ -713,7 +744,7 @@ status / recebido_em / qualidade
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 fonte_id : uuid FK
 imovel_id : uuid FK opcional
 territorio_id : uuid FK opcional
@@ -725,7 +756,7 @@ codigo_externo / vigencia
 
 ```text
 id : uuid PK
-cliente_id : uuid FK
+prefeitura_id : uuid FK
 nome / identificadores_restritos
 ```
 
@@ -734,7 +765,7 @@ nome / identificadores_restritos
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 pessoa_id : uuid FK
 fonte_id : uuid FK
 registro_externo / atualizado_em
@@ -745,7 +776,7 @@ registro_externo / atualizado_em
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 pessoa_id : uuid FK
 imovel_id : uuid FK
 fonte_id : uuid FK
@@ -758,7 +789,7 @@ confirmado_por_id : uuid FK opcional
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 lote_id : uuid FK
 pessoa_id : uuid FK opcional
 codigo_externo / agravo / tipo_evento
@@ -772,7 +803,7 @@ unidade_responsavel_id : uuid FK obrigatório, coerente com agregado de origem
 
 ```text
 id : uuid PK
-cliente_id : uuid FK
+prefeitura_id : uuid FK
 unidade_responsavel_id : uuid FK obrigatório
 esquema_features_versao / checksum
 periodo / regras_transformacao
@@ -784,7 +815,7 @@ object_key / criado_em
 
 ```text
 dataset_id : uuid PK, FK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 lote_id : uuid PK, FK
 ```
 
@@ -793,7 +824,7 @@ lote_id : uuid PK, FK
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 unidade_responsavel_id : uuid FK obrigatório
 dataset_treino_id : uuid FK
 algoritmo / versao / metricas
@@ -806,7 +837,7 @@ status / aprovado_em
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 modelo_versao_id : uuid FK
 dataset_id : uuid FK
 tipo : inferencia/calibracao/validacao
@@ -818,7 +849,7 @@ status / iniciado_em / concluido_em
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 execucao_id : uuid FK
 territorio_versao_id : uuid FK
 agravo / semana_alvo / horizonte
@@ -833,7 +864,7 @@ unidade_responsavel_id : uuid FK obrigatório, coerente com agregado de origem
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 unidade_responsavel_id : uuid FK obrigatório
 autor_id : uuid FK
 execucao_base_id : uuid FK
@@ -846,7 +877,7 @@ resultado / criado_em
 
 ```text
 id : uuid PK
-cliente_id : uuid FK
+prefeitura_id : uuid FK
 unidade_responsavel_id : uuid FK obrigatório
 territorio_id : uuid FK opcional
 modo : restrito/compartilhado
@@ -859,7 +890,7 @@ responsavel_id : uuid FK
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 politica_id : uuid FK
 vinculo_usuario_id : uuid FK
 ```
@@ -869,7 +900,7 @@ vinculo_usuario_id : uuid FK
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 unidade_responsavel_id : uuid FK obrigatório
 responsavel_id : uuid FK
 politica_id : uuid FK
@@ -882,7 +913,7 @@ fuso / dias_semana / ativa
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 agenda_id : uuid FK
 hora_local : time
 ```
@@ -892,7 +923,7 @@ hora_local : time
 
 ```text
 agenda_id : uuid PK, FK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 vinculo_usuario_id : uuid PK, FK
 ```
 
@@ -901,7 +932,7 @@ vinculo_usuario_id : uuid PK, FK
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 horario_agenda_id : uuid FK
 destinatario_id : uuid FK
 politica_id : uuid FK
@@ -915,7 +946,7 @@ lida_em / status / erro
 
 ```text
 id : uuid PK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 decisao_id : uuid FK
 entrega_id : uuid FK opcional
 autor_id : uuid FK
@@ -927,7 +958,19 @@ mensagem / enviada_em
 
 ```text
 comunicacao_id : uuid PK, FK
-cliente_id : uuid FK obrigatório
+prefeitura_id : uuid FK obrigatório
 vinculo_usuario_id : uuid PK, FK
 disponibilizada_em / lida_em
 ```
+
+## Restrições da revisão de normalização
+
+- A data e a unidade da revisão de visita derivam exclusivamente da jornada vinculada. Uma correção troca a jornada na nova revisão, sem editar a jornada histórica.
+- Depósitos, ações, aplicações e amostras herdam a unidade de origem pela visita/jornada. RLS deve consultar esse caminho; prefeitura_id permanece obrigatório em todas as tabelas operacionais.
+- O laboratório executor permanece no resultado; movimentos registram custódia e responsável.
+- UNIQUE(prefeitura_id, operation_uuid) em operacao_sync.
+- UNIQUE(prefeitura_id, resultado_id, especie, fase) em contagem_especime.
+- UNIQUE(prefeitura_id, imovel_versao_id, territorio_versao_id, tipo_vinculo) em imovel_territorio.
+- UNIQUE(prefeitura_id, imovel_id, versao), UNIQUE(prefeitura_id, territorio_id, versao) e UNIQUE(prefeitura_id, imovel_id, jornada_id, autor_id) em visita.
+- Em observacao_deposito, índice único parcial por prefeitura/revisão/categoria quando modo = quantitativo. No modo individual, referência local obrigatória e única na revisão/categoria.
+- JSONs de configuração e snapshots exigem schema e versão. Elementos com identidade própria exigem relações filhas quando seus contratos forem definidos.

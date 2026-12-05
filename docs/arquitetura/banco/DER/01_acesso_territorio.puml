@@ -17,19 +17,23 @@ entity "Permissao" as Perm {
 }
 entity "Papel permissao" as RP {
 }
-entity "Territorio" as Ter {
+entity "Unidade territorial" as Ter {
 }
-entity "Territorio versao" as TV {
+entity "Bairro" as Bairro {
 }
-entity "Vinculo territorial" as Link {
+entity "Quarteirao" as Quarteirao {
+}
+entity "Versao unidade territorial" as TV {
+}
+entity "Relacao unidade territorial" as Link {
 }
 entity "Imovel" as Im {
 }
-entity "Imovel versao" as IV {
+entity "Versao cadastro imovel" as IV {
 }
-entity "Imovel territorio" as IT {
+entity "Classificacao territorial imovel" as IT {
 }
-entity "Cliente / prefeitura" as Client {
+entity "Prefeitura" as Client {
 }
 entity "Unidade organizacional [ref]" as Unit {
 }

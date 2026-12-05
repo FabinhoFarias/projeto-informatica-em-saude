@@ -1,6 +1,20 @@
 # Modelo consolidado do banco — Denguinhos
 
-**Revisão:** 27/10/2026. Base: [requisitos v2.2](../../documento_de_requisitos.md), diagramas e dicionário em `DER/`.
+## Mapeamento vigente de contratação e isolamento
+
+A hierarquia é **plataforma → prefeitura → secretaria → usuários vinculados → dados operacionais**. A entidade organização foi removida. Cada prefeitura contrata uma plataforma e pode manter várias secretarias. A entidade secretaria é explícita e suas unidades internas representam departamentos e setores. Vínculos, lotações e concessões permitem participação de um usuário em mais de uma secretaria, sem acesso automático.
+
+Imóveis e territórios são cadastros municipais reutilizáveis. Obras pode consultar mapas e coordenadas conforme suas permissões, sem receber os registros restritos de Saúde. Compartilhamento entre secretarias exige recurso, campos, finalidade, aprovação e vigência. Dados operacionais mantêm prefeitura e unidade responsável; a secretaria deriva dessa unidade. A autoria pelo usuário não substitui a responsabilidade institucional.
+
+FKs municipais, consistência entre unidade/secretaria e políticas RLS deverão garantir isolamento entre prefeituras e plataformas e restringir as operações por secretaria. Esta revisão atualiza o modelo lógico, não aplica migrations nem autorização na API existente. O dicionário vigente detalha as regras.
+
+Edite modelo_completo.puml e execute `npm run der:watch` para regenerar HTML/SVG ao salvar ou `npm run der:render` uma vez. A consolidação com --force substitui edições diretas e requer conciliar o PUML com o dicionário e visões modulares.
+
+O restante desta página registra a revisão histórica anterior; para hierarquia e isolamento prevalecem esta seção e o dicionário vigente.
+
+**Revisão:** 04/12/2026. Base: requisitos, diagramas e dicionário em `DER/`.
+
+Revisão de normalização aplicada: **79 entidades, 581 atributos e 231 relacionamentos**. Foram removidas seis colunas redundantes: data e unidade da revisão de visita e unidade de depósitos, ações, aplicações e amostras. Esses valores derivam da jornada da visita. A unidade do laboratório executor permanece independente. As regras de unicidade e derivação estão no dicionário e em [revisao-normalizacao.md](revisao-normalizacao.md).
 
 O arquivo único para revisar o banco é [modelo_completo.puml](modelo_completo.puml). Ele reúne **79 entidades**, seus atributos, chaves identificadas, referências e relacionamentos em notação de Chen. As entidades repetidas como `[ref]` nas visões por domínio aparecem uma única vez.
 

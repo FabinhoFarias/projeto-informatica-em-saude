@@ -18,6 +18,14 @@ const edges = [...source.matchAll(/^(REL_\d+) -\((\d+,(?:\d+|N))\)- (\w+)$/gm)]
 const ids = new Set(entities.map((e) => e.id));
 if (ids.size !== entities.length || !entities.length) throw new Error('Entidades ausentes ou duplicadas.');
 if (edges.length !== relationships.length * 2 || edges.some((e) => !ids.has(e.entity))) throw new Error('Relacionamento inválido.');
+const adjacency = Object.fromEntries(entities.map((e) => [e.id, []]));
+for (const relationship of relationships) {
+  const pair = edges.filter((edge) => edge.relation === relationship.id);
+  if (pair.length === 2) {
+    adjacency[pair[0].entity].push({ id: pair[1].entity, relationship: relationship.label });
+    adjacency[pair[1].entity].push({ id: pair[0].entity, relationship: relationship.label });
+  }
+}
 const html = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const dot = ['graph Banco {',
   'graph [rankdir=LR, bgcolor="white", nodesep=0.20, ranksep=0.65, pad=0.30, splines=polyline, nslimit=2, nslimit1=2];',
@@ -48,11 +56,17 @@ console.log(`${entities.length} entidades, ${entities.reduce((n, e) => n + e.att
 const viewerScript = String.raw`
 const svg = document.querySelector('#canvas svg');
 const full = svg.getAttribute('viewBox').split(/\s+/).map(Number);
+const adjacency = ${JSON.stringify(adjacency)};
+const modelEntities = ${JSON.stringify(entities)};
+const modelEdges = ${JSON.stringify(edges)};
+const entityLabels = ${JSON.stringify(Object.fromEntries(entities.map((e) => [e.id, e.label])))};
 let current = [...full];
 let drag;
 const nodes = [...svg.querySelectorAll('g.node')].filter(n => n.querySelector('title')?.textContent.startsWith('E_'));
 const input = document.querySelector('#search');
 const results = document.querySelector('#results');
+const related = document.querySelector('#related');
+const relatedButton = document.querySelector('#show-related');
 function setView(box) { current = box; svg.setAttribute('viewBox', box.join(' ')); }
 function point(x,y) { return new DOMPoint(x,y).matrixTransform(svg.getScreenCTM().inverse()); }
 function zoom(factor, anchor) {
@@ -61,8 +75,16 @@ function zoom(factor, anchor) {
   setView([anchor.x+(current[0]-anchor.x)*factor, anchor.y+(current[1]-anchor.y)*factor,current[2]*factor,current[3]*factor]);
 }
 function focus(node) {
-  nodes.forEach(n => n.classList.remove('selected'));
-  node.classList.add('selected');
+  svg.querySelectorAll('.selected').forEach(n => n.classList.remove('selected'));
+  const id = node.querySelector('title').textContent;
+  const entity = modelEntities.find(e => e.id === id);
+  const relationIds = modelEdges.filter(e => e.entity === id).map(e => e.relation);
+  const highlighted = new Set([id, ...entity.attributes.map(a => a.id), ...relationIds]);
+  modelEdges.filter(e => relationIds.includes(e.relation)).forEach(e => highlighted.add(e.entity));
+  svg.querySelectorAll('g.node, g.edge').forEach(element => {
+    const title = element.querySelector('title')?.textContent ?? '';
+    if (highlighted.has(title) || (title.includes('--') && title.split('--').every(part => highlighted.has(part)))) element.classList.add('selected');
+  });
   const b=node.getBBox();
   const m=svg.getCTM().inverse().multiply(node.getCTM());
   const a=new DOMPoint(b.x,b.y).matrixTransform(m);
@@ -71,6 +93,18 @@ function focus(node) {
   const ratio=document.querySelector('#canvas').clientHeight/document.querySelector('#canvas').clientWidth;
   setView([(a.x+z.x)/2-width/2,(a.y+z.y)/2-width*ratio/2,width,width*ratio]);
   document.querySelector('#selected').textContent=node.querySelector('title').textContent.slice(2);
+}
+function renderRelated(id) {
+  const items = adjacency['E_'+id] ?? [];
+  related.replaceChildren(); relatedButton.hidden = items.length === 0;
+  relatedButton.textContent = items.length ? 'Ver entidades relacionadas ('+items.length+')' : 'Nenhuma entidade relacionada';
+  for (const item of items) {
+    const button = document.createElement('button'); button.type='button'; button.className='related-item';
+    button.textContent = (entityLabels[item.id] ?? item.id.slice(2)) + ' — ' + item.relationship;
+    button.addEventListener('click', () => { const target=nodes.find(n=>n.querySelector('title').textContent===item.id); if(target) focus(target); });
+    related.append(button);
+  }
+  related.hidden = true;
 }
 function refresh() {
   const query=input.value.toLowerCase().trim();
@@ -97,10 +131,11 @@ refresh();
 const viewer = `<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Denguinhos — banco consolidado</title>
 <style>
+[hidden]{display:none!important}g.selected ellipse,g.selected polygon{fill:#d1fae5!important;stroke:#047857!important;stroke-width:2!important}g.selected path{stroke:#047857!important;stroke-width:2!important}g.selected text{fill:#065f46!important}
 *{box-sizing:border-box}body{margin:0;font:14px Arial,sans-serif;color:#172033;background:#fff;height:100dvh;display:grid;grid-template-columns:280px 1fr;grid-template-rows:auto 1fr}
 header{grid-column:1/-1;padding:14px 18px;border-bottom:1px solid #dbe1e8;display:flex;gap:18px;align-items:center;flex-wrap:wrap}h1{font-size:18px;margin:0}header p{margin:0;font-size:12px;color:#475569}.controls{display:flex;gap:6px;margin-left:auto}button{cursor:pointer;font:inherit;background:#fff;border:1px solid #cbd5e1;padding:8px 12px;color:inherit}button:hover,button:focus-visible{background:#eff6ff;outline:2px solid #2563eb;outline-offset:-2px}
-aside{border-right:1px solid #dbe1e8;display:flex;flex-direction:column;padding:12px;min-height:0;gap:10px}input{font:inherit;padding:10px;border:1px solid #94a3b8;width:100%}label{font-weight:bold}#results{overflow:auto;display:flex;flex-direction:column;gap:4px}#results button{text-align:left;font-size:12px;overflow-wrap:anywhere}#count,#selected{font-size:12px;color:#475569;overflow-wrap:anywhere}#canvas{overflow:hidden;min-width:0;min-height:0}#canvas svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab}g.selected polygon{fill:#dbeafe;stroke:#1d4ed8;stroke-width:3}#canvas svg:active{cursor:grabbing}a{color:#1d4ed8}
+aside{border-right:1px solid #dbe1e8;display:flex;flex-direction:column;padding:12px;min-height:0;gap:10px}input{font:inherit;padding:10px;border:1px solid #94a3b8;width:100%}label{font-weight:bold}#results,#related{overflow:auto;display:flex;flex-direction:column;gap:4px}#results button,#related button{text-align:left;font-size:12px;overflow-wrap:anywhere}#count,#selected{font-size:12px;color:#475569;overflow-wrap:anywhere}#show-related{width:100%;text-align:left;font-size:12px;font-weight:bold}#related{max-height:240px}.related-item{background:#f8fafc}#canvas{overflow:hidden;min-width:0;min-height:0}#canvas svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab}g.selected polygon{fill:#dbeafe;stroke:#1d4ed8;stroke-width:3}#canvas svg:active{cursor:grabbing}a{color:#1d4ed8}
 @media(max-width:700px){body{grid-template-columns:190px 1fr}h1{font-size:16px}header{padding:10px}aside{padding:8px}.controls{margin-left:0}}
-</style></head><body><header><h1>Denguinhos — banco consolidado</h1><p>${entities.length} entidades · ${entities.reduce((n, e) => n + e.attributes.length, 0)} atributos · ${relationships.length} relacionamentos<br>Retângulo: entidade · losango: relação · elipse: atributo · tipo pendente: A_DEFINIR</p><div class="controls"><button id="in" aria-label="Aumentar zoom">+</button><button id="out" aria-label="Diminuir zoom">−</button><button id="fit">Ver tudo</button></div></header><aside><label for="search">Buscar entidade</label><input id="search" placeholder="Ex.: visita, cliente, amostra" autocomplete="off"><div id="count"></div><div id="selected" role="status">Selecione uma entidade para ampliar. Arraste para mover o desenho.</div><div id="results"></div></aside><main id="canvas" aria-label="Diagrama completo do banco">${svg.slice(svg.indexOf('<svg'))}</main><script>${viewerScript}</script></body></html>`;
+</style></head><body><header><h1>Denguinhos — banco consolidado</h1><p>${entities.length} entidades · ${entities.reduce((n, e) => n + e.attributes.length, 0)} atributos · ${relationships.length} relacionamentos<br>Retângulo: entidade · losango: relação · elipse: atributo · tipo pendente: A_DEFINIR</p><div class="controls"><button id="in" aria-label="Aumentar zoom">+</button><button id="out" aria-label="Diminuir zoom">−</button><button id="fit">Ver tudo</button></div></header><aside><label for="search">Buscar entidade</label><input id="search" placeholder="Ex.: visita, cliente, amostra" autocomplete="off"><div id="count"></div><div id="selected" role="status">Selecione uma entidade para ampliar. Arraste para mover o desenho.</div><button id="show-related" type="button" hidden>Ver entidades relacionadas</button><div id="related" hidden></div><div id="results"></div></aside><main id="canvas" aria-label="Diagrama completo do banco">${svg.slice(svg.indexOf('<svg'))}</main><script>${viewerScript}</script></body></html>`;
 writeFileSync(resolve(root, 'modelo_completo.html'), viewer);
 console.log('Visualizador autocontido com busca, zoom e pan exportado.');

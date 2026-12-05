@@ -1,7 +1,7 @@
 @startchen Denguinhos_DER_00_visao_resumida
 left to right direction
 ' Visão reduzida; os demais diagramas detalham os domínios.
-entity "Cliente / prefeitura" as Mun {
+entity "Prefeitura" as Mun {
 }
 entity "Imóvel" as Im {
 }

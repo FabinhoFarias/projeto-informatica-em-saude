@@ -7,15 +7,19 @@ import unicodedata
 ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / 'DER'
 OUTPUT = ROOT / 'modelo_completo.puml'
-GLOBAL = {'cliente', 'usuario', 'municipio', 'modulo', 'permissao'}
+GLOBAL = {'plataforma', 'prefeitura', 'usuario', 'municipio', 'modulo', 'permissao'}
 TARGETS = {
+    'territorio': 'unidade_territorial', 'territorio_versao': 'versao_unidade_territorial',
+    'imovel_versao': 'versao_cadastro_imovel',
+    'bairro': 'bairro', 'quarteirao': 'quarteirao',
+    'secretaria_origem': 'secretaria', 'secretaria_destino': 'secretaria',
     'unidade_pai': 'unidade_organizacional', 'unidade': 'unidade_organizacional',
     'unidade_responsavel': 'unidade_organizacional', 'unidade_origem': 'unidade_organizacional',
     'unidade_destino': 'unidade_organizacional', 'autor': 'vinculo_usuario',
     'aprovador': 'vinculo_usuario', 'aprovado_por': 'vinculo_usuario',
     'responsavel': 'vinculo_usuario', 'coletor': 'vinculo_usuario',
     'digitador': 'vinculo_usuario', 'confirmado_por': 'vinculo_usuario',
-    'origem_versao': 'territorio_versao', 'destino_versao': 'territorio_versao',
+    'origem_versao': 'versao_unidade_territorial', 'destino_versao': 'versao_unidade_territorial',
     'retorno_de_visita': 'visita', 'visita_origem': 'visita',
     'visita_resolucao': 'visita', 'visita_executada': 'visita',
     'categoria_versao': 'categoria_deposito_versao', 'observacao': 'observacao_deposito',
@@ -30,8 +34,8 @@ TARGETS = {
     'destinatario': 'vinculo_usuario', 'entrega': 'entrega_predicao',
     'comunicacao': 'comunicacao_equipe',
 }
-LABELS = {'cliente_prefeitura': 'cliente', 'secretaria_unidade': 'unidade_organizacional',
-          'modulo_do_cliente': 'cliente_modulo', 'modulo_da_unidade': 'unidade_modulo'}
+LABELS = {'cliente_prefeitura': 'prefeitura', 'secretaria_unidade': 'unidade_organizacional',
+          'modulo_do_cliente': 'prefeitura_modulo', 'modulo_da_unidade': 'unidade_modulo'}
 
 def normalize(label):
     text = re.sub(r'\[ref\]|\(geografia\)', '', label, flags=re.I)
@@ -91,7 +95,7 @@ def read_dictionary():
                 raise ValueError(f'FK sem destino: {name}.{field} -> {info["target"]}')
         if not any(f['pk'] for f in table['fields'].values()):
             raise ValueError(f'Entidade sem chave: {name}')
-        if name not in GLOBAL and 'cliente_id' not in table['fields']:
+        if name not in GLOBAL and 'prefeitura_id' not in table['fields']:
             raise ValueError(f'Entidade operacional sem cliente: {name}')
     return tables
 
@@ -119,7 +123,7 @@ def read_relationships(tables):
 
 def generate():
     tables = read_dictionary()
-    relationships = read_relationships(tables)
+    relationships = [r for r in read_relationships(tables) if r['a'] != r['b'] and 'prefeitura' not in (r['a'], r['b'])]
     known_pairs = {frozenset((r['a'], r['b'])) for r in relationships}
     # Explicit field-level references fill links omitted in the modular views.
     # Keep role names where two FKs point to the same table.
@@ -128,10 +132,13 @@ def generate():
             if not info['fk']:
                 continue
             parent = info['target']
+            # Escopo municipal permanece como FK, sem repetir arestas de isolamento.
+            if field == 'prefeitura_id':
+                continue
             if frozenset((parent, child)) in known_pairs:
                 continue
             relationships.append(dict(label=f'Referencia {field}', a=parent, b=child,
-                                      ca='0,1' if child == 'prefeitura' and field == 'cliente_id' else '0,N',
+                                      ca='0,1' if child == 'prefeitura' and field == 'prefeitura_id' else '0,N',
                                       cb='0,1' if info['optional'] else '1,1'))
     lines = [
         '@startchen Denguinhos_Modelo_Completo', 'left to right direction',
@@ -141,9 +148,9 @@ def generate():
         "' A_DEFINIR = tipo ainda não estabelecido na origem; não é tipo PostgreSQL.",
         "' Atributos agrupados na origem foram separados; não se inferiu tipo de enum/data/número.",
         "' UUID para IDs e FKs é convenção explícita do esboço; demais tipos só quando declarados.",
-        "' FK nula/opcional é indicada em comentário; a coluna cliente_id é sempre NOT NULL.",
-        "' FKs operacionais são compostas com cliente_id para impedir relações entre tenants.",
-        "' Prefeitura = cliente; secretaria = unidade; município = geografia.",
+        "' FK nula/opcional é indicada em comentário; a coluna prefeitura_id é sempre NOT NULL.",
+        "' FKs operacionais são compostas com prefeitura_id para impedir relações entre tenants.",
+        "' Plataforma > prefeitura > secretaria > lotação de usuário > dados operacionais.",
         "' Concessão por unidade/finalidade; compartilhamento interno precisa de aprovação.",
         "' Em autorrelacionamentos, extremos: origem e destino, respectivamente.", '',
     ]
@@ -154,7 +161,7 @@ def generate():
             key = ' <<key>>' if info['pk'] else ''
             lines.append(f'  "{field}" as F_{name}_{field} : {info["type"]}{key}')
             if info['target']:
-                lines.append(f"  ' FK {field} -> {info['target']}." + ('cliente_id' if info['target'] == 'prefeitura' else 'id') + ('; opcional' if info['optional'] else '; obrigatório'))
+                lines.append(f"  ' FK {field} -> {info['target']}." + 'id' + ('; opcional' if info['optional'] else '; obrigatório'))
             unknown += info['type'] == 'A_DEFINIR'
         lines.append('}')
         lines += ["' " + name + ': ' + note for note in table['notes']]
@@ -166,7 +173,7 @@ def generate():
                   f'{rid} -({rel["cb"]})- E_{rel["b"]}', '']
     lines += [
         "' REGRAS TRANSVERSAIS QUE EXIGEM DDL/TRIGGERS/POLÍTICAS NO SCHEMA FÍSICO:",
-        "' 1. UNIQUE(cliente_id, operation_uuid); reenvio não gera visita.",
+        "' 1. UNIQUE(prefeitura_id, operation_uuid); reenvio não gera visita.",
         "' 2. Revisão e snapshot aprovados são imutáveis; correção gera versão nova.",
         "' 3. Item de consolidação usa uma revisão por visita; FK comprova que a revisão pertence à visita.",
         "' 4. Proibir ciclos em unidade-pai, retorno de visita, original de anexo e substituição de resultado.",
@@ -174,9 +181,9 @@ def generate():
         "' 6. Quantidades não negativas; zero, desconhecido e não aplicável são diferentes.",
         "' 7. Não somar preparo da carga em cada aplicação; preservar produto/unidade.",
         "' 8. Agenda/ocorrência/destinatário únicos; leitura e comunicação não comprovam execução.",
-        "' 9. Revalidar concessão/lotação/módulo, RLS por cliente/unidade e compartilhamento vigente.",
+        "' 9. Revalidar concessão/alocação/módulo, RLS por prefeitura/unidade e compartilhamento vigente.",
         "' 10. Amostra, tubito, espécime, depósito e imóvel possuem identidades/contagens distintas.",
-        "' 11. Cliente do tipo PREFEITURA exige perfil prefeitura; código IBGE não é tenant.",
+        "' 11. RLS valida plataforma, prefeitura e secretaria autorizada; município não concede acesso.",
         "' 12. Validar destinos de todos os campos FK antes de migrar. Dados reais exigem controle de finalidade.",
         f"' TOTAL: {len(tables)} entidades; {sum(len(t['fields']) for t in tables.values())} atributos; {len(relationships)} relações; {unknown} tipos A_DEFINIR.",
         '@endchen', '',

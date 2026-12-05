@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "der:render": "node docs/arquitetura/banco/renderizar_modelo_completo.mjs",
+    "der:watch": "node docs/arquitetura/banco/acompanhar_modelo.mjs",
     "dev": "node scripts/dev.mjs",
     "web:dev": "next dev",
     "api:dev": "dotenv -e .env -- tsx app/api/server/main.ts",
@@ -61,6 +63,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@viz-js/viz": "^3.31.0",
     "dotenv-cli": "^11.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.5",

@@ -5,11 +5,11 @@ left to right direction
 ' Atributos e restrições de implementação: dicionario_entidades.md e README.md.
 entity "Imovel [ref]" as Im {
 }
-entity "Imovel versao [ref]" as IV {
+entity "Versao cadastro imovel [ref]" as IV {
 }
 entity "Vinculo usuario [ref]" as Mem {
 }
-entity "Territorio [ref]" as Ter {
+entity "Unidade territorial [ref]" as Ter {
 }
 entity "Modalidade versao" as Mod {
 }
@@ -25,7 +25,7 @@ entity "Jornada" as Day {
 }
 entity "Visita" as Visit {
 }
-entity "Visita revisao" as Rev {
+entity "Visita" as Rev {
 }
 entity "Pendencia campo" as Pend {
 }

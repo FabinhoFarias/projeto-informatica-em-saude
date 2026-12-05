@@ -1,0 +1,17 @@
+node_modules
+.next
+out
+coverage
+.git
+.gitignore
+.vercel
+.quality.lock
+*.log
+.env
+.env.*
+!.env.example
+data
+treinamentoDoModelo
+__pycache__
+*.pyc
+*.tsbuildinfo
