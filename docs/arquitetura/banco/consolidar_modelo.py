@@ -23,16 +23,12 @@ TARGETS = {
     'retorno_de_visita': 'visita', 'visita_origem': 'visita',
     'visita_resolucao': 'visita', 'visita_executada': 'visita',
     'categoria_versao': 'categoria_deposito_versao', 'observacao': 'observacao_deposito',
-    'acao': 'acao_controle', 'carga': 'carga_produto', 'recipiente': 'recipiente_coleta',
+    'acao': 'registro_acao_controle', 'registro_acao': 'registro_acao_controle',
+    'catalogo_acao': 'catalogo_acoes_controle', 'produto_versao': 'produto_insumo', 'produto_insumo': 'produto_insumo', 'carga': 'carga_produto', 'recipiente': 'recipiente_coleta',
     'substitui_resultado': 'resultado_analise', 'resultado': 'resultado_analise',
-    'documento': 'documento_emitido', 'previsao': 'previsao_territorial',
     'decisao': 'decisao_gerencial', 'encaminhamento': 'encaminhamento_ocorrencia',
-    'original': 'anexo', 'fonte': 'fonte_dados', 'lote': 'lote_ingestao',
-    'dataset_treino': 'dataset_versao', 'dataset': 'dataset_versao',
-    'execucao': 'execucao_modelo', 'execucao_base': 'execucao_modelo',
-    'politica': 'politica_visibilidade', 'agenda': 'agenda_predicao',
-    'destinatario': 'vinculo_usuario', 'entrega': 'entrega_predicao',
-    'comunicacao': 'comunicacao_equipe',
+    'original': 'anexo',
+    'politica': 'politica_visibilidade',
 }
 LABELS = {'cliente_prefeitura': 'prefeitura', 'secretaria_unidade': 'unidade_organizacional',
           'modulo_do_cliente': 'prefeitura_modulo', 'modulo_da_unidade': 'unidade_modulo'}
@@ -73,7 +69,7 @@ def read_dictionary():
                 if field == 'id' or field.endswith('_id'):
                     typ = 'UUID'
                 elif sep:
-                    explicit = re.match(r'\s*(uuid|int|boolean|text|date|time|timestamptz)\b', suffix)
+                    explicit = re.match(r'\s*(uuid|int|boolean|text|date|time|timestamptz|numeric|jsonb)\b', suffix)
                     if explicit:
                         typ = explicit[1].upper()
                 optional = 'opcional' in details
@@ -137,9 +133,10 @@ def generate():
                 continue
             if frozenset((parent, child)) in known_pairs:
                 continue
+            one_to_one_municipio_prefeitura = parent == 'municipio' and child == 'prefeitura'
             relationships.append(dict(label=f'Referencia {field}', a=parent, b=child,
-                                      ca='0,1' if child == 'prefeitura' and field == 'prefeitura_id' else '0,N',
-                                      cb='0,1' if info['optional'] else '1,1'))
+                                      ca='1,1' if one_to_one_municipio_prefeitura else '0,N',
+                                      cb='1,1' if one_to_one_municipio_prefeitura else ('0,1' if info['optional'] else '1,1')))
     lines = [
         '@startchen Denguinhos_Modelo_Completo', 'left to right direction',
         "' ARQUIVO CONSOLIDADO DE REVISÃO DO BANCO — requisitos v2.2.",

@@ -31,7 +31,7 @@ entity "Imovel" as Im {
 }
 entity "Versao cadastro imovel" as IV {
 }
-entity "Classificacao territorial imovel" as IT {
+entity "Associacao imovel territorio" as IT {
 }
 entity "Prefeitura" as Client {
 }

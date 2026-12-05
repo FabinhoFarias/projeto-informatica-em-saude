@@ -14,9 +14,9 @@ O restante desta página registra a revisão histórica anterior; para hierarqui
 
 **Revisão:** 04/12/2026. Base: requisitos, diagramas e dicionário em `DER/`.
 
-Revisão de normalização aplicada: **79 entidades, 581 atributos e 231 relacionamentos**. Foram removidas seis colunas redundantes: data e unidade da revisão de visita e unidade de depósitos, ações, aplicações e amostras. Esses valores derivam da jornada da visita. A unidade do laboratório executor permanece independente. As regras de unicidade e derivação estão no dicionário e em [revisao-normalizacao.md](revisao-normalizacao.md).
+Revisão de normalização aplicada: **53 entidades**. O núcleo inicial cobre contratação, acesso, território, planejamento, visitas, laboratório e ocorrências. Cidadãos, ingestão persistente, modelos e previsões ficam fora da primeira entrega. Relatórios são consultas derivadas e não são persistidos como documentos.
 
-O arquivo único para revisar o banco é [modelo_completo.puml](modelo_completo.puml). Ele reúne **79 entidades**, seus atributos, chaves identificadas, referências e relacionamentos em notação de Chen. As entidades repetidas como `[ref]` nas visões por domínio aparecem uma única vez.
+O arquivo único para revisar o banco é [modelo_completo.puml](modelo_completo.puml). Ele reúne **53 entidades**, seus atributos, chaves identificadas, referências e relacionamentos em notação de Chen. As entidades repetidas como `[ref]` nas visões por domínio aparecem uma única vez.
 
 [Abrir visualizador com busca e zoom](modelo_completo.html) · [Ampliar o diagrama completo em SVG](modelo_completo.svg) · [Consultar visões menores por domínio](DER/README.md)
 

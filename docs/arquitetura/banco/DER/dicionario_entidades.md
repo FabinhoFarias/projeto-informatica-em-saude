@@ -284,7 +284,7 @@ municipio_id : uuid FK geográfica; unidade de origem quando necessário
 ```
 
 
-### `classificacao_territorial_imovel`
+### `associacao_imovel_territorio`
 
 ```text
 id : uuid PK
@@ -353,15 +353,19 @@ estrato / origem_selecao
 ```
 
 
-### `jornada`
+### `expediente`
 
 ```text
 id : uuid PK
 prefeitura_id : uuid FK obrigatório
 unidade_responsavel_id : uuid FK obrigatório
-responsavel_id : uuid FK
+vinculo_usuario_id : uuid FK obrigatório
 data_atividade : date
-status_entrega : text
+tipo_expediente : CAMPO / LABORATORIO / DIGITACAO / OUTRA
+status_expediente : ABERTA / ENCERRADA / SINCRONIZADA
+iniciada_em / encerrada_em : timestamptz opcional
+resumo_atividade : text opcional
+UNIQUE(prefeitura_id, vinculo_usuario_id, data_atividade, tipo_expediente)
 ```
 
 
@@ -373,7 +377,7 @@ prefeitura_id : uuid FK obrigatório
 imovel_id : uuid FK
 retorno_de_visita_id : uuid FK opcional
 ciclo_id : uuid FK obrigatório
-jornada_id : uuid FK
+expediente_id : uuid FK
 item_planejamento_id : uuid FK opcional
 modalidade_versao_id : uuid FK
 autor_id / digitador_id : uuid FK
@@ -395,19 +399,6 @@ prefeitura_id : uuid FK obrigatório
 visita_origem_id : uuid FK
 visita_resolucao_id : uuid FK opcional
 motivo / estado / prazo
-```
-
-
-### `operacao_sync`
-
-```text
-id : uuid PK
-prefeitura_id : uuid FK obrigatório
-operation_uuid : uuid
-visita_id : uuid FK
-vinculo_usuario_id : uuid FK
-device_id / base_version
-status / recebida_em / resultado
 ```
 
 
@@ -436,14 +427,26 @@ qtd_positivos / metodo_positividade
 ```
 
 
-### `acao_controle`
+### `catalogo_acoes_controle`
+
+```text
+id : uuid PK
+prefeitura_id : uuid FK obrigatório
+codigo / nome / descricao
+tipo / exige_produto / ativo
+UNIQUE(prefeitura_id, codigo)
+```
+
+
+### `registro_acao_controle`
 
 ```text
 id : uuid PK
 prefeitura_id : uuid FK obrigatório
 visita_id : uuid FK
-tipo_acao : text
+catalogo_acao_id : uuid FK obrigatório
 realizada_em : timestamptz
+observacoes : text opcional
 
 ```
 
@@ -453,19 +456,24 @@ realizada_em : timestamptz
 ```text
 id : uuid PK
 prefeitura_id : uuid FK obrigatório
-acao_id : uuid FK
+registro_acao_id : uuid FK
 observacao_id : uuid FK opcional
 qtd_alvos / tipo_alvo
 ```
 
 
-### `produto_versao`
+### `produto_insumo`
 
 ```text
 id : uuid PK
 prefeitura_id : uuid FK obrigatório
-codigo / nome / versao
-unidade_consumo / vigencia
+codigo / nome / descricao
+tipo : LARVICIDA / INSETICIDA / OUTRO
+unidade_medida : text
+quantidade_estoque : numeric
+estoque_minimo : numeric
+ativo : boolean
+UNIQUE(prefeitura_id, codigo)
 ```
 
 
@@ -475,7 +483,7 @@ unidade_consumo / vigencia
 id : uuid PK
 prefeitura_id : uuid FK obrigatório
 unidade_responsavel_id : uuid FK obrigatório
-produto_versao_id : uuid FK
+produto_insumo_id : uuid FK
 preparada_em / volume_calda / unidade
 referencia_lote : text opcional
 ```
@@ -486,8 +494,8 @@ referencia_lote : text opcional
 ```text
 id : uuid PK
 prefeitura_id : uuid FK obrigatório
-acao_id : uuid FK
-produto_versao_id : uuid FK
+registro_acao_id : uuid FK
+produto_insumo_id : uuid FK
 carga_id : uuid FK opcional
 quantidade_consumida / unidade
 
@@ -500,7 +508,9 @@ quantidade_consumida / unidade
 id : uuid PK
 prefeitura_id : uuid FK obrigatório
 visita_id : uuid FK
+recipiente_id : uuid FK
 observacao_id : uuid FK opcional
+expediente_id : uuid FK obrigatório
 codigo_fonte / coletor_id : FK
 coletada_em / estado
 
@@ -517,15 +527,6 @@ tipo / origem
 ```
 
 
-### `amostra_recipiente`
-
-```text
-amostra_id : uuid PK, FK
-prefeitura_id : uuid FK obrigatório
-recipiente_id : uuid PK, FK
-```
-
-
 ### `movimento_amostra`
 
 ```text
@@ -534,6 +535,7 @@ prefeitura_id : uuid FK obrigatório
 amostra_id : uuid FK
 estado / ocorrido_em
 responsavel_id : uuid FK
+expediente_id : uuid FK obrigatório
 motivo : text opcional
 ```
 
@@ -546,85 +548,10 @@ prefeitura_id : uuid FK obrigatório
 amostra_id : uuid FK
 versao / metodo / conclusao
 analisado_em / responsavel_id : FK
+expediente_id : uuid FK obrigatório
 substitui_resultado_id : uuid FK opcional
 unidade_responsavel_id : uuid FK obrigatório; laboratório executor, distinto da unidade de origem
-```
-
-
-### `contagem_especime`
-
-```text
-id : uuid PK
-prefeitura_id : uuid FK obrigatório
-resultado_id : uuid FK
-especie / fase / quantidade
-```
-
-
-### `consolidacao`
-
-```text
-id : uuid PK
-prefeitura_id : uuid FK
-unidade_responsavel_id : uuid FK obrigatório
-tipo : diaria/semanal/mensal/ciclo
-periodo / data_corte / filtros
-versao / regra_calculo_versao
-status / aprovador_id : FK opcional
-```
-
-
-### `item_consolidacao`
-
-```text
-consolidacao_id : uuid PK, FK
-prefeitura_id : uuid FK obrigatório
-visita_id : uuid PK, FK
-```
-
-
-### `indicador_consolidado`
-
-```text
-id : uuid PK
-prefeitura_id : uuid FK obrigatório
-consolidacao_id : uuid FK
-metrica / dimensoes / unidade
-valor / qualidade
-```
-
-
-### `evento_conferencia`
-
-```text
-id : uuid PK
-prefeitura_id : uuid FK obrigatório
-consolidacao_id : uuid FK
-autor_id : uuid FK
-tipo / motivo / ocorrido_em
-```
-
-
-### `documento_emitido`
-
-```text
-id : uuid PK
-prefeitura_id : uuid FK obrigatório
-consolidacao_id : uuid FK
-modelo_versao / versao
-object_key / checksum / emitido_em
-assinatura_estado
-```
-
-
-### `envio_documento`
-
-```text
-id : uuid PK
-prefeitura_id : uuid FK obrigatório
-documento_id : uuid FK
-destino / protocolo
-status / enviado_em / resposta
+contagens_especime : jsonb opcional; lista de espécie, fase e quantidade
 ```
 
 
@@ -634,8 +561,6 @@ status / enviado_em / resposta
 id : uuid PK
 prefeitura_id : uuid FK obrigatório
 autor_id : uuid FK
-consolidacao_id : uuid FK opcional
-previsao_id : uuid FK opcional
 orientacao / registrada_em
 ```
 
@@ -718,161 +643,6 @@ original_id : uuid FK opcional
 ```
 
 
-### `fonte_dados`
-
-```text
-id : uuid PK
-prefeitura_id : uuid FK
-unidade_responsavel_id : uuid FK obrigatório
-nome / sistema / contrato_versao
-finalidade / campos_autorizados
-```
-
-
-### `lote_ingestao`
-
-```text
-id : uuid PK
-prefeitura_id : uuid FK obrigatório
-fonte_id : uuid FK
-checksum / competencia / schema_versao
-status / recebido_em / qualidade
-```
-
-
-### `mapeamento_externo`
-
-```text
-id : uuid PK
-prefeitura_id : uuid FK obrigatório
-fonte_id : uuid FK
-imovel_id : uuid FK opcional
-territorio_id : uuid FK opcional
-codigo_externo / vigencia
-```
-
-
-### `pessoa`
-
-```text
-id : uuid PK
-prefeitura_id : uuid FK
-nome / identificadores_restritos
-```
-
-
-### `pessoa_fonte`
-
-```text
-id : uuid PK
-prefeitura_id : uuid FK obrigatório
-pessoa_id : uuid FK
-fonte_id : uuid FK
-registro_externo / atualizado_em
-```
-
-
-### `vinculo_residencia`
-
-```text
-id : uuid PK
-prefeitura_id : uuid FK obrigatório
-pessoa_id : uuid FK
-imovel_id : uuid FK
-fonte_id : uuid FK
-inicio / fim / estado_correspondencia
-confirmado_por_id : uuid FK opcional
-```
-
-
-### `registro_saude`
-
-```text
-id : uuid PK
-prefeitura_id : uuid FK obrigatório
-lote_id : uuid FK
-pessoa_id : uuid FK opcional
-codigo_externo / agravo / tipo_evento
-data_evento / territorio_id : FK opcional
-versao / dados_autorizados
-unidade_responsavel_id : uuid FK obrigatório, coerente com agregado de origem
-```
-
-
-### `dataset_versao`
-
-```text
-id : uuid PK
-prefeitura_id : uuid FK
-unidade_responsavel_id : uuid FK obrigatório
-esquema_features_versao / checksum
-periodo / regras_transformacao
-object_key / criado_em
-```
-
-
-### `dataset_lote`
-
-```text
-dataset_id : uuid PK, FK
-prefeitura_id : uuid FK obrigatório
-lote_id : uuid PK, FK
-```
-
-
-### `modelo_versao`
-
-```text
-id : uuid PK
-prefeitura_id : uuid FK obrigatório
-unidade_responsavel_id : uuid FK obrigatório
-dataset_treino_id : uuid FK
-algoritmo / versao / metricas
-object_key / aprovado_por_id : FK opcional
-status / aprovado_em
-```
-
-
-### `execucao_modelo`
-
-```text
-id : uuid PK
-prefeitura_id : uuid FK obrigatório
-modelo_versao_id : uuid FK
-dataset_id : uuid FK
-tipo : inferencia/calibracao/validacao
-status / iniciado_em / concluido_em
-```
-
-
-### `previsao_territorial`
-
-```text
-id : uuid PK
-prefeitura_id : uuid FK obrigatório
-execucao_id : uuid FK
-territorio_versao_id : uuid FK
-agravo / semana_alvo / horizonte
-probabilidade / casos_estimados
-limite_inferior / limite_superior
-qualidade / publicada_em
-unidade_responsavel_id : uuid FK obrigatório, coerente com agregado de origem
-```
-
-
-### `cenario_simulacao`
-
-```text
-id : uuid PK
-prefeitura_id : uuid FK obrigatório
-unidade_responsavel_id : uuid FK obrigatório
-autor_id : uuid FK
-execucao_base_id : uuid FK
-recursos / politica_versao
-resultado / criado_em
-```
-
-
 ### `politica_visibilidade`
 
 ```text
@@ -886,91 +656,14 @@ responsavel_id : uuid FK
 ```
 
 
-### `publico_autorizado`
-
-```text
-id : uuid PK
-prefeitura_id : uuid FK obrigatório
-politica_id : uuid FK
-vinculo_usuario_id : uuid FK
-```
-
-
-### `agenda_predicao`
-
-```text
-id : uuid PK
-prefeitura_id : uuid FK obrigatório
-unidade_responsavel_id : uuid FK obrigatório
-responsavel_id : uuid FK
-politica_id : uuid FK
-territorio_id : uuid FK opcional
-fuso / dias_semana / ativa
-```
-
-
-### `horario_agenda`
-
-```text
-id : uuid PK
-prefeitura_id : uuid FK obrigatório
-agenda_id : uuid FK
-hora_local : time
-```
-
-
-### `destinatario_agenda`
-
-```text
-agenda_id : uuid PK, FK
-prefeitura_id : uuid FK obrigatório
-vinculo_usuario_id : uuid PK, FK
-```
-
-
-### `entrega_predicao`
-
-```text
-id : uuid PK
-prefeitura_id : uuid FK obrigatório
-horario_agenda_id : uuid FK
-destinatario_id : uuid FK
-politica_id : uuid FK
-previsao_id : uuid FK opcional
-prevista_para / disponibilizada_em
-lida_em / status / erro
-```
-
-
-### `comunicacao_equipe`
-
-```text
-id : uuid PK
-prefeitura_id : uuid FK obrigatório
-decisao_id : uuid FK
-entrega_id : uuid FK opcional
-autor_id : uuid FK
-mensagem / enviada_em
-```
-
-
-### `destinatario_comunicacao`
-
-```text
-comunicacao_id : uuid PK, FK
-prefeitura_id : uuid FK obrigatório
-vinculo_usuario_id : uuid PK, FK
-disponibilizada_em / lida_em
-```
-
 ## Restrições da revisão de normalização
 
-- A data e a unidade da revisão de visita derivam exclusivamente da jornada vinculada. Uma correção troca a jornada na nova revisão, sem editar a jornada histórica.
-- Depósitos, ações, aplicações e amostras herdam a unidade de origem pela visita/jornada. RLS deve consultar esse caminho; prefeitura_id permanece obrigatório em todas as tabelas operacionais.
+- A data e a unidade da visita derivam exclusivamente do expediente vinculado.
+- Depósitos, ações, aplicações e amostras herdam a unidade de origem pela visita/expediente. RLS deve consultar esse caminho; prefeitura_id permanece obrigatório em todas as tabelas operacionais.
 - O laboratório executor permanece no resultado; movimentos registram custódia e responsável.
-- UNIQUE(prefeitura_id, operation_uuid) em operacao_sync.
-- UNIQUE(prefeitura_id, resultado_id, especie, fase) em contagem_especime.
+- A sincronização offline pertence ao banco externo do dispositivo; o banco central recebe operações idempotentes por operation_uuid na API.
+- `resultado_analise.contagens_especime` deve obedecer a um schema JSONB versionado, com espécie, fase e quantidade.
 - UNIQUE(prefeitura_id, imovel_versao_id, territorio_versao_id, tipo_vinculo) em imovel_territorio.
-- UNIQUE(prefeitura_id, imovel_id, versao), UNIQUE(prefeitura_id, territorio_id, versao) e UNIQUE(prefeitura_id, imovel_id, jornada_id, autor_id) em visita.
+- UNIQUE(prefeitura_id, imovel_id, versao), UNIQUE(prefeitura_id, territorio_id, versao) e UNIQUE(prefeitura_id, imovel_id, ciclo_id, autor_id) em visita.
 - Em observacao_deposito, índice único parcial por prefeitura/revisão/categoria quando modo = quantitativo. No modo individual, referência local obrigatória e única na revisão/categoria.
 - JSONs de configuração e snapshots exigem schema e versão. Elementos com identidade própria exigem relações filhas quando seus contratos forem definidos.

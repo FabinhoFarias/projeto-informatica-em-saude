@@ -1,8 +1,8 @@
 # Revisão de normalização do DER
 
-Data: 04/12/2026. Base: modelo consolidado e dicionário de 79 entidades.
+Data: 05/12/2026. Base: modelo consolidado e dicionário de 53 entidades.
 
-**Aplicado ao DER:** remoção das seis colunas redundantes de data/unidade indicadas abaixo; restrições de unicidade documentadas no dicionário. SVG e HTML regenerados: 581 atributos e 231 relacionamentos. Restrições documentais ainda precisam ser traduzidas em DDL quando o banco for implementado.
+**Aplicado ao DER:** remoção das tabelas de cidadãos/registros sensíveis e relatórios derivados, além das colunas redundantes de data/unidade; restrições de unicidade documentadas no dicionário. SVG e HTML regenerados após a alteração.
 
 ## Parecer
 
@@ -22,7 +22,7 @@ e dependências funcionais. A quantidade de entidades não mede normalização.
 | aplicacao_produto.unidade_responsavel_id | Ação determina unidade | Derivar da ação |
 | amostra.unidade_responsavel_id | Pode confundir origem com laboratório executor | Derivar unidade de origem da visita; unidade executora pertence ao evento/resultado |
 | resultado_analise.unidade_responsavel_id | Laboratório executor pode diferir da origem | Preservar como unidade executora explicitamente |
-| contagem_especime | Possibilidade de repetir espécie/fase no resultado | UNIQUE(cliente_id, resultado_id, especie, fase) |
+| contagens_especime em resultado_analise | Contagens laboratoriais são necessárias na primeira versão, mas uma tabela filha adicionaria complexidade prematura | JSONB validado por schema no resultado; normalizar para tabela filha quando houver consultas analíticas por espécie/fase |
 | imovel_territorio | Repetição do mesmo vínculo | UNIQUE(cliente_id, imovel_versao_id, territorio_versao_id, tipo_vinculo) |
 | observacao_deposito | Modo quantitativo pode duplicar contagem da categoria | Unicidade parcial por revisão/categoria para modo quantitativo; individuais identificados por referência local |
 | versoes | Número de versão pode repetir no mesmo objeto | UNIQUE(cliente_id, objeto_id, versao), ou revisao para visita |
@@ -38,9 +38,9 @@ exige primeiro definir como o RLS resolverá a autorização pelos pais.
 - Jornada e visita: uma jornada possui várias visitas.
 - Amostra, movimento e resultado: coleta, custódia e análise são fatos distintos.
 - Planejamento, item e atribuição: escopo planejado, seleção de imóveis e responsabilidade temporal são distintos.
-- Consolidação, indicador e documento: conjunto de visitas, resultado calculado e arquivo emitido têm versões próprias.
-- Cliente, prefeitura, município e unidade: contrato, especialização institucional, geografia e estrutura administrativa não se confundem.
-- Tabelas associativas N:N preservam múltiplos papéis, recipientes, lotes e destinatários sem listas em colunas.
+- Relatórios: resultados são derivados por consulta e não ganham tabelas próprias nesta primeira versão.
+- Prefeitura, município e unidade: contratação, geografia e estrutura administrativa não se confundem.
+- Tabelas associativas N:N preservam múltiplos papéis, lotes e destinatários. Na primeira versão, cada amostra referencia um único recipiente diretamente; a relação N:N de recipientes fica reservada para uma necessidade comprovada.
 
 ## Campos que ainda impedem certificar primeira forma normal
 
@@ -56,10 +56,9 @@ validado e versionado. Não decompor indiscriminadamente todo JSON em tabelas.
 compostas. Campos derivados de tenant/unidade exigem coerência garantida pelo
 banco; duplicação sem restrição permite estados contraditórios.
 
-`item_consolidacao.visita_id` ajuda a impedir duas revisões da mesma tentativa
-no mesmo snapshot. Manter com FK composta que prove que a revisão pertence à
-visita. Indicadores consolidados são snapshots auditáveis, não contadores
-livremente editáveis.
+Filtros de relatório devem sempre incluir prefeitura, período e, quando aplicável,
+ciclo, expediente e usuário. A data/hora de geração pode ser registrada em log
+de aplicação, sem criar um documento persistido ou um consolidado no banco.
 
 ## Próximas alterações para fechar o modelo
 

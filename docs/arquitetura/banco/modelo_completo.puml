@@ -432,21 +432,21 @@ entity "versao_cadastro_imovel" as E_versao_cadastro_imovel {
 ' versao_cadastro_imovel: Origem: tipo / situacao / zona / vigencia
 ' versao_cadastro_imovel: Origem: municipio_id : uuid FK geográfica; unidade de origem quando necessário
 
-entity "classificacao_territorial_imovel" as E_classificacao_territorial_imovel {
-  "id" as F_classificacao_territorial_imovel_id : UUID <<key>>
-  "prefeitura_id" as F_classificacao_territorial_imovel_prefeitura_id : UUID
+entity "associacao_imovel_territorio" as E_associacao_imovel_territorio {
+  "id" as F_associacao_imovel_territorio_id : UUID <<key>>
+  "prefeitura_id" as F_associacao_imovel_territorio_prefeitura_id : UUID
   ' FK prefeitura_id -> prefeitura.id; obrigatório
-  "imovel_versao_id" as F_classificacao_territorial_imovel_imovel_versao_id : UUID
+  "imovel_versao_id" as F_associacao_imovel_territorio_imovel_versao_id : UUID
   ' FK imovel_versao_id -> versao_cadastro_imovel.id; obrigatório
-  "territorio_versao_id" as F_classificacao_territorial_imovel_territorio_versao_id : UUID
+  "territorio_versao_id" as F_associacao_imovel_territorio_territorio_versao_id : UUID
   ' FK territorio_versao_id -> versao_unidade_territorial.id; obrigatório
-  "tipo_vinculo" as F_classificacao_territorial_imovel_tipo_vinculo : TEXT
+  "tipo_vinculo" as F_associacao_imovel_territorio_tipo_vinculo : TEXT
 }
-' classificacao_territorial_imovel: Origem: id : uuid PK
-' classificacao_territorial_imovel: Origem: prefeitura_id : uuid FK obrigatório
-' classificacao_territorial_imovel: Origem: imovel_versao_id : uuid FK
-' classificacao_territorial_imovel: Origem: territorio_versao_id : uuid FK
-' classificacao_territorial_imovel: Origem: tipo_vinculo : text
+' associacao_imovel_territorio: Origem: id : uuid PK
+' associacao_imovel_territorio: Origem: prefeitura_id : uuid FK obrigatório
+' associacao_imovel_territorio: Origem: imovel_versao_id : uuid FK
+' associacao_imovel_territorio: Origem: territorio_versao_id : uuid FK
+' associacao_imovel_territorio: Origem: tipo_vinculo : text
 
 entity "modalidade_versao" as E_modalidade_versao {
   "id" as F_modalidade_versao_id : UUID <<key>>
@@ -540,23 +540,31 @@ entity "item_planejamento" as E_item_planejamento {
 ' item_planejamento: Origem: selecionado_amostra : boolean opcional
 ' item_planejamento: Origem: estrato / origem_selecao
 
-entity "jornada" as E_jornada {
-  "id" as F_jornada_id : UUID <<key>>
-  "prefeitura_id" as F_jornada_prefeitura_id : UUID
+entity "expediente" as E_expediente {
+  "id" as F_expediente_id : UUID <<key>>
+  "prefeitura_id" as F_expediente_prefeitura_id : UUID
   ' FK prefeitura_id -> prefeitura.id; obrigatório
-  "unidade_responsavel_id" as F_jornada_unidade_responsavel_id : UUID
+  "unidade_responsavel_id" as F_expediente_unidade_responsavel_id : UUID
   ' FK unidade_responsavel_id -> unidade_organizacional.id; obrigatório
-  "responsavel_id" as F_jornada_responsavel_id : UUID
-  ' FK responsavel_id -> vinculo_usuario.id; obrigatório
-  "data_atividade" as F_jornada_data_atividade : DATE
-  "status_entrega" as F_jornada_status_entrega : TEXT
+  "vinculo_usuario_id" as F_expediente_vinculo_usuario_id : UUID
+  ' FK vinculo_usuario_id -> vinculo_usuario.id; obrigatório
+  "data_atividade" as F_expediente_data_atividade : DATE
+  "tipo_expediente" as F_expediente_tipo_expediente : A_DEFINIR
+  "status_expediente" as F_expediente_status_expediente : A_DEFINIR
+  "iniciada_em" as F_expediente_iniciada_em : TIMESTAMPTZ
+  "encerrada_em" as F_expediente_encerrada_em : TIMESTAMPTZ
+  "resumo_atividade" as F_expediente_resumo_atividade : TEXT
 }
-' jornada: Origem: id : uuid PK
-' jornada: Origem: prefeitura_id : uuid FK obrigatório
-' jornada: Origem: unidade_responsavel_id : uuid FK obrigatório
-' jornada: Origem: responsavel_id : uuid FK
-' jornada: Origem: data_atividade : date
-' jornada: Origem: status_entrega : text
+' expediente: Origem: id : uuid PK
+' expediente: Origem: prefeitura_id : uuid FK obrigatório
+' expediente: Origem: unidade_responsavel_id : uuid FK obrigatório
+' expediente: Origem: vinculo_usuario_id : uuid FK obrigatório
+' expediente: Origem: data_atividade : date
+' expediente: Origem: tipo_expediente : CAMPO / LABORATORIO / DIGITACAO / OUTRA
+' expediente: Origem: status_expediente : ABERTA / ENCERRADA / SINCRONIZADA
+' expediente: Origem: iniciada_em / encerrada_em : timestamptz opcional
+' expediente: Origem: resumo_atividade : text opcional
+' expediente: UNIQUE(prefeitura_id, vinculo_usuario_id, data_atividade, tipo_expediente)
 
 entity "visita" as E_visita {
   "id" as F_visita_id : UUID <<key>>
@@ -568,8 +576,8 @@ entity "visita" as E_visita {
   ' FK retorno_de_visita_id -> visita.id; opcional
   "ciclo_id" as F_visita_ciclo_id : UUID
   ' FK ciclo_id -> ciclo.id; obrigatório
-  "jornada_id" as F_visita_jornada_id : UUID
-  ' FK jornada_id -> jornada.id; obrigatório
+  "expediente_id" as F_visita_expediente_id : UUID
+  ' FK expediente_id -> expediente.id; obrigatório
   "item_planejamento_id" as F_visita_item_planejamento_id : UUID
   ' FK item_planejamento_id -> item_planejamento.id; opcional
   "modalidade_versao_id" as F_visita_modalidade_versao_id : UUID
@@ -595,7 +603,7 @@ entity "visita" as E_visita {
 ' visita: Origem: imovel_id : uuid FK
 ' visita: Origem: retorno_de_visita_id : uuid FK opcional
 ' visita: Origem: ciclo_id : uuid FK obrigatório
-' visita: Origem: jornada_id : uuid FK
+' visita: Origem: expediente_id : uuid FK
 ' visita: Origem: item_planejamento_id : uuid FK opcional
 ' visita: Origem: modalidade_versao_id : uuid FK
 ' visita: Origem: autor_id / digitador_id : uuid FK
@@ -624,29 +632,6 @@ entity "pendencia_campo" as E_pendencia_campo {
 ' pendencia_campo: Origem: visita_origem_id : uuid FK
 ' pendencia_campo: Origem: visita_resolucao_id : uuid FK opcional
 ' pendencia_campo: Origem: motivo / estado / prazo
-
-entity "operacao_sync" as E_operacao_sync {
-  "id" as F_operacao_sync_id : UUID <<key>>
-  "prefeitura_id" as F_operacao_sync_prefeitura_id : UUID
-  ' FK prefeitura_id -> prefeitura.id; obrigatório
-  "operation_uuid" as F_operacao_sync_operation_uuid : UUID
-  "visita_id" as F_operacao_sync_visita_id : UUID
-  ' FK visita_id -> visita.id; obrigatório
-  "vinculo_usuario_id" as F_operacao_sync_vinculo_usuario_id : UUID
-  ' FK vinculo_usuario_id -> vinculo_usuario.id; obrigatório
-  "device_id" as F_operacao_sync_device_id : UUID
-  "base_version" as F_operacao_sync_base_version : A_DEFINIR
-  "status" as F_operacao_sync_status : A_DEFINIR
-  "recebida_em" as F_operacao_sync_recebida_em : A_DEFINIR
-  "resultado" as F_operacao_sync_resultado : A_DEFINIR
-}
-' operacao_sync: Origem: id : uuid PK
-' operacao_sync: Origem: prefeitura_id : uuid FK obrigatório
-' operacao_sync: Origem: operation_uuid : uuid
-' operacao_sync: Origem: visita_id : uuid FK
-' operacao_sync: Origem: vinculo_usuario_id : uuid FK
-' operacao_sync: Origem: device_id / base_version
-' operacao_sync: Origem: status / recebida_em / resultado
 
 entity "categoria_deposito_versao" as E_categoria_deposito_versao {
   "id" as F_categoria_deposito_versao_id : UUID <<key>>
@@ -686,27 +671,47 @@ entity "observacao_deposito" as E_observacao_deposito {
 ' observacao_deposito: Origem: qtd_encontrados / inspecionados
 ' observacao_deposito: Origem: qtd_positivos / metodo_positividade
 
-entity "acao_controle" as E_acao_controle {
-  "id" as F_acao_controle_id : UUID <<key>>
-  "prefeitura_id" as F_acao_controle_prefeitura_id : UUID
+entity "catalogo_acoes_controle" as E_catalogo_acoes_controle {
+  "id" as F_catalogo_acoes_controle_id : UUID <<key>>
+  "prefeitura_id" as F_catalogo_acoes_controle_prefeitura_id : UUID
   ' FK prefeitura_id -> prefeitura.id; obrigatório
-  "visita_id" as F_acao_controle_visita_id : UUID
-  ' FK visita_id -> visita.id; obrigatório
-  "tipo_acao" as F_acao_controle_tipo_acao : TEXT
-  "realizada_em" as F_acao_controle_realizada_em : TIMESTAMPTZ
+  "codigo" as F_catalogo_acoes_controle_codigo : A_DEFINIR
+  "nome" as F_catalogo_acoes_controle_nome : A_DEFINIR
+  "descricao" as F_catalogo_acoes_controle_descricao : A_DEFINIR
+  "tipo" as F_catalogo_acoes_controle_tipo : A_DEFINIR
+  "exige_produto" as F_catalogo_acoes_controle_exige_produto : A_DEFINIR
+  "ativo" as F_catalogo_acoes_controle_ativo : A_DEFINIR
 }
-' acao_controle: Origem: id : uuid PK
-' acao_controle: Origem: prefeitura_id : uuid FK obrigatório
-' acao_controle: Origem: visita_id : uuid FK
-' acao_controle: Origem: tipo_acao : text
-' acao_controle: Origem: realizada_em : timestamptz
+' catalogo_acoes_controle: Origem: id : uuid PK
+' catalogo_acoes_controle: Origem: prefeitura_id : uuid FK obrigatório
+' catalogo_acoes_controle: Origem: codigo / nome / descricao
+' catalogo_acoes_controle: Origem: tipo / exige_produto / ativo
+' catalogo_acoes_controle: UNIQUE(prefeitura_id, codigo)
+
+entity "registro_acao_controle" as E_registro_acao_controle {
+  "id" as F_registro_acao_controle_id : UUID <<key>>
+  "prefeitura_id" as F_registro_acao_controle_prefeitura_id : UUID
+  ' FK prefeitura_id -> prefeitura.id; obrigatório
+  "visita_id" as F_registro_acao_controle_visita_id : UUID
+  ' FK visita_id -> visita.id; obrigatório
+  "catalogo_acao_id" as F_registro_acao_controle_catalogo_acao_id : UUID
+  ' FK catalogo_acao_id -> catalogo_acoes_controle.id; obrigatório
+  "realizada_em" as F_registro_acao_controle_realizada_em : TIMESTAMPTZ
+  "observacoes" as F_registro_acao_controle_observacoes : TEXT
+}
+' registro_acao_controle: Origem: id : uuid PK
+' registro_acao_controle: Origem: prefeitura_id : uuid FK obrigatório
+' registro_acao_controle: Origem: visita_id : uuid FK
+' registro_acao_controle: Origem: catalogo_acao_id : uuid FK obrigatório
+' registro_acao_controle: Origem: realizada_em : timestamptz
+' registro_acao_controle: Origem: observacoes : text opcional
 
 entity "alvo_controle" as E_alvo_controle {
   "id" as F_alvo_controle_id : UUID <<key>>
   "prefeitura_id" as F_alvo_controle_prefeitura_id : UUID
   ' FK prefeitura_id -> prefeitura.id; obrigatório
-  "acao_id" as F_alvo_controle_acao_id : UUID
-  ' FK acao_id -> acao_controle.id; obrigatório
+  "registro_acao_id" as F_alvo_controle_registro_acao_id : UUID
+  ' FK registro_acao_id -> registro_acao_controle.id; obrigatório
   "observacao_id" as F_alvo_controle_observacao_id : UUID
   ' FK observacao_id -> observacao_deposito.id; opcional
   "qtd_alvos" as F_alvo_controle_qtd_alvos : A_DEFINIR
@@ -714,24 +719,32 @@ entity "alvo_controle" as E_alvo_controle {
 }
 ' alvo_controle: Origem: id : uuid PK
 ' alvo_controle: Origem: prefeitura_id : uuid FK obrigatório
-' alvo_controle: Origem: acao_id : uuid FK
+' alvo_controle: Origem: registro_acao_id : uuid FK
 ' alvo_controle: Origem: observacao_id : uuid FK opcional
 ' alvo_controle: Origem: qtd_alvos / tipo_alvo
 
-entity "produto_versao" as E_produto_versao {
-  "id" as F_produto_versao_id : UUID <<key>>
-  "prefeitura_id" as F_produto_versao_prefeitura_id : UUID
+entity "produto_insumo" as E_produto_insumo {
+  "id" as F_produto_insumo_id : UUID <<key>>
+  "prefeitura_id" as F_produto_insumo_prefeitura_id : UUID
   ' FK prefeitura_id -> prefeitura.id; obrigatório
-  "codigo" as F_produto_versao_codigo : A_DEFINIR
-  "nome" as F_produto_versao_nome : A_DEFINIR
-  "versao" as F_produto_versao_versao : A_DEFINIR
-  "unidade_consumo" as F_produto_versao_unidade_consumo : A_DEFINIR
-  "vigencia" as F_produto_versao_vigencia : A_DEFINIR
+  "codigo" as F_produto_insumo_codigo : A_DEFINIR
+  "nome" as F_produto_insumo_nome : A_DEFINIR
+  "descricao" as F_produto_insumo_descricao : A_DEFINIR
+  "tipo" as F_produto_insumo_tipo : A_DEFINIR
+  "unidade_medida" as F_produto_insumo_unidade_medida : TEXT
+  "quantidade_estoque" as F_produto_insumo_quantidade_estoque : NUMERIC
+  "estoque_minimo" as F_produto_insumo_estoque_minimo : NUMERIC
+  "ativo" as F_produto_insumo_ativo : BOOLEAN
 }
-' produto_versao: Origem: id : uuid PK
-' produto_versao: Origem: prefeitura_id : uuid FK obrigatório
-' produto_versao: Origem: codigo / nome / versao
-' produto_versao: Origem: unidade_consumo / vigencia
+' produto_insumo: Origem: id : uuid PK
+' produto_insumo: Origem: prefeitura_id : uuid FK obrigatório
+' produto_insumo: Origem: codigo / nome / descricao
+' produto_insumo: Origem: tipo : LARVICIDA / INSETICIDA / OUTRO
+' produto_insumo: Origem: unidade_medida : text
+' produto_insumo: Origem: quantidade_estoque : numeric
+' produto_insumo: Origem: estoque_minimo : numeric
+' produto_insumo: Origem: ativo : boolean
+' produto_insumo: UNIQUE(prefeitura_id, codigo)
 
 entity "carga_produto" as E_carga_produto {
   "id" as F_carga_produto_id : UUID <<key>>
@@ -739,8 +752,8 @@ entity "carga_produto" as E_carga_produto {
   ' FK prefeitura_id -> prefeitura.id; obrigatório
   "unidade_responsavel_id" as F_carga_produto_unidade_responsavel_id : UUID
   ' FK unidade_responsavel_id -> unidade_organizacional.id; obrigatório
-  "produto_versao_id" as F_carga_produto_produto_versao_id : UUID
-  ' FK produto_versao_id -> produto_versao.id; obrigatório
+  "produto_insumo_id" as F_carga_produto_produto_insumo_id : UUID
+  ' FK produto_insumo_id -> produto_insumo.id; obrigatório
   "preparada_em" as F_carga_produto_preparada_em : A_DEFINIR
   "volume_calda" as F_carga_produto_volume_calda : A_DEFINIR
   "unidade" as F_carga_produto_unidade : A_DEFINIR
@@ -749,7 +762,7 @@ entity "carga_produto" as E_carga_produto {
 ' carga_produto: Origem: id : uuid PK
 ' carga_produto: Origem: prefeitura_id : uuid FK obrigatório
 ' carga_produto: Origem: unidade_responsavel_id : uuid FK obrigatório
-' carga_produto: Origem: produto_versao_id : uuid FK
+' carga_produto: Origem: produto_insumo_id : uuid FK
 ' carga_produto: Origem: preparada_em / volume_calda / unidade
 ' carga_produto: Origem: referencia_lote : text opcional
 
@@ -757,10 +770,10 @@ entity "aplicacao_produto" as E_aplicacao_produto {
   "id" as F_aplicacao_produto_id : UUID <<key>>
   "prefeitura_id" as F_aplicacao_produto_prefeitura_id : UUID
   ' FK prefeitura_id -> prefeitura.id; obrigatório
-  "acao_id" as F_aplicacao_produto_acao_id : UUID
-  ' FK acao_id -> acao_controle.id; obrigatório
-  "produto_versao_id" as F_aplicacao_produto_produto_versao_id : UUID
-  ' FK produto_versao_id -> produto_versao.id; obrigatório
+  "registro_acao_id" as F_aplicacao_produto_registro_acao_id : UUID
+  ' FK registro_acao_id -> registro_acao_controle.id; obrigatório
+  "produto_insumo_id" as F_aplicacao_produto_produto_insumo_id : UUID
+  ' FK produto_insumo_id -> produto_insumo.id; obrigatório
   "carga_id" as F_aplicacao_produto_carga_id : UUID
   ' FK carga_id -> carga_produto.id; opcional
   "quantidade_consumida" as F_aplicacao_produto_quantidade_consumida : A_DEFINIR
@@ -768,8 +781,8 @@ entity "aplicacao_produto" as E_aplicacao_produto {
 }
 ' aplicacao_produto: Origem: id : uuid PK
 ' aplicacao_produto: Origem: prefeitura_id : uuid FK obrigatório
-' aplicacao_produto: Origem: acao_id : uuid FK
-' aplicacao_produto: Origem: produto_versao_id : uuid FK
+' aplicacao_produto: Origem: registro_acao_id : uuid FK
+' aplicacao_produto: Origem: produto_insumo_id : uuid FK
 ' aplicacao_produto: Origem: carga_id : uuid FK opcional
 ' aplicacao_produto: Origem: quantidade_consumida / unidade
 
@@ -779,8 +792,12 @@ entity "amostra" as E_amostra {
   ' FK prefeitura_id -> prefeitura.id; obrigatório
   "visita_id" as F_amostra_visita_id : UUID
   ' FK visita_id -> visita.id; obrigatório
+  "recipiente_id" as F_amostra_recipiente_id : UUID
+  ' FK recipiente_id -> recipiente_coleta.id; obrigatório
   "observacao_id" as F_amostra_observacao_id : UUID
   ' FK observacao_id -> observacao_deposito.id; opcional
+  "expediente_id" as F_amostra_expediente_id : UUID
+  ' FK expediente_id -> expediente.id; obrigatório
   "codigo_fonte" as F_amostra_codigo_fonte : A_DEFINIR
   "coletor_id" as F_amostra_coletor_id : UUID
   ' FK coletor_id -> vinculo_usuario.id; obrigatório
@@ -790,7 +807,9 @@ entity "amostra" as E_amostra {
 ' amostra: Origem: id : uuid PK
 ' amostra: Origem: prefeitura_id : uuid FK obrigatório
 ' amostra: Origem: visita_id : uuid FK
+' amostra: Origem: recipiente_id : uuid FK
 ' amostra: Origem: observacao_id : uuid FK opcional
+' amostra: Origem: expediente_id : uuid FK obrigatório
 ' amostra: Origem: codigo_fonte / coletor_id : FK
 ' amostra: Origem: coletada_em / estado
 
@@ -807,18 +826,6 @@ entity "recipiente_coleta" as E_recipiente_coleta {
 ' recipiente_coleta: Origem: codigo_local : text opcional
 ' recipiente_coleta: Origem: tipo / origem
 
-entity "amostra_recipiente" as E_amostra_recipiente {
-  "amostra_id" as F_amostra_recipiente_amostra_id : UUID <<key>>
-  ' FK amostra_id -> amostra.id; obrigatório
-  "prefeitura_id" as F_amostra_recipiente_prefeitura_id : UUID
-  ' FK prefeitura_id -> prefeitura.id; obrigatório
-  "recipiente_id" as F_amostra_recipiente_recipiente_id : UUID <<key>>
-  ' FK recipiente_id -> recipiente_coleta.id; obrigatório
-}
-' amostra_recipiente: Origem: amostra_id : uuid PK, FK
-' amostra_recipiente: Origem: prefeitura_id : uuid FK obrigatório
-' amostra_recipiente: Origem: recipiente_id : uuid PK, FK
-
 entity "movimento_amostra" as E_movimento_amostra {
   "id" as F_movimento_amostra_id : UUID <<key>>
   "prefeitura_id" as F_movimento_amostra_prefeitura_id : UUID
@@ -829,6 +836,8 @@ entity "movimento_amostra" as E_movimento_amostra {
   "ocorrido_em" as F_movimento_amostra_ocorrido_em : A_DEFINIR
   "responsavel_id" as F_movimento_amostra_responsavel_id : UUID
   ' FK responsavel_id -> vinculo_usuario.id; obrigatório
+  "expediente_id" as F_movimento_amostra_expediente_id : UUID
+  ' FK expediente_id -> expediente.id; obrigatório
   "motivo" as F_movimento_amostra_motivo : TEXT
 }
 ' movimento_amostra: Origem: id : uuid PK
@@ -836,6 +845,7 @@ entity "movimento_amostra" as E_movimento_amostra {
 ' movimento_amostra: Origem: amostra_id : uuid FK
 ' movimento_amostra: Origem: estado / ocorrido_em
 ' movimento_amostra: Origem: responsavel_id : uuid FK
+' movimento_amostra: Origem: expediente_id : uuid FK obrigatório
 ' movimento_amostra: Origem: motivo : text opcional
 
 entity "resultado_analise" as E_resultado_analise {
@@ -850,143 +860,23 @@ entity "resultado_analise" as E_resultado_analise {
   "analisado_em" as F_resultado_analise_analisado_em : A_DEFINIR
   "responsavel_id" as F_resultado_analise_responsavel_id : UUID
   ' FK responsavel_id -> vinculo_usuario.id; obrigatório
+  "expediente_id" as F_resultado_analise_expediente_id : UUID
+  ' FK expediente_id -> expediente.id; obrigatório
   "substitui_resultado_id" as F_resultado_analise_substitui_resultado_id : UUID
   ' FK substitui_resultado_id -> resultado_analise.id; opcional
   "unidade_responsavel_id" as F_resultado_analise_unidade_responsavel_id : UUID
   ' FK unidade_responsavel_id -> unidade_organizacional.id; obrigatório
+  "contagens_especime" as F_resultado_analise_contagens_especime : JSONB
 }
 ' resultado_analise: Origem: id : uuid PK
 ' resultado_analise: Origem: prefeitura_id : uuid FK obrigatório
 ' resultado_analise: Origem: amostra_id : uuid FK
 ' resultado_analise: Origem: versao / metodo / conclusao
 ' resultado_analise: Origem: analisado_em / responsavel_id : FK
+' resultado_analise: Origem: expediente_id : uuid FK obrigatório
 ' resultado_analise: Origem: substitui_resultado_id : uuid FK opcional
 ' resultado_analise: Origem: unidade_responsavel_id : uuid FK obrigatório; laboratório executor, distinto da unidade de origem
-
-entity "contagem_especime" as E_contagem_especime {
-  "id" as F_contagem_especime_id : UUID <<key>>
-  "prefeitura_id" as F_contagem_especime_prefeitura_id : UUID
-  ' FK prefeitura_id -> prefeitura.id; obrigatório
-  "resultado_id" as F_contagem_especime_resultado_id : UUID
-  ' FK resultado_id -> resultado_analise.id; obrigatório
-  "especie" as F_contagem_especime_especie : A_DEFINIR
-  "fase" as F_contagem_especime_fase : A_DEFINIR
-  "quantidade" as F_contagem_especime_quantidade : A_DEFINIR
-}
-' contagem_especime: Origem: id : uuid PK
-' contagem_especime: Origem: prefeitura_id : uuid FK obrigatório
-' contagem_especime: Origem: resultado_id : uuid FK
-' contagem_especime: Origem: especie / fase / quantidade
-
-entity "consolidacao" as E_consolidacao {
-  "id" as F_consolidacao_id : UUID <<key>>
-  "prefeitura_id" as F_consolidacao_prefeitura_id : UUID
-  ' FK prefeitura_id -> prefeitura.id; obrigatório
-  "unidade_responsavel_id" as F_consolidacao_unidade_responsavel_id : UUID
-  ' FK unidade_responsavel_id -> unidade_organizacional.id; obrigatório
-  "tipo" as F_consolidacao_tipo : A_DEFINIR
-  "periodo" as F_consolidacao_periodo : A_DEFINIR
-  "data_corte" as F_consolidacao_data_corte : A_DEFINIR
-  "filtros" as F_consolidacao_filtros : A_DEFINIR
-  "versao" as F_consolidacao_versao : A_DEFINIR
-  "regra_calculo_versao" as F_consolidacao_regra_calculo_versao : A_DEFINIR
-  "status" as F_consolidacao_status : A_DEFINIR
-  "aprovador_id" as F_consolidacao_aprovador_id : UUID
-  ' FK aprovador_id -> vinculo_usuario.id; opcional
-}
-' consolidacao: Origem: id : uuid PK
-' consolidacao: Origem: prefeitura_id : uuid FK
-' consolidacao: Origem: unidade_responsavel_id : uuid FK obrigatório
-' consolidacao: Origem: tipo : diaria/semanal/mensal/ciclo
-' consolidacao: Origem: periodo / data_corte / filtros
-' consolidacao: Origem: versao / regra_calculo_versao
-' consolidacao: Origem: status / aprovador_id : FK opcional
-
-entity "item_consolidacao" as E_item_consolidacao {
-  "consolidacao_id" as F_item_consolidacao_consolidacao_id : UUID <<key>>
-  ' FK consolidacao_id -> consolidacao.id; obrigatório
-  "prefeitura_id" as F_item_consolidacao_prefeitura_id : UUID
-  ' FK prefeitura_id -> prefeitura.id; obrigatório
-  "visita_id" as F_item_consolidacao_visita_id : UUID <<key>>
-  ' FK visita_id -> visita.id; obrigatório
-}
-' item_consolidacao: Origem: consolidacao_id : uuid PK, FK
-' item_consolidacao: Origem: prefeitura_id : uuid FK obrigatório
-' item_consolidacao: Origem: visita_id : uuid PK, FK
-
-entity "indicador_consolidado" as E_indicador_consolidado {
-  "id" as F_indicador_consolidado_id : UUID <<key>>
-  "prefeitura_id" as F_indicador_consolidado_prefeitura_id : UUID
-  ' FK prefeitura_id -> prefeitura.id; obrigatório
-  "consolidacao_id" as F_indicador_consolidado_consolidacao_id : UUID
-  ' FK consolidacao_id -> consolidacao.id; obrigatório
-  "metrica" as F_indicador_consolidado_metrica : A_DEFINIR
-  "dimensoes" as F_indicador_consolidado_dimensoes : A_DEFINIR
-  "unidade" as F_indicador_consolidado_unidade : A_DEFINIR
-  "valor" as F_indicador_consolidado_valor : A_DEFINIR
-  "qualidade" as F_indicador_consolidado_qualidade : A_DEFINIR
-}
-' indicador_consolidado: Origem: id : uuid PK
-' indicador_consolidado: Origem: prefeitura_id : uuid FK obrigatório
-' indicador_consolidado: Origem: consolidacao_id : uuid FK
-' indicador_consolidado: Origem: metrica / dimensoes / unidade
-' indicador_consolidado: Origem: valor / qualidade
-
-entity "evento_conferencia" as E_evento_conferencia {
-  "id" as F_evento_conferencia_id : UUID <<key>>
-  "prefeitura_id" as F_evento_conferencia_prefeitura_id : UUID
-  ' FK prefeitura_id -> prefeitura.id; obrigatório
-  "consolidacao_id" as F_evento_conferencia_consolidacao_id : UUID
-  ' FK consolidacao_id -> consolidacao.id; obrigatório
-  "autor_id" as F_evento_conferencia_autor_id : UUID
-  ' FK autor_id -> vinculo_usuario.id; obrigatório
-  "tipo" as F_evento_conferencia_tipo : A_DEFINIR
-  "motivo" as F_evento_conferencia_motivo : A_DEFINIR
-  "ocorrido_em" as F_evento_conferencia_ocorrido_em : A_DEFINIR
-}
-' evento_conferencia: Origem: id : uuid PK
-' evento_conferencia: Origem: prefeitura_id : uuid FK obrigatório
-' evento_conferencia: Origem: consolidacao_id : uuid FK
-' evento_conferencia: Origem: autor_id : uuid FK
-' evento_conferencia: Origem: tipo / motivo / ocorrido_em
-
-entity "documento_emitido" as E_documento_emitido {
-  "id" as F_documento_emitido_id : UUID <<key>>
-  "prefeitura_id" as F_documento_emitido_prefeitura_id : UUID
-  ' FK prefeitura_id -> prefeitura.id; obrigatório
-  "consolidacao_id" as F_documento_emitido_consolidacao_id : UUID
-  ' FK consolidacao_id -> consolidacao.id; obrigatório
-  "modelo_versao" as F_documento_emitido_modelo_versao : A_DEFINIR
-  "versao" as F_documento_emitido_versao : A_DEFINIR
-  "object_key" as F_documento_emitido_object_key : A_DEFINIR
-  "checksum" as F_documento_emitido_checksum : A_DEFINIR
-  "emitido_em" as F_documento_emitido_emitido_em : A_DEFINIR
-  "assinatura_estado" as F_documento_emitido_assinatura_estado : A_DEFINIR
-}
-' documento_emitido: Origem: id : uuid PK
-' documento_emitido: Origem: prefeitura_id : uuid FK obrigatório
-' documento_emitido: Origem: consolidacao_id : uuid FK
-' documento_emitido: Origem: modelo_versao / versao
-' documento_emitido: Origem: object_key / checksum / emitido_em
-' documento_emitido: Origem: assinatura_estado
-
-entity "envio_documento" as E_envio_documento {
-  "id" as F_envio_documento_id : UUID <<key>>
-  "prefeitura_id" as F_envio_documento_prefeitura_id : UUID
-  ' FK prefeitura_id -> prefeitura.id; obrigatório
-  "documento_id" as F_envio_documento_documento_id : UUID
-  ' FK documento_id -> documento_emitido.id; obrigatório
-  "destino" as F_envio_documento_destino : A_DEFINIR
-  "protocolo" as F_envio_documento_protocolo : A_DEFINIR
-  "status" as F_envio_documento_status : A_DEFINIR
-  "enviado_em" as F_envio_documento_enviado_em : A_DEFINIR
-  "resposta" as F_envio_documento_resposta : A_DEFINIR
-}
-' envio_documento: Origem: id : uuid PK
-' envio_documento: Origem: prefeitura_id : uuid FK obrigatório
-' envio_documento: Origem: documento_id : uuid FK
-' envio_documento: Origem: destino / protocolo
-' envio_documento: Origem: status / enviado_em / resposta
+' resultado_analise: Origem: contagens_especime : jsonb opcional; lista de espécie, fase e quantidade
 
 entity "decisao_gerencial" as E_decisao_gerencial {
   "id" as F_decisao_gerencial_id : UUID <<key>>
@@ -994,18 +884,12 @@ entity "decisao_gerencial" as E_decisao_gerencial {
   ' FK prefeitura_id -> prefeitura.id; obrigatório
   "autor_id" as F_decisao_gerencial_autor_id : UUID
   ' FK autor_id -> vinculo_usuario.id; obrigatório
-  "consolidacao_id" as F_decisao_gerencial_consolidacao_id : UUID
-  ' FK consolidacao_id -> consolidacao.id; opcional
-  "previsao_id" as F_decisao_gerencial_previsao_id : UUID
-  ' FK previsao_id -> previsao_territorial.id; opcional
   "orientacao" as F_decisao_gerencial_orientacao : A_DEFINIR
   "registrada_em" as F_decisao_gerencial_registrada_em : A_DEFINIR
 }
 ' decisao_gerencial: Origem: id : uuid PK
 ' decisao_gerencial: Origem: prefeitura_id : uuid FK obrigatório
 ' decisao_gerencial: Origem: autor_id : uuid FK
-' decisao_gerencial: Origem: consolidacao_id : uuid FK opcional
-' decisao_gerencial: Origem: previsao_id : uuid FK opcional
 ' decisao_gerencial: Origem: orientacao / registrada_em
 
 entity "ocorrencia" as E_ocorrencia {
@@ -1152,273 +1036,6 @@ entity "anexo" as E_anexo {
 ' anexo: Origem: origem / finalidade / estado_envio
 ' anexo: Origem: original_id : uuid FK opcional
 
-entity "fonte_dados" as E_fonte_dados {
-  "id" as F_fonte_dados_id : UUID <<key>>
-  "prefeitura_id" as F_fonte_dados_prefeitura_id : UUID
-  ' FK prefeitura_id -> prefeitura.id; obrigatório
-  "unidade_responsavel_id" as F_fonte_dados_unidade_responsavel_id : UUID
-  ' FK unidade_responsavel_id -> unidade_organizacional.id; obrigatório
-  "nome" as F_fonte_dados_nome : A_DEFINIR
-  "sistema" as F_fonte_dados_sistema : A_DEFINIR
-  "contrato_versao" as F_fonte_dados_contrato_versao : A_DEFINIR
-  "finalidade" as F_fonte_dados_finalidade : A_DEFINIR
-  "campos_autorizados" as F_fonte_dados_campos_autorizados : A_DEFINIR
-}
-' fonte_dados: Origem: id : uuid PK
-' fonte_dados: Origem: prefeitura_id : uuid FK
-' fonte_dados: Origem: unidade_responsavel_id : uuid FK obrigatório
-' fonte_dados: Origem: nome / sistema / contrato_versao
-' fonte_dados: Origem: finalidade / campos_autorizados
-
-entity "lote_ingestao" as E_lote_ingestao {
-  "id" as F_lote_ingestao_id : UUID <<key>>
-  "prefeitura_id" as F_lote_ingestao_prefeitura_id : UUID
-  ' FK prefeitura_id -> prefeitura.id; obrigatório
-  "fonte_id" as F_lote_ingestao_fonte_id : UUID
-  ' FK fonte_id -> fonte_dados.id; obrigatório
-  "checksum" as F_lote_ingestao_checksum : A_DEFINIR
-  "competencia" as F_lote_ingestao_competencia : A_DEFINIR
-  "schema_versao" as F_lote_ingestao_schema_versao : A_DEFINIR
-  "status" as F_lote_ingestao_status : A_DEFINIR
-  "recebido_em" as F_lote_ingestao_recebido_em : A_DEFINIR
-  "qualidade" as F_lote_ingestao_qualidade : A_DEFINIR
-}
-' lote_ingestao: Origem: id : uuid PK
-' lote_ingestao: Origem: prefeitura_id : uuid FK obrigatório
-' lote_ingestao: Origem: fonte_id : uuid FK
-' lote_ingestao: Origem: checksum / competencia / schema_versao
-' lote_ingestao: Origem: status / recebido_em / qualidade
-
-entity "mapeamento_externo" as E_mapeamento_externo {
-  "id" as F_mapeamento_externo_id : UUID <<key>>
-  "prefeitura_id" as F_mapeamento_externo_prefeitura_id : UUID
-  ' FK prefeitura_id -> prefeitura.id; obrigatório
-  "fonte_id" as F_mapeamento_externo_fonte_id : UUID
-  ' FK fonte_id -> fonte_dados.id; obrigatório
-  "imovel_id" as F_mapeamento_externo_imovel_id : UUID
-  ' FK imovel_id -> imovel.id; opcional
-  "territorio_id" as F_mapeamento_externo_territorio_id : UUID
-  ' FK territorio_id -> unidade_territorial.id; opcional
-  "codigo_externo" as F_mapeamento_externo_codigo_externo : A_DEFINIR
-  "vigencia" as F_mapeamento_externo_vigencia : A_DEFINIR
-}
-' mapeamento_externo: Origem: id : uuid PK
-' mapeamento_externo: Origem: prefeitura_id : uuid FK obrigatório
-' mapeamento_externo: Origem: fonte_id : uuid FK
-' mapeamento_externo: Origem: imovel_id : uuid FK opcional
-' mapeamento_externo: Origem: territorio_id : uuid FK opcional
-' mapeamento_externo: Origem: codigo_externo / vigencia
-
-entity "pessoa" as E_pessoa {
-  "id" as F_pessoa_id : UUID <<key>>
-  "prefeitura_id" as F_pessoa_prefeitura_id : UUID
-  ' FK prefeitura_id -> prefeitura.id; obrigatório
-  "nome" as F_pessoa_nome : A_DEFINIR
-  "identificadores_restritos" as F_pessoa_identificadores_restritos : A_DEFINIR
-}
-' pessoa: Origem: id : uuid PK
-' pessoa: Origem: prefeitura_id : uuid FK
-' pessoa: Origem: nome / identificadores_restritos
-
-entity "pessoa_fonte" as E_pessoa_fonte {
-  "id" as F_pessoa_fonte_id : UUID <<key>>
-  "prefeitura_id" as F_pessoa_fonte_prefeitura_id : UUID
-  ' FK prefeitura_id -> prefeitura.id; obrigatório
-  "pessoa_id" as F_pessoa_fonte_pessoa_id : UUID
-  ' FK pessoa_id -> pessoa.id; obrigatório
-  "fonte_id" as F_pessoa_fonte_fonte_id : UUID
-  ' FK fonte_id -> fonte_dados.id; obrigatório
-  "registro_externo" as F_pessoa_fonte_registro_externo : A_DEFINIR
-  "atualizado_em" as F_pessoa_fonte_atualizado_em : A_DEFINIR
-}
-' pessoa_fonte: Origem: id : uuid PK
-' pessoa_fonte: Origem: prefeitura_id : uuid FK obrigatório
-' pessoa_fonte: Origem: pessoa_id : uuid FK
-' pessoa_fonte: Origem: fonte_id : uuid FK
-' pessoa_fonte: Origem: registro_externo / atualizado_em
-
-entity "vinculo_residencia" as E_vinculo_residencia {
-  "id" as F_vinculo_residencia_id : UUID <<key>>
-  "prefeitura_id" as F_vinculo_residencia_prefeitura_id : UUID
-  ' FK prefeitura_id -> prefeitura.id; obrigatório
-  "pessoa_id" as F_vinculo_residencia_pessoa_id : UUID
-  ' FK pessoa_id -> pessoa.id; obrigatório
-  "imovel_id" as F_vinculo_residencia_imovel_id : UUID
-  ' FK imovel_id -> imovel.id; obrigatório
-  "fonte_id" as F_vinculo_residencia_fonte_id : UUID
-  ' FK fonte_id -> fonte_dados.id; obrigatório
-  "inicio" as F_vinculo_residencia_inicio : A_DEFINIR
-  "fim" as F_vinculo_residencia_fim : A_DEFINIR
-  "estado_correspondencia" as F_vinculo_residencia_estado_correspondencia : A_DEFINIR
-  "confirmado_por_id" as F_vinculo_residencia_confirmado_por_id : UUID
-  ' FK confirmado_por_id -> vinculo_usuario.id; opcional
-}
-' vinculo_residencia: Origem: id : uuid PK
-' vinculo_residencia: Origem: prefeitura_id : uuid FK obrigatório
-' vinculo_residencia: Origem: pessoa_id : uuid FK
-' vinculo_residencia: Origem: imovel_id : uuid FK
-' vinculo_residencia: Origem: fonte_id : uuid FK
-' vinculo_residencia: Origem: inicio / fim / estado_correspondencia
-' vinculo_residencia: Origem: confirmado_por_id : uuid FK opcional
-
-entity "registro_saude" as E_registro_saude {
-  "id" as F_registro_saude_id : UUID <<key>>
-  "prefeitura_id" as F_registro_saude_prefeitura_id : UUID
-  ' FK prefeitura_id -> prefeitura.id; obrigatório
-  "lote_id" as F_registro_saude_lote_id : UUID
-  ' FK lote_id -> lote_ingestao.id; obrigatório
-  "pessoa_id" as F_registro_saude_pessoa_id : UUID
-  ' FK pessoa_id -> pessoa.id; opcional
-  "codigo_externo" as F_registro_saude_codigo_externo : A_DEFINIR
-  "agravo" as F_registro_saude_agravo : A_DEFINIR
-  "tipo_evento" as F_registro_saude_tipo_evento : A_DEFINIR
-  "data_evento" as F_registro_saude_data_evento : A_DEFINIR
-  "territorio_id" as F_registro_saude_territorio_id : UUID
-  ' FK territorio_id -> unidade_territorial.id; opcional
-  "versao" as F_registro_saude_versao : A_DEFINIR
-  "dados_autorizados" as F_registro_saude_dados_autorizados : A_DEFINIR
-  "unidade_responsavel_id" as F_registro_saude_unidade_responsavel_id : UUID
-  ' FK unidade_responsavel_id -> unidade_organizacional.id; obrigatório
-}
-' registro_saude: Origem: id : uuid PK
-' registro_saude: Origem: prefeitura_id : uuid FK obrigatório
-' registro_saude: Origem: lote_id : uuid FK
-' registro_saude: Origem: pessoa_id : uuid FK opcional
-' registro_saude: Origem: codigo_externo / agravo / tipo_evento
-' registro_saude: Origem: data_evento / territorio_id : FK opcional
-' registro_saude: Origem: versao / dados_autorizados
-' registro_saude: Origem: unidade_responsavel_id : uuid FK obrigatório, coerente com agregado de origem
-
-entity "dataset_versao" as E_dataset_versao {
-  "id" as F_dataset_versao_id : UUID <<key>>
-  "prefeitura_id" as F_dataset_versao_prefeitura_id : UUID
-  ' FK prefeitura_id -> prefeitura.id; obrigatório
-  "unidade_responsavel_id" as F_dataset_versao_unidade_responsavel_id : UUID
-  ' FK unidade_responsavel_id -> unidade_organizacional.id; obrigatório
-  "esquema_features_versao" as F_dataset_versao_esquema_features_versao : A_DEFINIR
-  "checksum" as F_dataset_versao_checksum : A_DEFINIR
-  "periodo" as F_dataset_versao_periodo : A_DEFINIR
-  "regras_transformacao" as F_dataset_versao_regras_transformacao : A_DEFINIR
-  "object_key" as F_dataset_versao_object_key : A_DEFINIR
-  "criado_em" as F_dataset_versao_criado_em : A_DEFINIR
-}
-' dataset_versao: Origem: id : uuid PK
-' dataset_versao: Origem: prefeitura_id : uuid FK
-' dataset_versao: Origem: unidade_responsavel_id : uuid FK obrigatório
-' dataset_versao: Origem: esquema_features_versao / checksum
-' dataset_versao: Origem: periodo / regras_transformacao
-' dataset_versao: Origem: object_key / criado_em
-
-entity "dataset_lote" as E_dataset_lote {
-  "dataset_id" as F_dataset_lote_dataset_id : UUID <<key>>
-  ' FK dataset_id -> dataset_versao.id; obrigatório
-  "prefeitura_id" as F_dataset_lote_prefeitura_id : UUID
-  ' FK prefeitura_id -> prefeitura.id; obrigatório
-  "lote_id" as F_dataset_lote_lote_id : UUID <<key>>
-  ' FK lote_id -> lote_ingestao.id; obrigatório
-}
-' dataset_lote: Origem: dataset_id : uuid PK, FK
-' dataset_lote: Origem: prefeitura_id : uuid FK obrigatório
-' dataset_lote: Origem: lote_id : uuid PK, FK
-
-entity "modelo_versao" as E_modelo_versao {
-  "id" as F_modelo_versao_id : UUID <<key>>
-  "prefeitura_id" as F_modelo_versao_prefeitura_id : UUID
-  ' FK prefeitura_id -> prefeitura.id; obrigatório
-  "unidade_responsavel_id" as F_modelo_versao_unidade_responsavel_id : UUID
-  ' FK unidade_responsavel_id -> unidade_organizacional.id; obrigatório
-  "dataset_treino_id" as F_modelo_versao_dataset_treino_id : UUID
-  ' FK dataset_treino_id -> dataset_versao.id; obrigatório
-  "algoritmo" as F_modelo_versao_algoritmo : A_DEFINIR
-  "versao" as F_modelo_versao_versao : A_DEFINIR
-  "metricas" as F_modelo_versao_metricas : A_DEFINIR
-  "object_key" as F_modelo_versao_object_key : A_DEFINIR
-  "aprovado_por_id" as F_modelo_versao_aprovado_por_id : UUID
-  ' FK aprovado_por_id -> vinculo_usuario.id; opcional
-  "status" as F_modelo_versao_status : A_DEFINIR
-  "aprovado_em" as F_modelo_versao_aprovado_em : A_DEFINIR
-}
-' modelo_versao: Origem: id : uuid PK
-' modelo_versao: Origem: prefeitura_id : uuid FK obrigatório
-' modelo_versao: Origem: unidade_responsavel_id : uuid FK obrigatório
-' modelo_versao: Origem: dataset_treino_id : uuid FK
-' modelo_versao: Origem: algoritmo / versao / metricas
-' modelo_versao: Origem: object_key / aprovado_por_id : FK opcional
-' modelo_versao: Origem: status / aprovado_em
-
-entity "execucao_modelo" as E_execucao_modelo {
-  "id" as F_execucao_modelo_id : UUID <<key>>
-  "prefeitura_id" as F_execucao_modelo_prefeitura_id : UUID
-  ' FK prefeitura_id -> prefeitura.id; obrigatório
-  "modelo_versao_id" as F_execucao_modelo_modelo_versao_id : UUID
-  ' FK modelo_versao_id -> modelo_versao.id; obrigatório
-  "dataset_id" as F_execucao_modelo_dataset_id : UUID
-  ' FK dataset_id -> dataset_versao.id; obrigatório
-  "tipo" as F_execucao_modelo_tipo : A_DEFINIR
-  "status" as F_execucao_modelo_status : A_DEFINIR
-  "iniciado_em" as F_execucao_modelo_iniciado_em : A_DEFINIR
-  "concluido_em" as F_execucao_modelo_concluido_em : A_DEFINIR
-}
-' execucao_modelo: Origem: id : uuid PK
-' execucao_modelo: Origem: prefeitura_id : uuid FK obrigatório
-' execucao_modelo: Origem: modelo_versao_id : uuid FK
-' execucao_modelo: Origem: dataset_id : uuid FK
-' execucao_modelo: Origem: tipo : inferencia/calibracao/validacao
-' execucao_modelo: Origem: status / iniciado_em / concluido_em
-
-entity "previsao_territorial" as E_previsao_territorial {
-  "id" as F_previsao_territorial_id : UUID <<key>>
-  "prefeitura_id" as F_previsao_territorial_prefeitura_id : UUID
-  ' FK prefeitura_id -> prefeitura.id; obrigatório
-  "execucao_id" as F_previsao_territorial_execucao_id : UUID
-  ' FK execucao_id -> execucao_modelo.id; obrigatório
-  "territorio_versao_id" as F_previsao_territorial_territorio_versao_id : UUID
-  ' FK territorio_versao_id -> versao_unidade_territorial.id; obrigatório
-  "agravo" as F_previsao_territorial_agravo : A_DEFINIR
-  "semana_alvo" as F_previsao_territorial_semana_alvo : A_DEFINIR
-  "horizonte" as F_previsao_territorial_horizonte : A_DEFINIR
-  "probabilidade" as F_previsao_territorial_probabilidade : A_DEFINIR
-  "casos_estimados" as F_previsao_territorial_casos_estimados : A_DEFINIR
-  "limite_inferior" as F_previsao_territorial_limite_inferior : A_DEFINIR
-  "limite_superior" as F_previsao_territorial_limite_superior : A_DEFINIR
-  "qualidade" as F_previsao_territorial_qualidade : A_DEFINIR
-  "publicada_em" as F_previsao_territorial_publicada_em : A_DEFINIR
-  "unidade_responsavel_id" as F_previsao_territorial_unidade_responsavel_id : UUID
-  ' FK unidade_responsavel_id -> unidade_organizacional.id; obrigatório
-}
-' previsao_territorial: Origem: id : uuid PK
-' previsao_territorial: Origem: prefeitura_id : uuid FK obrigatório
-' previsao_territorial: Origem: execucao_id : uuid FK
-' previsao_territorial: Origem: territorio_versao_id : uuid FK
-' previsao_territorial: Origem: agravo / semana_alvo / horizonte
-' previsao_territorial: Origem: probabilidade / casos_estimados
-' previsao_territorial: Origem: limite_inferior / limite_superior
-' previsao_territorial: Origem: qualidade / publicada_em
-' previsao_territorial: Origem: unidade_responsavel_id : uuid FK obrigatório, coerente com agregado de origem
-
-entity "cenario_simulacao" as E_cenario_simulacao {
-  "id" as F_cenario_simulacao_id : UUID <<key>>
-  "prefeitura_id" as F_cenario_simulacao_prefeitura_id : UUID
-  ' FK prefeitura_id -> prefeitura.id; obrigatório
-  "unidade_responsavel_id" as F_cenario_simulacao_unidade_responsavel_id : UUID
-  ' FK unidade_responsavel_id -> unidade_organizacional.id; obrigatório
-  "autor_id" as F_cenario_simulacao_autor_id : UUID
-  ' FK autor_id -> vinculo_usuario.id; obrigatório
-  "execucao_base_id" as F_cenario_simulacao_execucao_base_id : UUID
-  ' FK execucao_base_id -> execucao_modelo.id; obrigatório
-  "recursos" as F_cenario_simulacao_recursos : A_DEFINIR
-  "politica_versao" as F_cenario_simulacao_politica_versao : A_DEFINIR
-  "resultado" as F_cenario_simulacao_resultado : A_DEFINIR
-  "criado_em" as F_cenario_simulacao_criado_em : A_DEFINIR
-}
-' cenario_simulacao: Origem: id : uuid PK
-' cenario_simulacao: Origem: prefeitura_id : uuid FK obrigatório
-' cenario_simulacao: Origem: unidade_responsavel_id : uuid FK obrigatório
-' cenario_simulacao: Origem: autor_id : uuid FK
-' cenario_simulacao: Origem: execucao_base_id : uuid FK
-' cenario_simulacao: Origem: recursos / politica_versao
-' cenario_simulacao: Origem: resultado / criado_em
-
 entity "politica_visibilidade" as E_politica_visibilidade {
   "id" as F_politica_visibilidade_id : UUID <<key>>
   "prefeitura_id" as F_politica_visibilidade_prefeitura_id : UUID
@@ -1441,131 +1058,6 @@ entity "politica_visibilidade" as E_politica_visibilidade {
 ' politica_visibilidade: Origem: modo : restrito/compartilhado
 ' politica_visibilidade: Origem: versao / inicio / fim
 ' politica_visibilidade: Origem: responsavel_id : uuid FK
-
-entity "publico_autorizado" as E_publico_autorizado {
-  "id" as F_publico_autorizado_id : UUID <<key>>
-  "prefeitura_id" as F_publico_autorizado_prefeitura_id : UUID
-  ' FK prefeitura_id -> prefeitura.id; obrigatório
-  "politica_id" as F_publico_autorizado_politica_id : UUID
-  ' FK politica_id -> politica_visibilidade.id; obrigatório
-  "vinculo_usuario_id" as F_publico_autorizado_vinculo_usuario_id : UUID
-  ' FK vinculo_usuario_id -> vinculo_usuario.id; obrigatório
-}
-' publico_autorizado: Origem: id : uuid PK
-' publico_autorizado: Origem: prefeitura_id : uuid FK obrigatório
-' publico_autorizado: Origem: politica_id : uuid FK
-' publico_autorizado: Origem: vinculo_usuario_id : uuid FK
-
-entity "agenda_predicao" as E_agenda_predicao {
-  "id" as F_agenda_predicao_id : UUID <<key>>
-  "prefeitura_id" as F_agenda_predicao_prefeitura_id : UUID
-  ' FK prefeitura_id -> prefeitura.id; obrigatório
-  "unidade_responsavel_id" as F_agenda_predicao_unidade_responsavel_id : UUID
-  ' FK unidade_responsavel_id -> unidade_organizacional.id; obrigatório
-  "responsavel_id" as F_agenda_predicao_responsavel_id : UUID
-  ' FK responsavel_id -> vinculo_usuario.id; obrigatório
-  "politica_id" as F_agenda_predicao_politica_id : UUID
-  ' FK politica_id -> politica_visibilidade.id; obrigatório
-  "territorio_id" as F_agenda_predicao_territorio_id : UUID
-  ' FK territorio_id -> unidade_territorial.id; opcional
-  "fuso" as F_agenda_predicao_fuso : A_DEFINIR
-  "dias_semana" as F_agenda_predicao_dias_semana : A_DEFINIR
-  "ativa" as F_agenda_predicao_ativa : A_DEFINIR
-}
-' agenda_predicao: Origem: id : uuid PK
-' agenda_predicao: Origem: prefeitura_id : uuid FK obrigatório
-' agenda_predicao: Origem: unidade_responsavel_id : uuid FK obrigatório
-' agenda_predicao: Origem: responsavel_id : uuid FK
-' agenda_predicao: Origem: politica_id : uuid FK
-' agenda_predicao: Origem: territorio_id : uuid FK opcional
-' agenda_predicao: Origem: fuso / dias_semana / ativa
-
-entity "horario_agenda" as E_horario_agenda {
-  "id" as F_horario_agenda_id : UUID <<key>>
-  "prefeitura_id" as F_horario_agenda_prefeitura_id : UUID
-  ' FK prefeitura_id -> prefeitura.id; obrigatório
-  "agenda_id" as F_horario_agenda_agenda_id : UUID
-  ' FK agenda_id -> agenda_predicao.id; obrigatório
-  "hora_local" as F_horario_agenda_hora_local : TIME
-}
-' horario_agenda: Origem: id : uuid PK
-' horario_agenda: Origem: prefeitura_id : uuid FK obrigatório
-' horario_agenda: Origem: agenda_id : uuid FK
-' horario_agenda: Origem: hora_local : time
-
-entity "destinatario_agenda" as E_destinatario_agenda {
-  "agenda_id" as F_destinatario_agenda_agenda_id : UUID <<key>>
-  ' FK agenda_id -> agenda_predicao.id; obrigatório
-  "prefeitura_id" as F_destinatario_agenda_prefeitura_id : UUID
-  ' FK prefeitura_id -> prefeitura.id; obrigatório
-  "vinculo_usuario_id" as F_destinatario_agenda_vinculo_usuario_id : UUID <<key>>
-  ' FK vinculo_usuario_id -> vinculo_usuario.id; obrigatório
-}
-' destinatario_agenda: Origem: agenda_id : uuid PK, FK
-' destinatario_agenda: Origem: prefeitura_id : uuid FK obrigatório
-' destinatario_agenda: Origem: vinculo_usuario_id : uuid PK, FK
-
-entity "entrega_predicao" as E_entrega_predicao {
-  "id" as F_entrega_predicao_id : UUID <<key>>
-  "prefeitura_id" as F_entrega_predicao_prefeitura_id : UUID
-  ' FK prefeitura_id -> prefeitura.id; obrigatório
-  "horario_agenda_id" as F_entrega_predicao_horario_agenda_id : UUID
-  ' FK horario_agenda_id -> horario_agenda.id; obrigatório
-  "destinatario_id" as F_entrega_predicao_destinatario_id : UUID
-  ' FK destinatario_id -> vinculo_usuario.id; obrigatório
-  "politica_id" as F_entrega_predicao_politica_id : UUID
-  ' FK politica_id -> politica_visibilidade.id; obrigatório
-  "previsao_id" as F_entrega_predicao_previsao_id : UUID
-  ' FK previsao_id -> previsao_territorial.id; opcional
-  "prevista_para" as F_entrega_predicao_prevista_para : A_DEFINIR
-  "disponibilizada_em" as F_entrega_predicao_disponibilizada_em : A_DEFINIR
-  "lida_em" as F_entrega_predicao_lida_em : A_DEFINIR
-  "status" as F_entrega_predicao_status : A_DEFINIR
-  "erro" as F_entrega_predicao_erro : A_DEFINIR
-}
-' entrega_predicao: Origem: id : uuid PK
-' entrega_predicao: Origem: prefeitura_id : uuid FK obrigatório
-' entrega_predicao: Origem: horario_agenda_id : uuid FK
-' entrega_predicao: Origem: destinatario_id : uuid FK
-' entrega_predicao: Origem: politica_id : uuid FK
-' entrega_predicao: Origem: previsao_id : uuid FK opcional
-' entrega_predicao: Origem: prevista_para / disponibilizada_em
-' entrega_predicao: Origem: lida_em / status / erro
-
-entity "comunicacao_equipe" as E_comunicacao_equipe {
-  "id" as F_comunicacao_equipe_id : UUID <<key>>
-  "prefeitura_id" as F_comunicacao_equipe_prefeitura_id : UUID
-  ' FK prefeitura_id -> prefeitura.id; obrigatório
-  "decisao_id" as F_comunicacao_equipe_decisao_id : UUID
-  ' FK decisao_id -> decisao_gerencial.id; obrigatório
-  "entrega_id" as F_comunicacao_equipe_entrega_id : UUID
-  ' FK entrega_id -> entrega_predicao.id; opcional
-  "autor_id" as F_comunicacao_equipe_autor_id : UUID
-  ' FK autor_id -> vinculo_usuario.id; obrigatório
-  "mensagem" as F_comunicacao_equipe_mensagem : A_DEFINIR
-  "enviada_em" as F_comunicacao_equipe_enviada_em : A_DEFINIR
-}
-' comunicacao_equipe: Origem: id : uuid PK
-' comunicacao_equipe: Origem: prefeitura_id : uuid FK obrigatório
-' comunicacao_equipe: Origem: decisao_id : uuid FK
-' comunicacao_equipe: Origem: entrega_id : uuid FK opcional
-' comunicacao_equipe: Origem: autor_id : uuid FK
-' comunicacao_equipe: Origem: mensagem / enviada_em
-
-entity "destinatario_comunicacao" as E_destinatario_comunicacao {
-  "comunicacao_id" as F_destinatario_comunicacao_comunicacao_id : UUID <<key>>
-  ' FK comunicacao_id -> comunicacao_equipe.id; obrigatório
-  "prefeitura_id" as F_destinatario_comunicacao_prefeitura_id : UUID
-  ' FK prefeitura_id -> prefeitura.id; obrigatório
-  "vinculo_usuario_id" as F_destinatario_comunicacao_vinculo_usuario_id : UUID <<key>>
-  ' FK vinculo_usuario_id -> vinculo_usuario.id; obrigatório
-  "disponibilizada_em" as F_destinatario_comunicacao_disponibilizada_em : A_DEFINIR
-  "lida_em" as F_destinatario_comunicacao_lida_em : A_DEFINIR
-}
-' destinatario_comunicacao: Origem: comunicacao_id : uuid PK, FK
-' destinatario_comunicacao: Origem: prefeitura_id : uuid FK obrigatório
-' destinatario_comunicacao: Origem: vinculo_usuario_id : uuid PK, FK
-' destinatario_comunicacao: Origem: disponibilizada_em / lida_em
 
 relationship "Possui participação" as REL_001 {
 }
@@ -1630,12 +1122,12 @@ REL_012 -(1,1)- E_versao_cadastro_imovel
 relationship "Possui referência" as REL_013 {
 }
 REL_013 -(0,N)- E_versao_cadastro_imovel
-REL_013 -(1,1)- E_classificacao_territorial_imovel
+REL_013 -(1,1)- E_associacao_imovel_territorio
 
 relationship "Localiza imóvel" as REL_014 {
 }
 REL_014 -(0,N)- E_versao_unidade_territorial
-REL_014 -(1,1)- E_classificacao_territorial_imovel
+REL_014 -(1,1)- E_associacao_imovel_territorio
 
 relationship "Restringe concessão" as REL_015 {
 }
@@ -1677,725 +1169,440 @@ relationship "É selecionado" as REL_022 {
 REL_022 -(0,N)- E_imovel
 REL_022 -(1,1)- E_item_planejamento
 
-relationship "Executa jornada" as REL_023 {
+relationship "Executa expediente" as REL_023 {
 }
 REL_023 -(0,N)- E_vinculo_usuario
-REL_023 -(1,1)- E_jornada
+REL_023 -(1,1)- E_expediente
 
 relationship "Recebe tentativa" as REL_024 {
 }
 REL_024 -(0,N)- E_imovel
 REL_024 -(1,1)- E_visita
 
-relationship "Contextualiza" as REL_025 {
+relationship "Gera pendência" as REL_025 {
 }
-REL_025 -(0,N)- E_versao_cadastro_imovel
-REL_025 -(1,1)- E_visita
+REL_025 -(0,N)- E_visita
+REL_025 -(1,1)- E_pendencia_campo
 
-relationship "Agrupa" as REL_026 {
+relationship "Resolve pendência" as REL_026 {
 }
-REL_026 -(0,N)- E_jornada
-REL_026 -(1,1)- E_visita
+REL_026 -(0,N)- E_visita
+REL_026 -(0,1)- E_pendencia_campo
 
-relationship "Fundamenta" as REL_027 {
+relationship "É responsável por" as REL_027 {
 }
-REL_027 -(0,N)- E_item_planejamento
-REL_027 -(0,1)- E_visita
+REL_027 -(0,N)- E_unidade_organizacional
+REL_027 -(1,1)- E_planejamento
 
-relationship "Classifica" as REL_028 {
+relationship "É responsável por" as REL_028 {
 }
-REL_028 -(0,N)- E_modalidade_versao
-REL_028 -(1,1)- E_visita
+REL_028 -(0,N)- E_unidade_organizacional
+REL_028 -(1,1)- E_expediente
 
-relationship "Registra autoria" as REL_029 {
+relationship "Registra depósito" as REL_029 {
 }
-REL_029 -(0,N)- E_vinculo_usuario
-REL_029 -(1,1)- E_visita
+REL_029 -(0,N)- E_visita
+REL_029 -(1,1)- E_observacao_deposito
 
-relationship "Gera pendência" as REL_030 {
+relationship "Classifica depósito" as REL_030 {
 }
-REL_030 -(0,N)- E_visita
-REL_030 -(1,1)- E_pendencia_campo
+REL_030 -(0,N)- E_categoria_deposito_versao
+REL_030 -(1,1)- E_observacao_deposito
 
-relationship "Resolve pendência" as REL_031 {
+relationship "Registra ação" as REL_031 {
 }
 REL_031 -(0,N)- E_visita
-REL_031 -(0,1)- E_pendencia_campo
+REL_031 -(1,1)- E_registro_acao_controle
 
-relationship "Recebe operação" as REL_032 {
+relationship "Possui alvo" as REL_032 {
 }
-REL_032 -(0,N)- E_visita
-REL_032 -(1,1)- E_operacao_sync
+REL_032 -(0,N)- E_registro_acao_controle
+REL_032 -(1,1)- E_alvo_controle
 
-relationship "Envia operação" as REL_033 {
+relationship "Identifica alvo" as REL_033 {
 }
-REL_033 -(0,N)- E_vinculo_usuario
-REL_033 -(1,1)- E_operacao_sync
+REL_033 -(0,N)- E_observacao_deposito
+REL_033 -(0,1)- E_alvo_controle
 
-relationship "É responsável por" as REL_034 {
+relationship "Utiliza aplicação" as REL_034 {
 }
-REL_034 -(0,N)- E_unidade_organizacional
-REL_034 -(1,1)- E_planejamento
+REL_034 -(0,N)- E_registro_acao_controle
+REL_034 -(1,1)- E_aplicacao_produto
 
-relationship "É responsável por" as REL_035 {
+relationship "Identifica produto aplicado" as REL_035 {
 }
-REL_035 -(0,N)- E_unidade_organizacional
-REL_035 -(1,1)- E_jornada
+REL_035 -(0,N)- E_produto_insumo
+REL_035 -(1,1)- E_aplicacao_produto
 
-relationship "Registra depósito" as REL_036 {
+relationship "Compõe carga" as REL_036 {
 }
-REL_036 -(0,N)- E_visita
-REL_036 -(1,1)- E_observacao_deposito
+REL_036 -(0,N)- E_produto_insumo
+REL_036 -(1,1)- E_carga_produto
 
-relationship "Classifica depósito" as REL_037 {
+relationship "Abastece aplicação" as REL_037 {
 }
-REL_037 -(0,N)- E_categoria_deposito_versao
-REL_037 -(1,1)- E_observacao_deposito
+REL_037 -(0,N)- E_carga_produto
+REL_037 -(0,1)- E_aplicacao_produto
 
-relationship "Registra ação" as REL_038 {
+relationship "Origina amostra" as REL_038 {
 }
 REL_038 -(0,N)- E_visita
-REL_038 -(1,1)- E_acao_controle
+REL_038 -(1,1)- E_amostra
 
-relationship "Possui alvo" as REL_039 {
+relationship "Localiza coleta" as REL_039 {
 }
-REL_039 -(0,N)- E_acao_controle
-REL_039 -(1,1)- E_alvo_controle
+REL_039 -(0,N)- E_observacao_deposito
+REL_039 -(0,1)- E_amostra
 
-relationship "Identifica alvo" as REL_040 {
+relationship "Usa recipiente" as REL_040 {
 }
-REL_040 -(0,N)- E_observacao_deposito
-REL_040 -(0,1)- E_alvo_controle
+REL_040 -(0,N)- E_recipiente_coleta
+REL_040 -(1,1)- E_amostra
 
-relationship "Utiliza aplicação" as REL_041 {
+relationship "Possui movimento" as REL_041 {
 }
-REL_041 -(0,N)- E_acao_controle
-REL_041 -(1,1)- E_aplicacao_produto
+REL_041 -(0,N)- E_amostra
+REL_041 -(1,1)- E_movimento_amostra
 
-relationship "Identifica produto aplicado" as REL_042 {
+relationship "Recebe análise" as REL_042 {
 }
-REL_042 -(0,N)- E_produto_versao
-REL_042 -(1,1)- E_aplicacao_produto
+REL_042 -(0,N)- E_amostra
+REL_042 -(1,1)- E_resultado_analise
 
-relationship "Compõe carga" as REL_043 {
+relationship "É responsável por" as REL_043 {
 }
-REL_043 -(0,N)- E_produto_versao
+REL_043 -(0,N)- E_unidade_organizacional
 REL_043 -(1,1)- E_carga_produto
 
-relationship "Abastece aplicação" as REL_044 {
+relationship "Subsidia decisão" as REL_044 {
 }
-REL_044 -(0,N)- E_carga_produto
-REL_044 -(0,1)- E_aplicacao_produto
+REL_044 -(0,N)- E_visita
+REL_044 -(0,1)- E_decisao_gerencial
 
-relationship "Origina amostra" as REL_045 {
+relationship "Registra decisão" as REL_045 {
 }
-REL_045 -(0,N)- E_visita
-REL_045 -(1,1)- E_amostra
+REL_045 -(0,N)- E_vinculo_usuario
+REL_045 -(1,1)- E_decisao_gerencial
 
-relationship "Localiza coleta" as REL_046 {
+relationship "Origina ocorrência" as REL_046 {
 }
-REL_046 -(0,N)- E_observacao_deposito
-REL_046 -(0,1)- E_amostra
+REL_046 -(0,N)- E_visita
+REL_046 -(0,1)- E_ocorrencia
 
-relationship "Possui associação" as REL_047 {
+relationship "Orienta tarefa" as REL_047 {
 }
-REL_047 -(0,N)- E_amostra
-REL_047 -(1,1)- E_amostra_recipiente
+REL_047 -(0,N)- E_decisao_gerencial
+REL_047 -(0,1)- E_tarefa
 
-relationship "Compõe associação" as REL_048 {
+relationship "Motiva tarefa" as REL_048 {
 }
-REL_048 -(0,N)- E_recipiente_coleta
-REL_048 -(1,1)- E_amostra_recipiente
+REL_048 -(0,N)- E_ocorrencia
+REL_048 -(0,1)- E_tarefa
 
-relationship "Possui movimento" as REL_049 {
+relationship "Possui evento" as REL_049 {
 }
-REL_049 -(0,N)- E_amostra
-REL_049 -(1,1)- E_movimento_amostra
+REL_049 -(0,N)- E_tarefa
+REL_049 -(1,1)- E_evento_tarefa
 
-relationship "Recebe análise" as REL_050 {
+relationship "Recebe encaminhamento" as REL_050 {
 }
-REL_050 -(0,N)- E_amostra
-REL_050 -(1,1)- E_resultado_analise
+REL_050 -(0,N)- E_ocorrencia
+REL_050 -(1,1)- E_encaminhamento_ocorrencia
 
-relationship "Identifica espécimes" as REL_051 {
+relationship "Possui resposta" as REL_051 {
 }
-REL_051 -(0,N)- E_resultado_analise
-REL_051 -(1,1)- E_contagem_especime
+REL_051 -(0,N)- E_encaminhamento_ocorrencia
+REL_051 -(1,1)- E_evento_tratativa
 
-relationship "É responsável por" as REL_052 {
+relationship "Documenta visita" as REL_052 {
 }
-REL_052 -(0,N)- E_unidade_organizacional
-REL_052 -(1,1)- E_carga_produto
+REL_052 -(0,N)- E_visita
+REL_052 -(0,1)- E_anexo
 
-relationship "Inclui item" as REL_053 {
+relationship "Documenta ocorrência" as REL_053 {
 }
-REL_053 -(0,N)- E_consolidacao
-REL_053 -(1,1)- E_item_consolidacao
+REL_053 -(0,N)- E_ocorrencia
+REL_053 -(0,1)- E_anexo
 
-relationship "Fundamenta item" as REL_054 {
+relationship "É responsável por" as REL_054 {
 }
-REL_054 -(0,N)- E_visita
-REL_054 -(1,1)- E_item_consolidacao
+REL_054 -(0,N)- E_unidade_organizacional
+REL_054 -(1,1)- E_ocorrencia
 
-relationship "Produz indicador" as REL_055 {
+relationship "É responsável por" as REL_055 {
 }
-REL_055 -(0,N)- E_consolidacao
-REL_055 -(1,1)- E_indicador_consolidado
+REL_055 -(0,N)- E_unidade_organizacional
+REL_055 -(1,1)- E_politica_visibilidade
 
-relationship "Recebe conferência" as REL_056 {
+relationship "Possui alocação" as REL_056 {
 }
-REL_056 -(0,N)- E_consolidacao
-REL_056 -(1,1)- E_evento_conferencia
+REL_056 -(0,N)- E_vinculo_usuario
+REL_056 -(1,1)- E_alocacao_usuario
 
-relationship "Realiza conferência" as REL_057 {
+relationship "Recebe alocação" as REL_057 {
 }
-REL_057 -(0,N)- E_vinculo_usuario
-REL_057 -(1,1)- E_evento_conferencia
+REL_057 -(0,N)- E_unidade_organizacional
+REL_057 -(1,1)- E_alocacao_usuario
 
-relationship "Fundamenta documento" as REL_058 {
+relationship "Delimita concessão" as REL_058 {
 }
-REL_058 -(0,N)- E_consolidacao
-REL_058 -(1,1)- E_documento_emitido
+REL_058 -(0,N)- E_unidade_organizacional
+REL_058 -(0,1)- E_concessao_papel
 
-relationship "Possui envio" as REL_059 {
+relationship "Identifica módulo" as REL_059 {
 }
-REL_059 -(0,N)- E_documento_emitido
-REL_059 -(1,1)- E_envio_documento
+REL_059 -(0,N)- E_modulo
+REL_059 -(1,1)- E_prefeitura_modulo
 
-relationship "Subsidia decisão" as REL_060 {
+relationship "Permite habilitar" as REL_060 {
 }
-REL_060 -(0,N)- E_consolidacao
-REL_060 -(0,1)- E_decisao_gerencial
+REL_060 -(0,N)- E_prefeitura_modulo
+REL_060 -(1,1)- E_unidade_modulo
 
-relationship "Subsidia decisão" as REL_061 {
+relationship "Habilita na unidade" as REL_061 {
 }
-REL_061 -(0,N)- E_previsao_territorial
-REL_061 -(0,1)- E_decisao_gerencial
+REL_061 -(0,N)- E_unidade_organizacional
+REL_061 -(1,1)- E_unidade_modulo
 
-relationship "Registra decisão" as REL_062 {
+relationship "Especializa configuração" as REL_062 {
 }
-REL_062 -(0,N)- E_vinculo_usuario
-REL_062 -(1,1)- E_decisao_gerencial
+REL_062 -(0,N)- E_unidade_organizacional
+REL_062 -(0,1)- E_versao_configuracao_municipal
 
-relationship "Origina ocorrência" as REL_063 {
+relationship "Compartilha como origem" as REL_063 {
 }
-REL_063 -(0,N)- E_visita
-REL_063 -(0,1)- E_ocorrencia
+REL_063 -(0,N)- E_unidade_organizacional
+REL_063 -(1,1)- E_compartilhamento_autorizado
 
-relationship "Orienta tarefa" as REL_064 {
+relationship "Recebe compartilhamento" as REL_064 {
 }
-REL_064 -(0,N)- E_decisao_gerencial
-REL_064 -(0,1)- E_tarefa
+REL_064 -(0,N)- E_unidade_organizacional
+REL_064 -(1,1)- E_compartilhamento_autorizado
 
-relationship "Motiva tarefa" as REL_065 {
+relationship "Referencia plataforma_id" as REL_065 {
 }
-REL_065 -(0,N)- E_ocorrencia
-REL_065 -(0,1)- E_tarefa
+REL_065 -(0,N)- E_plataforma
+REL_065 -(1,1)- E_prefeitura
 
-relationship "Possui evento" as REL_066 {
+relationship "Referencia municipio_id" as REL_066 {
 }
-REL_066 -(0,N)- E_tarefa
-REL_066 -(1,1)- E_evento_tarefa
+REL_066 -(1,1)- E_municipio
+REL_066 -(1,1)- E_prefeitura
 
-relationship "Recebe encaminhamento" as REL_067 {
+relationship "Referencia unidade_pai_id" as REL_067 {
 }
-REL_067 -(0,N)- E_ocorrencia
-REL_067 -(1,1)- E_encaminhamento_ocorrencia
+REL_067 -(0,N)- E_unidade_organizacional
+REL_067 -(0,1)- E_unidade_organizacional
 
-relationship "Possui resposta" as REL_068 {
+relationship "Referencia secretaria_id" as REL_068 {
 }
-REL_068 -(0,N)- E_encaminhamento_ocorrencia
-REL_068 -(1,1)- E_evento_tratativa
+REL_068 -(0,N)- E_secretaria
+REL_068 -(1,1)- E_unidade_organizacional
 
-relationship "Documenta visita" as REL_069 {
+relationship "Referencia secretaria_id" as REL_069 {
 }
-REL_069 -(0,N)- E_visita
-REL_069 -(0,1)- E_anexo
+REL_069 -(0,N)- E_secretaria
+REL_069 -(1,1)- E_alocacao_usuario
 
-relationship "Documenta ocorrência" as REL_070 {
+relationship "Referencia modulo_id" as REL_070 {
 }
-REL_070 -(0,N)- E_ocorrencia
-REL_070 -(0,1)- E_anexo
+REL_070 -(0,N)- E_modulo
+REL_070 -(1,1)- E_versao_configuracao_municipal
 
-relationship "É responsável por" as REL_071 {
+relationship "Referencia autor_id" as REL_071 {
 }
-REL_071 -(0,N)- E_unidade_organizacional
-REL_071 -(1,1)- E_consolidacao
+REL_071 -(0,N)- E_vinculo_usuario
+REL_071 -(1,1)- E_versao_configuracao_municipal
 
-relationship "É responsável por" as REL_072 {
+relationship "Referencia aprovador_id" as REL_072 {
 }
-REL_072 -(0,N)- E_unidade_organizacional
-REL_072 -(1,1)- E_ocorrencia
+REL_072 -(0,N)- E_vinculo_usuario
+REL_072 -(1,1)- E_versao_configuracao_municipal
 
-relationship "Fornece lote" as REL_073 {
+relationship "Referencia secretaria_origem_id" as REL_073 {
 }
-REL_073 -(0,N)- E_fonte_dados
-REL_073 -(1,1)- E_lote_ingestao
+REL_073 -(0,N)- E_secretaria
+REL_073 -(1,1)- E_compartilhamento_autorizado
 
-relationship "Define código externo" as REL_074 {
+relationship "Referencia secretaria_destino_id" as REL_074 {
 }
-REL_074 -(0,N)- E_fonte_dados
-REL_074 -(1,1)- E_mapeamento_externo
+REL_074 -(0,N)- E_secretaria
+REL_074 -(1,1)- E_compartilhamento_autorizado
 
-relationship "Corresponde a imóvel" as REL_075 {
+relationship "Referencia aprovador_id" as REL_075 {
 }
-REL_075 -(0,N)- E_imovel
-REL_075 -(0,1)- E_mapeamento_externo
+REL_075 -(0,N)- E_vinculo_usuario
+REL_075 -(1,1)- E_compartilhamento_autorizado
 
-relationship "Corresponde a território" as REL_076 {
+relationship "Referencia secretaria_id" as REL_076 {
 }
-REL_076 -(0,N)- E_unidade_territorial
-REL_076 -(0,1)- E_mapeamento_externo
+REL_076 -(0,N)- E_secretaria
+REL_076 -(1,1)- E_concessao_papel
 
-relationship "Possui origem" as REL_077 {
+relationship "Referencia municipio_id" as REL_077 {
 }
-REL_077 -(0,N)- E_pessoa
-REL_077 -(1,1)- E_pessoa_fonte
+REL_077 -(0,N)- E_municipio
+REL_077 -(1,1)- E_bairro
 
-relationship "Identifica pessoa" as REL_078 {
+relationship "Referencia bairro_id" as REL_078 {
 }
-REL_078 -(0,N)- E_fonte_dados
-REL_078 -(1,1)- E_pessoa_fonte
+REL_078 -(0,N)- E_bairro
+REL_078 -(1,1)- E_quarteirao
 
-relationship "Possui vínculo residencial" as REL_079 {
+relationship "Referencia municipio_id" as REL_079 {
 }
-REL_079 -(0,N)- E_pessoa
-REL_079 -(1,1)- E_vinculo_residencia
+REL_079 -(0,N)- E_municipio
+REL_079 -(1,1)- E_imovel
 
-relationship "Localiza residência" as REL_080 {
+relationship "Referencia bairro_id" as REL_080 {
 }
-REL_080 -(0,N)- E_imovel
-REL_080 -(1,1)- E_vinculo_residencia
+REL_080 -(0,N)- E_bairro
+REL_080 -(1,1)- E_imovel
 
-relationship "Informa residência" as REL_081 {
+relationship "Referencia quarteirao_id" as REL_081 {
 }
-REL_081 -(0,N)- E_fonte_dados
-REL_081 -(1,1)- E_vinculo_residencia
+REL_081 -(0,N)- E_quarteirao
+REL_081 -(1,1)- E_imovel
 
-relationship "Fornece registro" as REL_082 {
+relationship "Referencia aprovador_id" as REL_082 {
 }
-REL_082 -(0,N)- E_lote_ingestao
-REL_082 -(1,1)- E_registro_saude
+REL_082 -(0,N)- E_vinculo_usuario
+REL_082 -(0,1)- E_planejamento
 
-relationship "Identifica registro" as REL_083 {
+relationship "Referencia retorno_de_visita_id" as REL_083 {
 }
-REL_083 -(0,N)- E_pessoa
-REL_083 -(0,1)- E_registro_saude
+REL_083 -(0,N)- E_visita
+REL_083 -(0,1)- E_visita
 
-relationship "Localiza registro" as REL_084 {
+relationship "Referencia ciclo_id" as REL_084 {
 }
-REL_084 -(0,N)- E_unidade_territorial
-REL_084 -(0,1)- E_registro_saude
+REL_084 -(0,N)- E_ciclo
+REL_084 -(1,1)- E_visita
 
-relationship "Possui linhagem" as REL_085 {
+relationship "Referencia expediente_id" as REL_085 {
 }
-REL_085 -(0,N)- E_dataset_versao
-REL_085 -(1,1)- E_dataset_lote
+REL_085 -(0,N)- E_expediente
+REL_085 -(1,1)- E_visita
 
-relationship "Compõe linhagem" as REL_086 {
+relationship "Referencia item_planejamento_id" as REL_086 {
 }
-REL_086 -(0,N)- E_lote_ingestao
-REL_086 -(1,1)- E_dataset_lote
+REL_086 -(0,N)- E_item_planejamento
+REL_086 -(0,1)- E_visita
 
-relationship "Treina versão" as REL_087 {
+relationship "Referencia modalidade_versao_id" as REL_087 {
 }
-REL_087 -(0,N)- E_dataset_versao
-REL_087 -(1,1)- E_modelo_versao
+REL_087 -(0,N)- E_modalidade_versao
+REL_087 -(1,1)- E_visita
 
-relationship "É executado" as REL_088 {
+relationship "Referencia autor_id" as REL_088 {
 }
-REL_088 -(0,N)- E_modelo_versao
-REL_088 -(1,1)- E_execucao_modelo
+REL_088 -(0,N)- E_vinculo_usuario
+REL_088 -(1,1)- E_visita
 
-relationship "Fornece entrada" as REL_089 {
+relationship "Referencia digitador_id" as REL_089 {
 }
-REL_089 -(0,N)- E_dataset_versao
-REL_089 -(1,1)- E_execucao_modelo
+REL_089 -(0,N)- E_vinculo_usuario
+REL_089 -(1,1)- E_visita
 
-relationship "Produz previsão" as REL_090 {
+relationship "Referencia catalogo_acao_id" as REL_090 {
 }
-REL_090 -(0,N)- E_execucao_modelo
-REL_090 -(1,1)- E_previsao_territorial
+REL_090 -(0,N)- E_catalogo_acoes_controle
+REL_090 -(1,1)- E_registro_acao_controle
 
-relationship "Baseia simulação" as REL_091 {
+relationship "Referencia expediente_id" as REL_091 {
 }
-REL_091 -(0,N)- E_execucao_modelo
-REL_091 -(1,1)- E_cenario_simulacao
+REL_091 -(0,N)- E_expediente
+REL_091 -(1,1)- E_amostra
 
-relationship "É responsável por" as REL_092 {
+relationship "Referencia coletor_id" as REL_092 {
 }
-REL_092 -(0,N)- E_unidade_organizacional
-REL_092 -(1,1)- E_fonte_dados
+REL_092 -(0,N)- E_vinculo_usuario
+REL_092 -(1,1)- E_amostra
 
-relationship "É responsável por" as REL_093 {
+relationship "Referencia responsavel_id" as REL_093 {
 }
-REL_093 -(0,N)- E_unidade_organizacional
-REL_093 -(1,1)- E_dataset_versao
+REL_093 -(0,N)- E_vinculo_usuario
+REL_093 -(1,1)- E_movimento_amostra
 
-relationship "É responsável por" as REL_094 {
+relationship "Referencia expediente_id" as REL_094 {
 }
-REL_094 -(0,N)- E_unidade_organizacional
-REL_094 -(1,1)- E_modelo_versao
+REL_094 -(0,N)- E_expediente
+REL_094 -(1,1)- E_movimento_amostra
 
-relationship "Define política" as REL_095 {
+relationship "Referencia responsavel_id" as REL_095 {
 }
 REL_095 -(0,N)- E_vinculo_usuario
-REL_095 -(1,1)- E_politica_visibilidade
+REL_095 -(1,1)- E_resultado_analise
 
-relationship "Delimita política" as REL_096 {
+relationship "Referencia expediente_id" as REL_096 {
 }
-REL_096 -(0,N)- E_unidade_territorial
-REL_096 -(0,1)- E_politica_visibilidade
+REL_096 -(0,N)- E_expediente
+REL_096 -(1,1)- E_resultado_analise
 
-relationship "Autoriza público" as REL_097 {
+relationship "Referencia substitui_resultado_id" as REL_097 {
 }
-REL_097 -(0,N)- E_politica_visibilidade
-REL_097 -(1,1)- E_publico_autorizado
+REL_097 -(0,N)- E_resultado_analise
+REL_097 -(0,1)- E_resultado_analise
 
-relationship "Integra público" as REL_098 {
+relationship "Referencia unidade_responsavel_id" as REL_098 {
 }
-REL_098 -(0,N)- E_vinculo_usuario
-REL_098 -(1,1)- E_publico_autorizado
+REL_098 -(0,N)- E_unidade_organizacional
+REL_098 -(1,1)- E_resultado_analise
 
-relationship "Configura agenda" as REL_099 {
+relationship "Referencia autor_id" as REL_099 {
 }
 REL_099 -(0,N)- E_vinculo_usuario
-REL_099 -(1,1)- E_agenda_predicao
+REL_099 -(1,1)- E_ocorrencia
 
-relationship "Rege agenda" as REL_100 {
+relationship "Referencia visita_origem_id" as REL_100 {
 }
-REL_100 -(0,N)- E_politica_visibilidade
-REL_100 -(1,1)- E_agenda_predicao
+REL_100 -(0,N)- E_visita
+REL_100 -(0,1)- E_tarefa
 
-relationship "Delimita agenda" as REL_101 {
+relationship "Referencia atribuicao_id" as REL_101 {
 }
-REL_101 -(0,N)- E_unidade_territorial
-REL_101 -(0,1)- E_agenda_predicao
+REL_101 -(0,N)- E_atribuicao
+REL_101 -(1,1)- E_tarefa
 
-relationship "Programa horário" as REL_102 {
+relationship "Referencia autor_id" as REL_102 {
 }
-REL_102 -(1,N)- E_agenda_predicao
-REL_102 -(1,1)- E_horario_agenda
+REL_102 -(0,N)- E_vinculo_usuario
+REL_102 -(1,1)- E_evento_tarefa
 
-relationship "Possui destinatário" as REL_103 {
+relationship "Referencia visita_executada_id" as REL_103 {
 }
-REL_103 -(0,N)- E_agenda_predicao
-REL_103 -(1,1)- E_destinatario_agenda
+REL_103 -(0,N)- E_visita
+REL_103 -(0,1)- E_evento_tarefa
 
-relationship "Recebe programação" as REL_104 {
+relationship "Referencia unidade_destino_id" as REL_104 {
 }
-REL_104 -(0,N)- E_vinculo_usuario
-REL_104 -(1,1)- E_destinatario_agenda
+REL_104 -(0,N)- E_unidade_organizacional
+REL_104 -(0,1)- E_encaminhamento_ocorrencia
 
-relationship "Gera entrega" as REL_105 {
+relationship "Referencia autor_id" as REL_105 {
 }
-REL_105 -(0,N)- E_horario_agenda
-REL_105 -(1,1)- E_entrega_predicao
+REL_105 -(0,N)- E_vinculo_usuario
+REL_105 -(1,1)- E_evento_tratativa
 
-relationship "Recebe entrega" as REL_106 {
+relationship "Referencia autor_id" as REL_106 {
 }
 REL_106 -(0,N)- E_vinculo_usuario
-REL_106 -(1,1)- E_entrega_predicao
+REL_106 -(1,1)- E_anexo
 
-relationship "Rege entrega" as REL_107 {
+relationship "Referencia original_id" as REL_107 {
 }
-REL_107 -(0,N)- E_politica_visibilidade
-REL_107 -(1,1)- E_entrega_predicao
+REL_107 -(0,N)- E_anexo
+REL_107 -(0,1)- E_anexo
 
-relationship "Fundamenta entrega" as REL_108 {
+relationship "Referencia territorio_id" as REL_108 {
 }
-REL_108 -(0,N)- E_previsao_territorial
-REL_108 -(0,1)- E_entrega_predicao
+REL_108 -(0,N)- E_unidade_territorial
+REL_108 -(0,1)- E_politica_visibilidade
 
-relationship "Orienta comunicação" as REL_109 {
+relationship "Referencia responsavel_id" as REL_109 {
 }
-REL_109 -(0,N)- E_decisao_gerencial
-REL_109 -(1,1)- E_comunicacao_equipe
-
-relationship "Contextualiza comunicação" as REL_110 {
-}
-REL_110 -(0,N)- E_entrega_predicao
-REL_110 -(0,1)- E_comunicacao_equipe
-
-relationship "Possui destinatário" as REL_111 {
-}
-REL_111 -(0,N)- E_comunicacao_equipe
-REL_111 -(1,1)- E_destinatario_comunicacao
-
-relationship "Recebe comunicação" as REL_112 {
-}
-REL_112 -(0,N)- E_vinculo_usuario
-REL_112 -(1,1)- E_destinatario_comunicacao
-
-relationship "É responsável por" as REL_113 {
-}
-REL_113 -(0,N)- E_unidade_organizacional
-REL_113 -(1,1)- E_politica_visibilidade
-
-relationship "É responsável por" as REL_114 {
-}
-REL_114 -(0,N)- E_unidade_organizacional
-REL_114 -(1,1)- E_agenda_predicao
-
-relationship "Possui alocação" as REL_115 {
-}
-REL_115 -(0,N)- E_vinculo_usuario
-REL_115 -(1,1)- E_alocacao_usuario
-
-relationship "Recebe alocação" as REL_116 {
-}
-REL_116 -(0,N)- E_unidade_organizacional
-REL_116 -(1,1)- E_alocacao_usuario
-
-relationship "Delimita concessão" as REL_117 {
-}
-REL_117 -(0,N)- E_unidade_organizacional
-REL_117 -(0,1)- E_concessao_papel
-
-relationship "Identifica módulo" as REL_118 {
-}
-REL_118 -(0,N)- E_modulo
-REL_118 -(1,1)- E_prefeitura_modulo
-
-relationship "Permite habilitar" as REL_119 {
-}
-REL_119 -(0,N)- E_prefeitura_modulo
-REL_119 -(1,1)- E_unidade_modulo
-
-relationship "Habilita na unidade" as REL_120 {
-}
-REL_120 -(0,N)- E_unidade_organizacional
-REL_120 -(1,1)- E_unidade_modulo
-
-relationship "Especializa configuração" as REL_121 {
-}
-REL_121 -(0,N)- E_unidade_organizacional
-REL_121 -(0,1)- E_versao_configuracao_municipal
-
-relationship "Compartilha como origem" as REL_122 {
-}
-REL_122 -(0,N)- E_unidade_organizacional
-REL_122 -(1,1)- E_compartilhamento_autorizado
-
-relationship "Recebe compartilhamento" as REL_123 {
-}
-REL_123 -(0,N)- E_unidade_organizacional
-REL_123 -(1,1)- E_compartilhamento_autorizado
-
-relationship "Referencia plataforma_id" as REL_124 {
-}
-REL_124 -(0,N)- E_plataforma
-REL_124 -(1,1)- E_prefeitura
-
-relationship "Referencia municipio_id" as REL_125 {
-}
-REL_125 -(0,N)- E_municipio
-REL_125 -(1,1)- E_prefeitura
-
-relationship "Referencia unidade_pai_id" as REL_126 {
-}
-REL_126 -(0,N)- E_unidade_organizacional
-REL_126 -(0,1)- E_unidade_organizacional
-
-relationship "Referencia secretaria_id" as REL_127 {
-}
-REL_127 -(0,N)- E_secretaria
-REL_127 -(1,1)- E_unidade_organizacional
-
-relationship "Referencia secretaria_id" as REL_128 {
-}
-REL_128 -(0,N)- E_secretaria
-REL_128 -(1,1)- E_alocacao_usuario
-
-relationship "Referencia modulo_id" as REL_129 {
-}
-REL_129 -(0,N)- E_modulo
-REL_129 -(1,1)- E_versao_configuracao_municipal
-
-relationship "Referencia autor_id" as REL_130 {
-}
-REL_130 -(0,N)- E_vinculo_usuario
-REL_130 -(1,1)- E_versao_configuracao_municipal
-
-relationship "Referencia aprovador_id" as REL_131 {
-}
-REL_131 -(0,N)- E_vinculo_usuario
-REL_131 -(1,1)- E_versao_configuracao_municipal
-
-relationship "Referencia secretaria_origem_id" as REL_132 {
-}
-REL_132 -(0,N)- E_secretaria
-REL_132 -(1,1)- E_compartilhamento_autorizado
-
-relationship "Referencia secretaria_destino_id" as REL_133 {
-}
-REL_133 -(0,N)- E_secretaria
-REL_133 -(1,1)- E_compartilhamento_autorizado
-
-relationship "Referencia aprovador_id" as REL_134 {
-}
-REL_134 -(0,N)- E_vinculo_usuario
-REL_134 -(1,1)- E_compartilhamento_autorizado
-
-relationship "Referencia secretaria_id" as REL_135 {
-}
-REL_135 -(0,N)- E_secretaria
-REL_135 -(1,1)- E_concessao_papel
-
-relationship "Referencia municipio_id" as REL_136 {
-}
-REL_136 -(0,N)- E_municipio
-REL_136 -(1,1)- E_bairro
-
-relationship "Referencia bairro_id" as REL_137 {
-}
-REL_137 -(0,N)- E_bairro
-REL_137 -(1,1)- E_quarteirao
-
-relationship "Referencia municipio_id" as REL_138 {
-}
-REL_138 -(0,N)- E_municipio
-REL_138 -(1,1)- E_imovel
-
-relationship "Referencia bairro_id" as REL_139 {
-}
-REL_139 -(0,N)- E_bairro
-REL_139 -(1,1)- E_imovel
-
-relationship "Referencia quarteirao_id" as REL_140 {
-}
-REL_140 -(0,N)- E_quarteirao
-REL_140 -(1,1)- E_imovel
-
-relationship "Referencia aprovador_id" as REL_141 {
-}
-REL_141 -(0,N)- E_vinculo_usuario
-REL_141 -(0,1)- E_planejamento
-
-relationship "Referencia retorno_de_visita_id" as REL_142 {
-}
-REL_142 -(0,N)- E_visita
-REL_142 -(0,1)- E_visita
-
-relationship "Referencia ciclo_id" as REL_143 {
-}
-REL_143 -(0,N)- E_ciclo
-REL_143 -(1,1)- E_visita
-
-relationship "Referencia coletor_id" as REL_144 {
-}
-REL_144 -(0,N)- E_vinculo_usuario
-REL_144 -(1,1)- E_amostra
-
-relationship "Referencia responsavel_id" as REL_145 {
-}
-REL_145 -(0,N)- E_vinculo_usuario
-REL_145 -(1,1)- E_movimento_amostra
-
-relationship "Referencia responsavel_id" as REL_146 {
-}
-REL_146 -(0,N)- E_vinculo_usuario
-REL_146 -(1,1)- E_resultado_analise
-
-relationship "Referencia substitui_resultado_id" as REL_147 {
-}
-REL_147 -(0,N)- E_resultado_analise
-REL_147 -(0,1)- E_resultado_analise
-
-relationship "Referencia unidade_responsavel_id" as REL_148 {
-}
-REL_148 -(0,N)- E_unidade_organizacional
-REL_148 -(1,1)- E_resultado_analise
-
-relationship "Referencia aprovador_id" as REL_149 {
-}
-REL_149 -(0,N)- E_vinculo_usuario
-REL_149 -(0,1)- E_consolidacao
-
-relationship "Referencia autor_id" as REL_150 {
-}
-REL_150 -(0,N)- E_vinculo_usuario
-REL_150 -(1,1)- E_ocorrencia
-
-relationship "Referencia visita_origem_id" as REL_151 {
-}
-REL_151 -(0,N)- E_visita
-REL_151 -(0,1)- E_tarefa
-
-relationship "Referencia atribuicao_id" as REL_152 {
-}
-REL_152 -(0,N)- E_atribuicao
-REL_152 -(1,1)- E_tarefa
-
-relationship "Referencia autor_id" as REL_153 {
-}
-REL_153 -(0,N)- E_vinculo_usuario
-REL_153 -(1,1)- E_evento_tarefa
-
-relationship "Referencia visita_executada_id" as REL_154 {
-}
-REL_154 -(0,N)- E_visita
-REL_154 -(0,1)- E_evento_tarefa
-
-relationship "Referencia unidade_destino_id" as REL_155 {
-}
-REL_155 -(0,N)- E_unidade_organizacional
-REL_155 -(0,1)- E_encaminhamento_ocorrencia
-
-relationship "Referencia autor_id" as REL_156 {
-}
-REL_156 -(0,N)- E_vinculo_usuario
-REL_156 -(1,1)- E_evento_tratativa
-
-relationship "Referencia autor_id" as REL_157 {
-}
-REL_157 -(0,N)- E_vinculo_usuario
-REL_157 -(1,1)- E_anexo
-
-relationship "Referencia original_id" as REL_158 {
-}
-REL_158 -(0,N)- E_anexo
-REL_158 -(0,1)- E_anexo
-
-relationship "Referencia confirmado_por_id" as REL_159 {
-}
-REL_159 -(0,N)- E_vinculo_usuario
-REL_159 -(0,1)- E_vinculo_residencia
-
-relationship "Referencia unidade_responsavel_id" as REL_160 {
-}
-REL_160 -(0,N)- E_unidade_organizacional
-REL_160 -(1,1)- E_registro_saude
-
-relationship "Referencia aprovado_por_id" as REL_161 {
-}
-REL_161 -(0,N)- E_vinculo_usuario
-REL_161 -(0,1)- E_modelo_versao
-
-relationship "Referencia territorio_versao_id" as REL_162 {
-}
-REL_162 -(0,N)- E_versao_unidade_territorial
-REL_162 -(1,1)- E_previsao_territorial
-
-relationship "Referencia unidade_responsavel_id" as REL_163 {
-}
-REL_163 -(0,N)- E_unidade_organizacional
-REL_163 -(1,1)- E_previsao_territorial
-
-relationship "Referencia unidade_responsavel_id" as REL_164 {
-}
-REL_164 -(0,N)- E_unidade_organizacional
-REL_164 -(1,1)- E_cenario_simulacao
-
-relationship "Referencia autor_id" as REL_165 {
-}
-REL_165 -(0,N)- E_vinculo_usuario
-REL_165 -(1,1)- E_cenario_simulacao
-
-relationship "Referencia autor_id" as REL_166 {
-}
-REL_166 -(0,N)- E_vinculo_usuario
-REL_166 -(1,1)- E_comunicacao_equipe
+REL_109 -(0,N)- E_vinculo_usuario
+REL_109 -(1,1)- E_politica_visibilidade
 
 ' REGRAS TRANSVERSAIS QUE EXIGEM DDL/TRIGGERS/POLÍTICAS NO SCHEMA FÍSICO:
 ' 1. UNIQUE(prefeitura_id, operation_uuid); reenvio não gera visita.
@@ -2410,5 +1617,5 @@ REL_166 -(1,1)- E_comunicacao_equipe
 ' 10. Amostra, tubito, espécime, depósito e imóvel possuem identidades/contagens distintas.
 ' 11. RLS valida plataforma, prefeitura e secretaria autorizada; município não concede acesso.
 ' 12. Validar destinos de todos os campos FK antes de migrar. Dados reais exigem controle de finalidade.
-' TOTAL: 81 entidades; 609 atributos; 166 relações; 257 tipos A_DEFINIR.
+' TOTAL: 53 entidades; 411 atributos; 109 relações; 164 tipos A_DEFINIR.
 @endchen

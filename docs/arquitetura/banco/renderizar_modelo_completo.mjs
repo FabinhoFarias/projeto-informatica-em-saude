@@ -28,7 +28,7 @@ for (const relationship of relationships) {
 }
 const html = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const dot = ['graph Banco {',
-  'graph [rankdir=LR, bgcolor="white", nodesep=0.20, ranksep=0.65, pad=0.30, splines=polyline, nslimit=2, nslimit1=2];',
+  'graph [rankdir=LR, bgcolor="white", nodesep=0.18, ranksep=0.90, pad=0.30, splines=polyline, concentrate=false, outputorder="edgesfirst", nslimit=4, nslimit1=4];',
   'node [fontname="Arial", fontsize=11, color="#555555", penwidth=1.1];',
   'edge [fontname="Arial", fontsize=10, color="#777777", labeldistance=1.7];'];
 for (const e of entities) {
@@ -37,15 +37,16 @@ for (const e of entities) {
     const name = a.key ? `<U>${html(a.name)}</U>` : html(a.name);
     const type = a.type === 'A_DEFINIR' ? 'tipo pendente' : a.type;
     dot.push(`${a.id} [shape=ellipse, fontsize=9, label=<${name}<BR/><FONT POINT-SIZE="8">${html(type)}</FONT>>];`);
-    dot.push(`${e.id} -- ${a.id} [color="#BBBBBB", weight=0.3];`);
+    dot.push(`${e.id} -- ${a.id} [color="#B8C7D9", penwidth=0.8, len=0.35, weight=2];`);
   }
 }
 for (const r of relationships) {
   const pair = edges.filter((e) => e.relation === r.id);
   if (pair.length !== 2) throw new Error(`Cardinalidade incompleta: ${r.id}`);
   dot.push(`${r.id} [shape=diamond, label=${quote(r.label)}, margin="0.03,0.02"];`);
-  dot.push(`${pair[0].entity} -- ${r.id} [taillabel=${quote(`(${pair[0].cardinality})`)}];`);
-  dot.push(`${r.id} -- ${pair[1].entity} [headlabel=${quote(`(${pair[1].cardinality})`)}];`);
+  // Em Chen, a cardinalidade fica junto ao vértice do losango.
+  dot.push(`${pair[0].entity} -- ${r.id} [headlabel=${quote(`(${pair[0].cardinality})`)}];`);
+  dot.push(`${r.id} -- ${pair[1].entity} [taillabel=${quote(`(${pair[1].cardinality})`)}];`);
 }
 dot.push('}');
 const svg = viz.renderString(dot.join('\n'), { format: 'svg', engine: 'dot' });

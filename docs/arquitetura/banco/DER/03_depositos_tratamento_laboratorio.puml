@@ -9,11 +9,13 @@ entity "Categoria deposito versao" as Cat {
 }
 entity "Observacao deposito" as Obs {
 }
-entity "Acao controle" as Act {
+entity "Catalogo acoes controle" as CatalogAct {
+}
+entity "Registro acao controle" as Act {
 }
 entity "Alvo controle" as Target {
 }
-entity "Produto versao" as Prod {
+entity "Produto insumo" as Prod {
 }
 entity "Carga produto" as Load {
 }
@@ -23,13 +25,9 @@ entity "Amostra" as Sam {
 }
 entity "Recipiente coleta" as Tube {
 }
-entity "Amostra recipiente" as ST {
-}
 entity "Movimento amostra" as Move {
 }
 entity "Resultado analise" as Res {
-}
-entity "Contagem especime" as Spec {
 }
 entity "Unidade organizacional [ref]" as Unit {
 }
@@ -77,14 +75,10 @@ relationship "Localiza coleta" as R11 {
 }
 R11 -(0,N)- Obs
 R11 -(0,1)- Sam
-relationship "Possui associação" as R12 {
+relationship "Usa recipiente" as R12 {
 }
-R12 -(0,N)- Sam
-R12 -(1,1)- ST
-relationship "Compõe associação" as R13 {
-}
-R13 -(0,N)- Tube
-R13 -(1,1)- ST
+R12 -(0,N)- Tube
+R12 -(1,1)- Sam
 relationship "Possui movimento" as R14 {
 }
 R14 -(0,N)- Sam
@@ -98,18 +92,13 @@ relationship "É corrigido por" as R16 {
 R16 -(0,N)- Res
 R16 -(0,1)- Res
 ' Autorrelacionamento: Res como origem (0,N) e destino (0,1).
-relationship "Identifica espécimes" as R17 {
-}
-R17 -(0,N)- Res
-R17 -(1,1)- Spec
-
 ' Regras preservadas:
 ' Observação individual não exige cadastro permanente de cada balde.
 ' Modo quantitativo agrupa categoria/indicador; validar vínculo suficiente dos alvos.
 ' Eliminados/tratados derivam das ações, sem repetir como novo recipiente.
 ' Uma carga pode atender várias visitas; não repetir preparo/volume em cada aplicação.
 ' Produto, calda, volume do depósito e carga são medidas diferentes.
-' Amostra, tubito e espécime não são equivalentes; relação amostra-recipiente a homologar.
+' Na primeira versão, cada amostra referencia diretamente um recipiente; a contagem de espécimes fica estruturada no resultado.
 ' Positividade visual e conclusão laboratorial têm método e origem distintos.
 relationship "É responsável por" as R18 {
 }
