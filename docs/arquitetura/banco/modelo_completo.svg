@@ -38,7 +38,7 @@
 <g id="edge540" class="edge">
 <title>E_plataforma&#45;&#45;REL_065</title>
 <path fill="none" stroke="#777777" d="M50.6,-6009.47C78.19,-5975.34 134.25,-5906 134.25,-5906 134.25,-5906 164.24,-5898.47 191.29,-5891.67"/>
-<text xml:space="preserve" text-anchor="middle" x="178.1" y="-5899.4" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="190.52" y="-5888.87" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_secretaria&#45;&#45;F_secretaria_id -->
 <g id="edge6" class="edge">
@@ -79,31 +79,31 @@
 <g id="edge546" class="edge">
 <title>E_secretaria&#45;&#45;REL_068</title>
 <path fill="none" stroke="#777777" d="M525.31,-3294.73C570.02,-3254.94 672.21,-3164 672.21,-3164 672.21,-3164 701.32,-3156.47 727.59,-3149.67"/>
-<text xml:space="preserve" text-anchor="middle" x="714.47" y="-3157.49" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="726.81" y="-3146.88" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_secretaria&#45;&#45;REL_069 -->
 <g id="edge548" class="edge">
 <title>E_secretaria&#45;&#45;REL_069</title>
 <path fill="none" stroke="#777777" d="M513.31,-3294.6C547.43,-3221.04 672.21,-2952 672.21,-2952 672.21,-2952 997.89,-2283.59 1053.87,-2168.71"/>
-<text xml:space="preserve" text-anchor="middle" x="1053.58" y="-2182.71" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1053.52" y="-2166.43" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_secretaria&#45;&#45;REL_073 -->
 <g id="edge556" class="edge">
 <title>E_secretaria&#45;&#45;REL_073</title>
 <path fill="none" stroke="#777777" d="M518.76,-3331.46C559.01,-3384.58 672.21,-3534 672.21,-3534 672.21,-3534 930.16,-3631.28 1026.38,-3667.57"/>
-<text xml:space="preserve" text-anchor="middle" x="1009.43" y="-3665.85" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1025.63" y="-3664.28" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_secretaria&#45;&#45;REL_074 -->
 <g id="edge558" class="edge">
 <title>E_secretaria&#45;&#45;REL_074</title>
 <path fill="none" stroke="#777777" d="M537.06,-3308.37C585.71,-3301.4 672.21,-3289 672.21,-3289 672.21,-3289 867.5,-3289 867.5,-3289 867.5,-3289 993.45,-3391.31 1042.65,-3431.27"/>
-<text xml:space="preserve" text-anchor="middle" x="1026.16" y="-3424.14" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1042.03" y="-3427.77" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_secretaria&#45;&#45;REL_076 -->
 <g id="edge562" class="edge">
 <title>E_secretaria&#45;&#45;REL_076</title>
 <path fill="none" stroke="#777777" d="M520.23,-3294.73C561.68,-3245.71 672.21,-3115 672.21,-3115 672.21,-3115 967.33,-2871.97 1043.99,-2808.84"/>
-<text xml:space="preserve" text-anchor="middle" x="1036.66" y="-2821.18" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1043.37" y="-2806.35" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_prefeitura&#45;&#45;F_prefeitura_id -->
 <g id="edge13" class="edge">
@@ -199,91 +199,91 @@
 <g id="edge440" class="edge">
 <title>E_unidade_organizacional&#45;&#45;REL_015</title>
 <path fill="none" stroke="#777777" d="M1071.34,-3120.88C1098.74,-3053.18 1193.52,-2819 1193.52,-2819 1193.52,-2819 1258.52,-2654 1258.52,-2654 1258.52,-2654 1321.2,-2588.27 1350.09,-2557.97"/>
-<text xml:space="preserve" text-anchor="middle" x="1344.66" y="-2571.08" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1349.54" y="-2555.55" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_unidade_organizacional&#45;&#45;REL_027 -->
 <g id="edge464" class="edge">
 <title>E_unidade_organizacional&#45;&#45;REL_027</title>
 <path fill="none" stroke="#777777" d="M1072.31,-3157.2C1100.89,-3219.88 1193.52,-3423 1193.52,-3423 1193.52,-3423 1258.52,-3605 1258.52,-3605 1258.52,-3605 1307.98,-3628.83 1339.28,-3643.91"/>
-<text xml:space="preserve" text-anchor="middle" x="1322.29" y="-3640.7" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1338.56" y="-3640.57" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_unidade_organizacional&#45;&#45;REL_028 -->
 <g id="edge466" class="edge">
 <title>E_unidade_organizacional&#45;&#45;REL_028</title>
 <path fill="none" stroke="#777777" d="M1078.63,-3120.66C1123.86,-3063.92 1258.52,-2895 1258.52,-2895 1258.52,-2895 1455.18,-2886.89 1559.28,-2882.6"/>
-<text xml:space="preserve" text-anchor="middle" x="1544.18" y="-2887.41" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1558.48" y="-2879.63" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_unidade_organizacional&#45;&#45;REL_043 -->
 <g id="edge496" class="edge">
 <title>E_unidade_organizacional&#45;&#45;REL_043</title>
 <path fill="none" stroke="#777777" d="M1071.34,-3120.88C1098.74,-3053.18 1193.52,-2819 1193.52,-2819 1193.52,-2819 1258.52,-2195 1258.52,-2195 1258.52,-2195 1622.21,-2007 1622.21,-2007 1622.21,-2007 1622.21,-2007 2147.65,-2007 2147.65,-2007 2579.01,-2056.2 2728.56,-2073.26"/>
-<text xml:space="preserve" text-anchor="middle" x="2712.43" y="-2075.65" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="2727.76" y="-2070.17" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_unidade_organizacional&#45;&#45;REL_054 -->
 <g id="edge518" class="edge">
 <title>E_unidade_organizacional&#45;&#45;REL_054</title>
 <path fill="none" stroke="#777777" d="M1080.26,-3120.62C1127.01,-3067.75 1258.52,-2919 1258.52,-2919 1258.52,-2919 1472.22,-2919 1472.22,-2919 1472.22,-2919 1946.3,-2935 1946.3,-2935 1946.3,-2935 2541.77,-2990.79 2725.53,-3008"/>
-<text xml:space="preserve" text-anchor="middle" x="2709.52" y="-3010.72" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="2724.73" y="-3004.93" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_unidade_organizacional&#45;&#45;REL_055 -->
 <g id="edge520" class="edge">
 <title>E_unidade_organizacional&#45;&#45;REL_055</title>
 <path fill="none" stroke="#777777" d="M1084.82,-3120.7C1135,-3076.59 1258.52,-2968 1258.52,-2968 1258.52,-2968 1296.33,-2959.07 1326.75,-2951.88"/>
-<text xml:space="preserve" text-anchor="middle" x="1313.41" y="-2959.42" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1325.97" y="-2949.07" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_unidade_organizacional&#45;&#45;REL_057 -->
 <g id="edge524" class="edge">
 <title>E_unidade_organizacional&#45;&#45;REL_057</title>
 <path fill="none" stroke="#777777" d="M1071.34,-3120.88C1098.74,-3053.18 1193.52,-2819 1193.52,-2819 1193.52,-2819 1258.52,-1970 1258.52,-1970 1258.52,-1970 1298.33,-1959.47 1329.12,-1951.32"/>
-<text xml:space="preserve" text-anchor="middle" x="1316.07" y="-1959.21" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1328.35" y="-1948.53" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_unidade_organizacional&#45;&#45;REL_058 -->
 <g id="edge526" class="edge">
 <title>E_unidade_organizacional&#45;&#45;REL_058</title>
 <path fill="none" stroke="#777777" d="M1071.34,-3120.88C1098.74,-3053.18 1193.52,-2819 1193.52,-2819 1193.52,-2819 1258.52,-2519 1258.52,-2519 1258.52,-2519 1330.43,-2385.85 1355.71,-2339.04"/>
-<text xml:space="preserve" text-anchor="middle" x="1354.71" y="-2353.01" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1355.33" y="-2336.74" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_unidade_organizacional&#45;&#45;REL_061 -->
 <g id="edge532" class="edge">
 <title>E_unidade_organizacional&#45;&#45;REL_061</title>
 <path fill="none" stroke="#777777" d="M1077.07,-3120.8C1120.68,-3060.04 1258.52,-2868 1258.52,-2868 1258.52,-2868 1312.91,-2832.55 1343.71,-2812.47"/>
-<text xml:space="preserve" text-anchor="middle" x="1334.73" y="-2823.9" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1343.04" y="-2809.9" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_unidade_organizacional&#45;&#45;REL_062 -->
 <g id="edge534" class="edge">
 <title>E_unidade_organizacional&#45;&#45;REL_062</title>
 <path fill="none" stroke="#777777" d="M1071.34,-3120.88C1098.74,-3053.18 1193.52,-2819 1193.52,-2819 1193.52,-2819 1258.52,-1918 1258.52,-1918 1258.52,-1918 1291.32,-1910.25 1320.4,-1903.39"/>
-<text xml:space="preserve" text-anchor="middle" x="1307.06" y="-1910.92" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1319.62" y="-1900.57" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_unidade_organizacional&#45;&#45;REL_063 -->
 <g id="edge536" class="edge">
 <title>E_unidade_organizacional&#45;&#45;REL_063</title>
 <path fill="none" stroke="#777777" d="M1072.62,-3157.46C1110.26,-3238.16 1258.52,-3556 1258.52,-3556 1258.52,-3556 1290.18,-3563.18 1318.87,-3569.68"/>
-<text xml:space="preserve" text-anchor="middle" x="1302.25" y="-3570.28" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1318.09" y="-3566.51" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_unidade_organizacional&#45;&#45;REL_064 -->
 <g id="edge538" class="edge">
 <title>E_unidade_organizacional&#45;&#45;REL_064</title>
 <path fill="none" stroke="#777777" d="M1073.79,-3157.5C1113.23,-3232.13 1258.52,-3507 1258.52,-3507 1258.52,-3507 1289.73,-3514.08 1318.25,-3520.54"/>
-<text xml:space="preserve" text-anchor="middle" x="1301.64" y="-3521.14" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1317.47" y="-3517.37" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_unidade_organizacional&#45;&#45;REL_067 -->
 <g id="edge544" class="edge">
 <title>E_unidade_organizacional&#45;&#45;REL_067</title>
 <path fill="none" stroke="#777777" d="M1076.77,-3157.33C1120.04,-3224.4 1258.52,-3451.5 1258.52,-3451.5 1258.52,-3451.5 1299.61,-3460.82 1330.59,-3469.41"/>
-<text xml:space="preserve" text-anchor="middle" x="1313.84" y="-3469.31" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1329.81" y="-3466.2" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_unidade_organizacional&#45;&#45;REL_098 -->
 <g id="edge606" class="edge">
 <title>E_unidade_organizacional&#45;&#45;REL_098</title>
 <path fill="none" stroke="#777777" d="M1071.34,-3120.88C1098.74,-3053.18 1193.52,-2819 1193.52,-2819 1193.52,-2819 1258.52,-2087 1258.52,-2087 1258.52,-2087 1537.22,-2004 1537.22,-2004 1537.22,-2004 1622.21,-1980 1622.21,-1980 1622.21,-1980 1622.21,-1980 2147.65,-1980 2147.65,-1980 2612.87,-1967 2612.87,-1967 2612.87,-1967 2677.87,-1843 2677.87,-1843 2677.87,-1843 2946.89,-1516 2946.89,-1516 2946.89,-1516 3485.59,-1320 3485.59,-1320 3485.59,-1320 3550.59,-1250 3550.59,-1250 3550.59,-1250 3736.44,-1240.51 3858.22,-1234.29"/>
-<text xml:space="preserve" text-anchor="middle" x="3843.2" y="-1239.25" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="3857.42" y="-1231.33" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_unidade_organizacional&#45;&#45;REL_104 -->
 <g id="edge618" class="edge">
 <title>E_unidade_organizacional&#45;&#45;REL_104</title>
 <path fill="none" stroke="#777777" d="M1071.34,-3120.88C1098.74,-3053.18 1193.52,-2819 1193.52,-2819 1193.52,-2819 1258.52,-2299 1258.52,-2299 1258.52,-2299 1774.2,-2048 1774.2,-2048 1774.2,-2048 1946.3,-2048 1946.3,-2048 1946.3,-2048 2089.54,-2235.53 2133.18,-2292.67"/>
-<text xml:space="preserve" text-anchor="middle" x="2118.12" y="-2281.79" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="2132.7" y="-2289.04" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_alocacao_usuario&#45;&#45;F_alocacao_usuario_id -->
 <g id="edge31" class="edge">
@@ -349,13 +349,13 @@
 <g id="edge528" class="edge">
 <title>E_modulo&#45;&#45;REL_059</title>
 <path fill="none" stroke="#777777" d="M531.31,-1552.53C578.52,-1580.16 672.21,-1635 672.21,-1635 672.21,-1635 713.58,-1652.55 742.19,-1664.69"/>
-<text xml:space="preserve" text-anchor="middle" x="725.2" y="-1662.28" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="741.45" y="-1661.38" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_modulo&#45;&#45;REL_070 -->
 <g id="edge550" class="edge">
 <title>E_modulo&#45;&#45;REL_070</title>
 <path fill="none" stroke="#777777" d="M531.31,-1521.47C578.52,-1493.84 672.21,-1439 672.21,-1439 672.21,-1439 928.92,-1361.95 1025.69,-1332.9"/>
-<text xml:space="preserve" text-anchor="middle" x="1013" y="-1341.21" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1024.92" y="-1330.13" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_prefeitura_modulo&#45;&#45;F_prefeitura_modulo_id -->
 <g id="edge43" class="edge">
@@ -391,7 +391,7 @@
 <g id="edge530" class="edge">
 <title>E_prefeitura_modulo&#45;&#45;REL_060</title>
 <path fill="none" stroke="#777777" d="M1069.49,-1712.37C1094.14,-1794.98 1193.52,-2128 1193.52,-2128 1193.52,-2128 1258.52,-2568 1258.52,-2568 1258.52,-2568 1321.84,-2633.8 1350.53,-2663.62"/>
-<text xml:space="preserve" text-anchor="middle" x="1334.67" y="-2654.5" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1349.98" y="-2660.04" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_unidade_modulo&#45;&#45;F_unidade_modulo_id -->
 <g id="edge49" class="edge">
@@ -572,31 +572,31 @@
 <g id="edge424" class="edge">
 <title>E_municipio&#45;&#45;REL_007</title>
 <path fill="none" stroke="#777777" d="M50.6,-5590.47C78.19,-5556.34 134.25,-5487 134.25,-5487 134.25,-5487 407.66,-5359.4 483.48,-5324.01"/>
-<text xml:space="preserve" text-anchor="middle" x="472.56" y="-5334.03" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="482.76" y="-5321.34" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_municipio&#45;&#45;REL_011 -->
 <g id="edge432" class="edge">
 <title>E_municipio&#45;&#45;REL_011</title>
 <path fill="none" stroke="#777777" d="M46.37,-5627.3C71.93,-5670.84 134.25,-5777 134.25,-5777 134.25,-5777 335.34,-5857 335.34,-5857 335.34,-5857 445.35,-5965.4 487.03,-6006.48"/>
-<text xml:space="preserve" text-anchor="middle" x="471.01" y="-5997.78" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="486.46" y="-6002.92" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_municipio&#45;&#45;REL_066 -->
 <g id="edge542" class="edge">
 <title>E_municipio&#45;&#45;REL_066</title>
 <path fill="none" stroke="#777777" d="M54.18,-5627.24C82.75,-5655.34 134.25,-5706 134.25,-5706 134.25,-5706 176.11,-5725.34 205.54,-5738.94"/>
-<text xml:space="preserve" text-anchor="middle" x="188.54" y="-5736" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="204.81" y="-5735.61" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- E_municipio&#45;&#45;REL_077 -->
 <g id="edge564" class="edge">
 <title>E_municipio&#45;&#45;REL_077</title>
 <path fill="none" stroke="#777777" d="M66.83,-5616.91C95.73,-5624.23 134.25,-5634 134.25,-5634 134.25,-5634 164.02,-5641.18 191,-5647.68"/>
-<text xml:space="preserve" text-anchor="middle" x="174.34" y="-5648.06" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="190.23" y="-5644.5" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_municipio&#45;&#45;REL_079 -->
 <g id="edge568" class="edge">
 <title>E_municipio&#45;&#45;REL_079</title>
 <path fill="none" stroke="#777777" d="M60.26,-5627.48C89.47,-5649.4 134.25,-5683 134.25,-5683 134.25,-5683 311.92,-5689.27 420.53,-5693.1"/>
-<text xml:space="preserve" text-anchor="middle" x="404.88" y="-5696.74" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="419.73" y="-5690.07" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_usuario&#45;&#45;F_usuario_id -->
 <g id="edge84" class="edge">
@@ -622,7 +622,7 @@
 <g id="edge412" class="edge">
 <title>E_usuario&#45;&#45;REL_001</title>
 <path fill="none" stroke="#777777" d="M531.31,-747.73C578.52,-768.59 672.21,-810 672.21,-810 672.21,-810 703.43,-817.75 730.38,-824.45"/>
-<text xml:space="preserve" text-anchor="middle" x="713.7" y="-824.7" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="729.6" y="-821.25" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_vinculo_usuario&#45;&#45;F_vinculo_usuario_id -->
 <g id="edge88" class="edge">
@@ -663,115 +663,115 @@
 <g id="edge414" class="edge">
 <title>E_vinculo_usuario&#45;&#45;REL_002</title>
 <path fill="none" stroke="#777777" d="M1070.93,-852.44C1105.58,-944.71 1258.52,-1352 1258.52,-1352 1258.52,-1352 1294.62,-1360.18 1324.65,-1367"/>
-<text xml:space="preserve" text-anchor="middle" x="1308.04" y="-1367.59" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1323.87" y="-1363.82" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_vinculo_usuario&#45;&#45;REL_020 -->
 <g id="edge450" class="edge">
 <title>E_vinculo_usuario&#45;&#45;REL_020</title>
 <path fill="none" stroke="#777777" d="M1072.24,-852.54C1109.26,-935.91 1258.52,-1272 1258.52,-1272 1258.52,-1272 1472.22,-1303 1472.22,-1303 1472.22,-1303 1566.53,-1382.86 1605.59,-1415.92"/>
-<text xml:space="preserve" text-anchor="middle" x="1589.19" y="-1408.45" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1604.98" y="-1412.41" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_vinculo_usuario&#45;&#45;REL_023 -->
 <g id="edge456" class="edge">
 <title>E_vinculo_usuario&#45;&#45;REL_023</title>
 <path fill="none" stroke="#777777" d="M1087.86,-852.52C1139.8,-892.84 1258.52,-985 1258.52,-985 1258.52,-985 1472.22,-985 1472.22,-985 1472.22,-985 1557.91,-934.72 1599.76,-910.17"/>
-<text xml:space="preserve" text-anchor="middle" x="1590.1" y="-921.17" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1599.07" y="-907.58" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_vinculo_usuario&#45;&#45;REL_045 -->
 <g id="edge500" class="edge">
 <title>E_vinculo_usuario&#45;&#45;REL_045</title>
 <path fill="none" stroke="#777777" d="M1101.05,-852.47C1157.49,-880.62 1258.52,-931 1258.52,-931 1258.52,-931 1472.22,-931 1472.22,-931 1472.22,-931 1537.22,-793 1537.22,-793 1537.22,-793 1774.2,-654 1774.2,-654 1774.2,-654 2007.77,-612.5 2104.48,-595.32"/>
-<text xml:space="preserve" text-anchor="middle" x="2090.57" y="-602.08" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="2103.7" y="-592.46" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_vinculo_usuario&#45;&#45;REL_056 -->
 <g id="edge522" class="edge">
 <title>E_vinculo_usuario&#45;&#45;REL_056</title>
 <path fill="none" stroke="#777777" d="M1071.75,-852.52C1107.93,-939 1258.52,-1299 1258.52,-1299 1258.52,-1299 1299.1,-1309.73 1330,-1317.91"/>
-<text xml:space="preserve" text-anchor="middle" x="1313.27" y="-1317.91" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1329.23" y="-1314.7" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_vinculo_usuario&#45;&#45;REL_071 -->
 <g id="edge552" class="edge">
 <title>E_vinculo_usuario&#45;&#45;REL_071</title>
 <path fill="none" stroke="#777777" d="M1077.38,-815.51C1121.32,-754.74 1258.52,-565 1258.52,-565 1258.52,-565 1294.86,-556.42 1324.96,-549.31"/>
-<text xml:space="preserve" text-anchor="middle" x="1311.61" y="-556.84" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1324.18" y="-546.49" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_vinculo_usuario&#45;&#45;REL_072 -->
 <g id="edge554" class="edge">
 <title>E_vinculo_usuario&#45;&#45;REL_072</title>
 <path fill="none" stroke="#777777" d="M1084.09,-852.38C1133.79,-897.86 1258.52,-1012 1258.52,-1012 1258.52,-1012 1293.66,-1021.3 1323.45,-1029.17"/>
-<text xml:space="preserve" text-anchor="middle" x="1306.71" y="-1029.18" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1322.67" y="-1025.97" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_vinculo_usuario&#45;&#45;REL_075 -->
 <g id="edge560" class="edge">
 <title>E_vinculo_usuario&#45;&#45;REL_075</title>
 <path fill="none" stroke="#777777" d="M1069.83,-852.44C1102.19,-954.93 1258.52,-1450 1258.52,-1450 1258.52,-1450 1290.63,-1457.28 1319.48,-1463.82"/>
-<text xml:space="preserve" text-anchor="middle" x="1302.87" y="-1464.42" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1318.7" y="-1460.64" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_vinculo_usuario&#45;&#45;REL_082 -->
 <g id="edge574" class="edge">
 <title>E_vinculo_usuario&#45;&#45;REL_082</title>
 <path fill="none" stroke="#777777" d="M1069.41,-852.48C1100.83,-959.88 1258.52,-1499 1258.52,-1499 1258.52,-1499 1290.63,-1506.28 1319.48,-1512.82"/>
-<text xml:space="preserve" text-anchor="middle" x="1302.87" y="-1513.42" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1318.7" y="-1509.64" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_vinculo_usuario&#45;&#45;REL_088 -->
 <g id="edge586" class="edge">
 <title>E_vinculo_usuario&#45;&#45;REL_088</title>
 <path fill="none" stroke="#777777" d="M1073.52,-852.39C1112.57,-927.88 1258.52,-1210 1258.52,-1210 1258.52,-1210 1910.72,-1304.84 2096.69,-1331.88"/>
-<text xml:space="preserve" text-anchor="middle" x="2080.41" y="-1333.77" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="2095.9" y="-1328.77" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_vinculo_usuario&#45;&#45;REL_089 -->
 <g id="edge588" class="edge">
 <title>E_vinculo_usuario&#45;&#45;REL_089</title>
 <path fill="none" stroke="#777777" d="M1073.92,-852.19C1113.56,-924.94 1258.52,-1191 1258.52,-1191 1258.52,-1191 1874.1,-1242.35 2079.7,-1259.5"/>
-<text xml:space="preserve" text-anchor="middle" x="2063.75" y="-1262.38" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="2078.9" y="-1256.43" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_vinculo_usuario&#45;&#45;REL_092 -->
 <g id="edge594" class="edge">
 <title>E_vinculo_usuario&#45;&#45;REL_092</title>
 <path fill="none" stroke="#777777" d="M1073.79,-815.55C1113.23,-741.13 1258.52,-467 1258.52,-467 1258.52,-467 1472.22,-467 1472.22,-467 1472.22,-467 1859.25,-513 1859.25,-513 1859.25,-513 1859.25,-513 2147.65,-513 2147.65,-513 2528.6,-519.64 2698.61,-522.6"/>
-<text xml:space="preserve" text-anchor="middle" x="2683.08" y="-526.52" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="2697.81" y="-519.59" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_vinculo_usuario&#45;&#45;REL_093 -->
 <g id="edge596" class="edge">
 <title>E_vinculo_usuario&#45;&#45;REL_093</title>
 <path fill="none" stroke="#777777" d="M1072.37,-815.65C1109.6,-733.92 1258.52,-407 1258.52,-407 1258.52,-407 1622.21,-350 1622.21,-350 1622.21,-350 1622.21,-350 3375.91,-350 3375.91,-350 3683.89,-350 3853.23,-350"/>
-<text xml:space="preserve" text-anchor="middle" x="3837.82" y="-354.18" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="3852.43" y="-347" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_vinculo_usuario&#45;&#45;REL_095 -->
 <g id="edge600" class="edge">
 <title>E_vinculo_usuario&#45;&#45;REL_095</title>
 <path fill="none" stroke="#777777" d="M1072.62,-815.5C1110.26,-734.6 1258.52,-416 1258.52,-416 1258.52,-416 1828.09,-398.02 2054.47,-390.88"/>
-<text xml:space="preserve" text-anchor="middle" x="2039.3" y="-395.54" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="2053.67" y="-387.9" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_vinculo_usuario&#45;&#45;REL_099 -->
 <g id="edge608" class="edge">
 <title>E_vinculo_usuario&#45;&#45;REL_099</title>
 <path fill="none" stroke="#777777" d="M1097.45,-852.39C1153.06,-882.99 1258.52,-941 1258.52,-941 1258.52,-941 1472.22,-941 1472.22,-941 1472.22,-941 1537.22,-873 1537.22,-873 1537.22,-873 1709.2,-754 1709.2,-754 1709.2,-754 1774.2,-702 1774.2,-702 1774.2,-702 2502.75,-645.44 2719.04,-628.65"/>
-<text xml:space="preserve" text-anchor="middle" x="2704.24" y="-634" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="2718.24" y="-625.71" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_vinculo_usuario&#45;&#45;REL_102 -->
 <g id="edge614" class="edge">
 <title>E_vinculo_usuario&#45;&#45;REL_102</title>
 <path fill="none" stroke="#777777" d="M1110.1,-851.54C1167.62,-873.42 1258.52,-908 1258.52,-908 1258.52,-908 1472.22,-908 1472.22,-908 1472.22,-908 1537.22,-691 1537.22,-691 1537.22,-691 1859.25,-486 1859.25,-486 1859.25,-486 1859.25,-486 2147.65,-486 2147.65,-486 2536.79,-479.22 2703.99,-476.31"/>
-<text xml:space="preserve" text-anchor="middle" x="2688.71" y="-480.76" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="2703.19" y="-473.32" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_vinculo_usuario&#45;&#45;REL_105 -->
 <g id="edge620" class="edge">
 <title>E_vinculo_usuario&#45;&#45;REL_105</title>
 <path fill="none" stroke="#777777" d="M1073.65,-815.65C1112.9,-740.99 1258.52,-464 1258.52,-464 1258.52,-464 1622.21,-426 1622.21,-426 1622.21,-426 1622.21,-426 2147.65,-426 2147.65,-426 2528.12,-426 2698.29,-426"/>
-<text xml:space="preserve" text-anchor="middle" x="2682.89" y="-430.18" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="2697.49" y="-423" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_vinculo_usuario&#45;&#45;REL_106 -->
 <g id="edge622" class="edge">
 <title>E_vinculo_usuario&#45;&#45;REL_106</title>
 <path fill="none" stroke="#777777" d="M1079.6,-852.51C1125.75,-907.33 1258.52,-1065 1258.52,-1065 1258.52,-1065 1774.2,-1195 1774.2,-1195 1774.2,-1195 1946.3,-1195 1946.3,-1195 1946.3,-1195 2946.89,-951 2946.89,-951 2946.89,-951 3199.22,-924 3199.22,-924 3199.22,-924 3264.22,-626 3264.22,-626 3264.22,-626 3305.47,-614.72 3337.38,-605.99"/>
-<text xml:space="preserve" text-anchor="middle" x="3324.42" y="-613.98" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="3336.61" y="-603.2" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_vinculo_usuario&#45;&#45;REL_109 -->
 <g id="edge628" class="edge">
 <title>E_vinculo_usuario&#45;&#45;REL_109</title>
 <path fill="none" stroke="#777777" d="M1070.37,-852.54C1103.89,-950.26 1258.52,-1401 1258.52,-1401 1258.52,-1401 1289.5,-1408.02 1317.94,-1414.47"/>
-<text xml:space="preserve" text-anchor="middle" x="1301.33" y="-1415.07" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1317.16" y="-1411.3" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_papel&#45;&#45;F_papel_id -->
 <g id="edge95" class="edge">
@@ -792,13 +792,13 @@
 <g id="edge416" class="edge">
 <title>E_papel&#45;&#45;REL_003</title>
 <path fill="none" stroke="#777777" d="M1088.33,-281.47C1146.99,-325.99 1295.16,-438.47 1346.52,-477.45"/>
-<text xml:space="preserve" text-anchor="middle" x="1329.9" y="-470.86" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1345.88" y="-473.96" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_papel&#45;&#45;REL_005 -->
 <g id="edge420" class="edge">
 <title>E_papel&#45;&#45;REL_005</title>
 <path fill="none" stroke="#777777" d="M1090.4,-258.69C1142.65,-250.17 1259.64,-231.09 1322.51,-220.83"/>
-<text xml:space="preserve" text-anchor="middle" x="1308.46" y="-227.4" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1321.72" y="-217.96" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_concessao_papel&#45;&#45;F_concessao_papel_id -->
 <g id="edge98" class="edge">
@@ -864,7 +864,7 @@
 <g id="edge422" class="edge">
 <title>E_permissao&#45;&#45;REL_006</title>
 <path fill="none" stroke="#777777" d="M1097.3,-67C1147.02,-67 1241.46,-67 1303.67,-67"/>
-<text xml:space="preserve" text-anchor="middle" x="1288.26" y="-71.18" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1302.87" y="-64" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_papel_permissao&#45;&#45;F_papel_permissao_papel_id -->
 <g id="edge110" class="edge">
@@ -910,25 +910,25 @@
 <g id="edge418" class="edge">
 <title>E_unidade_territorial&#45;&#45;REL_004</title>
 <path fill="none" stroke="#777777" d="M1080.26,-5122.62C1127.01,-5069.75 1258.52,-4921 1258.52,-4921 1258.52,-4921 1298.08,-4911.66 1328.83,-4904.39"/>
-<text xml:space="preserve" text-anchor="middle" x="1315.49" y="-4911.93" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1328.05" y="-4901.58" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_unidade_territorial&#45;&#45;REL_008 -->
 <g id="edge426" class="edge">
 <title>E_unidade_territorial&#45;&#45;REL_008</title>
 <path fill="none" stroke="#777777" d="M1112.59,-5159.48C1170.2,-5181.4 1258.52,-5215 1258.52,-5215 1258.52,-5215 1299.61,-5224.32 1330.59,-5231.34"/>
-<text xml:space="preserve" text-anchor="middle" x="1313.97" y="-5231.94" font-family="Arial" font-size="10.00">(1,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1329.81" y="-5228.16" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_unidade_territorial&#45;&#45;REL_018 -->
 <g id="edge446" class="edge">
 <title>E_unidade_territorial&#45;&#45;REL_018</title>
 <path fill="none" stroke="#777777" d="M1093.55,-5122.47C1147.96,-5088.34 1258.52,-5019 1258.52,-5019 1258.52,-5019 1309.12,-5007.05 1340.35,-4999.67"/>
-<text xml:space="preserve" text-anchor="middle" x="1327.01" y="-5007.21" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1339.57" y="-4996.86" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_unidade_territorial&#45;&#45;REL_108 -->
 <g id="edge626" class="edge">
 <title>E_unidade_territorial&#45;&#45;REL_108</title>
 <path fill="none" stroke="#777777" d="M1084.82,-5122.7C1135,-5078.59 1258.52,-4970 1258.52,-4970 1258.52,-4970 1292.71,-4961.92 1322.23,-4954.95"/>
-<text xml:space="preserve" text-anchor="middle" x="1308.89" y="-4962.49" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1321.45" y="-4952.14" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_bairro&#45;&#45;F_bairro_id -->
 <g id="edge118" class="edge">
@@ -969,13 +969,13 @@
 <g id="edge566" class="edge">
 <title>E_bairro&#45;&#45;REL_078</title>
 <path fill="none" stroke="#777777" d="M531.31,-5472.43C578.52,-5451.85 672.21,-5411 672.21,-5411 672.21,-5411 703.64,-5402.87 730.66,-5395.88"/>
-<text xml:space="preserve" text-anchor="middle" x="717.54" y="-5403.69" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="729.88" y="-5393.08" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_bairro&#45;&#45;REL_080 -->
 <g id="edge570" class="edge">
 <title>E_bairro&#45;&#45;REL_080</title>
 <path fill="none" stroke="#777777" d="M531.31,-5487.96C578.52,-5495.01 672.21,-5509 672.21,-5509 672.21,-5509 867.5,-5536 867.5,-5536 867.5,-5536 969.08,-5564.2 1025.42,-5579.84"/>
-<text xml:space="preserve" text-anchor="middle" x="1008.65" y="-5579.64" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1024.65" y="-5576.63" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_quarteirao&#45;&#45;F_quarteirao_id -->
 <g id="edge125" class="edge">
@@ -1011,7 +1011,7 @@
 <g id="edge572" class="edge">
 <title>E_quarteirao&#45;&#45;REL_081</title>
 <path fill="none" stroke="#777777" d="M1088.25,-5478.32C1140.39,-5517.73 1258.52,-5607 1258.52,-5607 1258.52,-5607 1290.63,-5614.28 1319.48,-5620.82"/>
-<text xml:space="preserve" text-anchor="middle" x="1302.87" y="-5621.42" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1318.7" y="-5617.64" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_versao_unidade_territorial&#45;&#45;F_versao_unidade_territorial_id -->
 <g id="edge131" class="edge">
@@ -1052,19 +1052,19 @@
 <g id="edge428" class="edge">
 <title>E_versao_unidade_territorial&#45;&#45;REL_009</title>
 <path fill="none" stroke="#777777" d="M1695.69,-5085.6C1729.72,-5089.22 1769.88,-5093.49 1801.89,-5096.9"/>
-<text xml:space="preserve" text-anchor="middle" x="1785.8" y="-5099.41" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1801.09" y="-5093.81" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_versao_unidade_territorial&#45;&#45;REL_010 -->
 <g id="edge430" class="edge">
 <title>E_versao_unidade_territorial&#45;&#45;REL_010</title>
 <path fill="none" stroke="#777777" d="M1695.69,-5070.7C1729.18,-5067.28 1768.61,-5063.26 1800.36,-5060.01"/>
-<text xml:space="preserve" text-anchor="middle" x="1785.76" y="-5065.73" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1799.56" y="-5057.1" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_versao_unidade_territorial&#45;&#45;REL_014 -->
 <g id="edge438" class="edge">
 <title>E_versao_unidade_territorial&#45;&#45;REL_014</title>
 <path fill="none" stroke="#777777" d="M1638.32,-5096.53C1675.66,-5145.57 1774.2,-5275 1774.2,-5275 1774.2,-5275 2005.48,-5307.38 2103.04,-5321.03"/>
-<text xml:space="preserve" text-anchor="middle" x="2086.79" y="-5323.01" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="2102.25" y="-5317.92" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_relacao_unidade_territorial&#45;&#45;F_relacao_unidade_territorial_id -->
 <g id="edge138" class="edge">
@@ -1140,19 +1140,19 @@
 <g id="edge434" class="edge">
 <title>E_imovel&#45;&#45;REL_012</title>
 <path fill="none" stroke="#777777" d="M1638.32,-5668.53C1675.66,-5717.57 1774.2,-5847 1774.2,-5847 1774.2,-5847 1804.19,-5855.46 1828.55,-5862.34"/>
-<text xml:space="preserve" text-anchor="middle" x="1811.77" y="-5862.07" font-family="Arial" font-size="10.00">(1,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1827.78" y="-5859.12" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_imovel&#45;&#45;REL_022 -->
 <g id="edge454" class="edge">
 <title>E_imovel&#45;&#45;REL_022</title>
 <path fill="none" stroke="#777777" d="M1650.68,-5658.82C1693.74,-5673.18 1774.2,-5700 1774.2,-5700 1774.2,-5700 1804.58,-5708.57 1829.03,-5715.47"/>
-<text xml:space="preserve" text-anchor="middle" x="1812.25" y="-5715.2" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1828.26" y="-5712.25" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_imovel&#45;&#45;REL_024 -->
 <g id="edge458" class="edge">
 <title>E_imovel&#45;&#45;REL_024</title>
 <path fill="none" stroke="#777777" d="M1638.32,-5631.65C1675.66,-5583.11 1774.2,-5455 1774.2,-5455 1774.2,-5455 1979.35,-5447.27 2084.73,-5443.3"/>
-<text xml:space="preserve" text-anchor="middle" x="2069.61" y="-5448.06" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="2083.93" y="-5440.33" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_versao_cadastro_imovel&#45;&#45;F_versao_cadastro_imovel_id -->
 <g id="edge152" class="edge">
@@ -1218,7 +1218,7 @@
 <g id="edge436" class="edge">
 <title>E_versao_cadastro_imovel&#45;&#45;REL_013</title>
 <path fill="none" stroke="#777777" d="M2215.09,-5880.97C2280.36,-5890.63 2377.47,-5904.99 2433.87,-5913.33"/>
-<text xml:space="preserve" text-anchor="middle" x="2417.58" y="-5915.19" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="2433.08" y="-5910.22" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_associacao_imovel_territorio&#45;&#45;F_associacao_imovel_territorio_id -->
 <g id="edge164" class="edge">
@@ -1284,13 +1284,13 @@
 <g id="edge444" class="edge">
 <title>E_modalidade_versao&#45;&#45;REL_017</title>
 <path fill="none" stroke="#777777" d="M1088.25,-4243.45C1140.39,-4283.12 1258.52,-4373 1258.52,-4373 1258.52,-4373 1297.32,-4381.8 1327.94,-4388.74"/>
-<text xml:space="preserve" text-anchor="middle" x="1311.33" y="-4389.34" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1327.16" y="-4385.56" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_modalidade_versao&#45;&#45;REL_087 -->
 <g id="edge584" class="edge">
 <title>E_modalidade_versao&#45;&#45;REL_087</title>
 <path fill="none" stroke="#777777" d="M1075.31,-4243.24C1116.82,-4310.25 1258.52,-4539 1258.52,-4539 1258.52,-4539 1774.2,-4601 1774.2,-4601 1774.2,-4601 1946.3,-4601 1946.3,-4601 1946.3,-4601 2011.3,-4443 2011.3,-4443 2011.3,-4443 2093.72,-4361.42 2129.45,-4326.04"/>
-<text xml:space="preserve" text-anchor="middle" x="2123.55" y="-4338.99" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="2128.88" y="-4323.61" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_ciclo&#45;&#45;F_ciclo_id -->
 <g id="edge176" class="edge">
@@ -1321,13 +1321,13 @@
 <g id="edge442" class="edge">
 <title>E_ciclo&#45;&#45;REL_016</title>
 <path fill="none" stroke="#777777" d="M1090.4,-4706.46C1151.38,-4663.62 1300.55,-4558.83 1348.94,-4524.84"/>
-<text xml:space="preserve" text-anchor="middle" x="1340.46" y="-4536.58" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1348.28" y="-4522.3" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_ciclo&#45;&#45;REL_084 -->
 <g id="edge578" class="edge">
 <title>E_ciclo&#45;&#45;REL_084</title>
 <path fill="none" stroke="#777777" d="M1090.24,-4711.78C1143.33,-4685.03 1258.52,-4627 1258.52,-4627 1258.52,-4627 1472.22,-4627 1472.22,-4627 1472.22,-4627 1774.2,-4677 1774.2,-4677 1774.2,-4677 1946.3,-4677 1946.3,-4677 1946.3,-4677 2086.26,-4529.57 2131.64,-4481.77"/>
-<text xml:space="preserve" text-anchor="middle" x="2126.24" y="-4494.89" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="2131.09" y="-4479.35" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_planejamento&#45;&#45;F_planejamento_id -->
 <g id="edge181" class="edge">
@@ -1378,13 +1378,13 @@
 <g id="edge448" class="edge">
 <title>E_planejamento&#45;&#45;REL_019</title>
 <path fill="none" stroke="#777777" d="M1636.74,-4361.62C1672.79,-4308.75 1774.2,-4160 1774.2,-4160 1774.2,-4160 1802.25,-4151.76 1826.13,-4144.74"/>
-<text xml:space="preserve" text-anchor="middle" x="1813.37" y="-4152.98" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1825.36" y="-4141.96" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_planejamento&#45;&#45;REL_021 -->
 <g id="edge452" class="edge">
 <title>E_planejamento&#45;&#45;REL_021</title>
 <path fill="none" stroke="#777777" d="M1636.74,-4398.46C1672.79,-4451.58 1774.2,-4601 1774.2,-4601 1774.2,-4601 1817.19,-4626.78 1842.04,-4641.68"/>
-<text xml:space="preserve" text-anchor="middle" x="1825.13" y="-4636.92" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="1841.36" y="-4638.27" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_atribuicao&#45;&#45;F_atribuicao_id -->
 <g id="edge190" class="edge">
@@ -1420,7 +1420,7 @@
 <g id="edge612" class="edge">
 <title>E_atribuicao&#45;&#45;REL_101</title>
 <path fill="none" stroke="#777777" d="M2177.5,-2776.41C2233.11,-2810.73 2347.01,-2881 2347.01,-2881 2347.01,-2881 2612.87,-2881 2612.87,-2881 2612.87,-2881 3119.51,-2837.73 3306.04,-2821.8"/>
-<text xml:space="preserve" text-anchor="middle" x="3291.3" y="-2827.27" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="3305.24" y="-2818.86" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_item_planejamento&#45;&#45;F_item_planejamento_id -->
 <g id="edge196" class="edge">
@@ -1466,7 +1466,7 @@
 <g id="edge582" class="edge">
 <title>E_item_planejamento&#45;&#45;REL_086</title>
 <path fill="none" stroke="#777777" d="M2168.99,-5161.7C2220.42,-5117.59 2347.01,-5009 2347.01,-5009 2347.01,-5009 2386.74,-5001.47 2422.6,-4994.67"/>
-<text xml:space="preserve" text-anchor="middle" x="2408.8" y="-5001.6" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="2421.82" y="-4991.82" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_expediente&#45;&#45;F_expediente_id -->
 <g id="edge204" class="edge">
@@ -1522,25 +1522,25 @@
 <g id="edge580" class="edge">
 <title>E_expediente&#45;&#45;REL_085</title>
 <path fill="none" stroke="#777777" d="M2161.04,-1666.13C2205.74,-1726.67 2347.01,-1918 2347.01,-1918 2347.01,-1918 2390.8,-1925.97 2427.93,-1932.72"/>
-<text xml:space="preserve" text-anchor="middle" x="2411.48" y="-1934.03" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="2427.14" y="-1929.58" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_expediente&#45;&#45;REL_091 -->
 <g id="edge592" class="edge">
 <title>E_expediente&#45;&#45;REL_091</title>
 <path fill="none" stroke="#777777" d="M2164.31,-1629.62C2212.22,-1576.75 2347.01,-1428 2347.01,-1428 2347.01,-1428 2568,-1419.3 2693.81,-1414.35"/>
-<text xml:space="preserve" text-anchor="middle" x="2678.7" y="-1419.13" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="2693.01" y="-1411.38" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_expediente&#45;&#45;REL_094 -->
 <g id="edge598" class="edge">
 <title>E_expediente&#45;&#45;REL_094</title>
 <path fill="none" stroke="#777777" d="M2158.94,-1629.6C2201.12,-1560.84 2347.01,-1323 2347.01,-1323 2347.01,-1323 2612.87,-1323 2612.87,-1323 2612.87,-1323 2946.89,-1343 2946.89,-1343 2946.89,-1343 3199.22,-1343 3199.22,-1343 3199.22,-1343 3264.22,-681 3264.22,-681 3264.22,-681 3302.63,-670.14 3334,-661.28"/>
-<text xml:space="preserve" text-anchor="middle" x="3321.12" y="-669.38" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="3333.23" y="-658.5" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_expediente&#45;&#45;REL_096 -->
 <g id="edge602" class="edge">
 <title>E_expediente&#45;&#45;REL_096</title>
 <path fill="none" stroke="#777777" d="M2163.3,-1629.72C2210.29,-1574.79 2347.01,-1415 2347.01,-1415 2347.01,-1415 2677.87,-1387 2677.87,-1387 2677.87,-1387 3199.22,-1353 3199.22,-1353 3199.22,-1353 3264.22,-706 3264.22,-706 3264.22,-706 3485.59,-675 3485.59,-675 3485.59,-675 3550.59,-608 3550.59,-608 3550.59,-608 3778.84,-585.24 3895.19,-573.63"/>
-<text xml:space="preserve" text-anchor="middle" x="3880.57" y="-579.31" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="3894.39" y="-570.71" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_visita&#45;&#45;F_visita_id -->
 <g id="edge214" class="edge">
@@ -1651,67 +1651,67 @@
 <g id="edge460" class="edge">
 <title>E_visita&#45;&#45;REL_025</title>
 <path fill="none" stroke="#777777" d="M2807.23,-3786.43C2858.12,-3795 2970.23,-3813.87 3030.99,-3824.09"/>
-<text xml:space="preserve" text-anchor="middle" x="3014.6" y="-3825.62" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="3030.2" y="-3820.96" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_visita&#45;&#45;REL_026 -->
 <g id="edge462" class="edge">
 <title>E_visita&#45;&#45;REL_026</title>
 <path fill="none" stroke="#777777" d="M2807.23,-3782C2848.88,-3782 2931.54,-3782 2993.49,-3782"/>
-<text xml:space="preserve" text-anchor="middle" x="2978.08" y="-3786.18" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="2992.69" y="-3779" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_visita&#45;&#45;REL_029 -->
 <g id="edge468" class="edge">
 <title>E_visita&#45;&#45;REL_029</title>
 <path fill="none" stroke="#777777" d="M2784.9,-3763.47C2810.25,-3646.64 2946.89,-3017 2946.89,-3017 2946.89,-3017 2998.57,-3004.2 3035.52,-2995.05"/>
-<text xml:space="preserve" text-anchor="middle" x="3022.29" y="-3002.73" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="3034.74" y="-2992.24" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_visita&#45;&#45;REL_031 -->
 <g id="edge472" class="edge">
 <title>E_visita&#45;&#45;REL_031</title>
 <path fill="none" stroke="#777777" d="M2785.67,-3763.51C2812.89,-3658.41 2946.89,-3141 2946.89,-3141 2946.89,-3141 3021.76,-3081.18 3055.69,-3054.07"/>
-<text xml:space="preserve" text-anchor="middle" x="3048.14" y="-3066.3" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="3055.07" y="-3051.57" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_visita&#45;&#45;REL_038 -->
 <g id="edge486" class="edge">
 <title>E_visita&#45;&#45;REL_038</title>
 <path fill="none" stroke="#777777" d="M2785.85,-3763.53C2813.47,-3660.87 2946.89,-3165 2946.89,-3165 2946.89,-3165 3199.22,-3165 3199.22,-3165 3199.22,-3165 3316.77,-3275.36 3359.01,-3315.02"/>
-<text xml:space="preserve" text-anchor="middle" x="3342.86" y="-3306.71" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="3358.43" y="-3311.47" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_visita&#45;&#45;REL_044 -->
 <g id="edge498" class="edge">
 <title>E_visita&#45;&#45;REL_044</title>
 <path fill="none" stroke="#777777" d="M2784.58,-3763.72C2809.07,-3642.73 2946.89,-2962 2946.89,-2962 2946.89,-2962 2998.26,-2950.1 3035.18,-2941.54"/>
-<text xml:space="preserve" text-anchor="middle" x="3021.79" y="-2949.02" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="3034.4" y="-2938.72" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_visita&#45;&#45;REL_046 -->
 <g id="edge502" class="edge">
 <title>E_visita&#45;&#45;REL_046</title>
 <path fill="none" stroke="#777777" d="M2789.11,-3763.7C2822.61,-3689.24 2946.89,-3413 2946.89,-3413 2946.89,-3413 2996.09,-3401.99 3032.8,-3393.78"/>
-<text xml:space="preserve" text-anchor="middle" x="3019.33" y="-3401.16" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="3032.01" y="-3390.96" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_visita&#45;&#45;REL_052 -->
 <g id="edge514" class="edge">
 <title>E_visita&#45;&#45;REL_052</title>
 <path fill="none" stroke="#777777" d="M2789.8,-3763.45C2824.29,-3691.79 2946.89,-3437 2946.89,-3437 2946.89,-3437 3199.22,-3437 3199.22,-3437 3199.22,-3437 3299.02,-3480.99 3347.75,-3502.47"/>
-<text xml:space="preserve" text-anchor="middle" x="3330.76" y="-3499.83" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="3347.02" y="-3499.15" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_visita&#45;&#45;REL_083 -->
 <g id="edge576" class="edge">
 <title>E_visita&#45;&#45;REL_083</title>
 <path fill="none" stroke="#777777" d="M2787.29,-3763.71C2817.79,-3681.88 2946.89,-3354.5 2946.89,-3354.5 2946.89,-3354.5 2973.03,-3349.28 3001.43,-3344.23"/>
-<text xml:space="preserve" text-anchor="middle" x="2987.53" y="-3351.03" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="3000.64" y="-3341.37" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_visita&#45;&#45;REL_100 -->
 <g id="edge610" class="edge">
 <title>E_visita&#45;&#45;REL_100</title>
 <path fill="none" stroke="#777777" d="M2807.18,-3778.2C2853.99,-3771.43 2946.89,-3758 2946.89,-3758 2946.89,-3758 3199.22,-3731 3199.22,-3731 3199.22,-3731 3298.51,-3678.71 3347.38,-3652.97"/>
-<text xml:space="preserve" text-anchor="middle" x="3337.09" y="-3663.51" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="3346.67" y="-3650.35" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_visita&#45;&#45;REL_103 -->
 <g id="edge616" class="edge">
 <title>E_visita&#45;&#45;REL_103</title>
 <path fill="none" stroke="#777777" d="M2807.18,-3793.73C2853.99,-3814.59 2946.89,-3856 2946.89,-3856 2946.89,-3856 3550.59,-3911 3550.59,-3911 3550.59,-3911 3719.57,-3912.23 3840.85,-3913.12"/>
-<text xml:space="preserve" text-anchor="middle" x="3825.39" y="-3917.19" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="3840.05" y="-3910.11" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_pendencia_campo&#45;&#45;F_pendencia_campo_id -->
 <g id="edge235" class="edge">
@@ -1782,7 +1782,7 @@
 <g id="edge470" class="edge">
 <title>E_categoria_deposito_versao&#45;&#45;REL_030</title>
 <path fill="none" stroke="#777777" d="M2805.73,-770.41C2852.04,-804.73 2946.89,-875 2946.89,-875 2946.89,-875 2993.07,-883.86 3029.33,-890.81"/>
-<text xml:space="preserve" text-anchor="middle" x="3012.85" y="-891.96" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="3028.54" y="-887.66" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_observacao_deposito&#45;&#45;F_observacao_deposito_id -->
 <g id="edge248" class="edge">
@@ -1838,13 +1838,13 @@
 <g id="edge476" class="edge">
 <title>E_observacao_deposito&#45;&#45;REL_033</title>
 <path fill="none" stroke="#777777" d="M3403.3,-1549.52C3435.79,-1527.6 3485.59,-1494 3485.59,-1494 3485.59,-1494 3550.59,-1348 3550.59,-1348 3550.59,-1348 3590.24,-1338.23 3619.97,-1330.91"/>
-<text xml:space="preserve" text-anchor="middle" x="3606.73" y="-1338.57" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="3619.19" y="-1328.1" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_observacao_deposito&#45;&#45;REL_039 -->
 <g id="edge488" class="edge">
 <title>E_observacao_deposito&#45;&#45;REL_039</title>
 <path fill="none" stroke="#777777" d="M3403.3,-1549.52C3435.79,-1527.6 3485.59,-1494 3485.59,-1494 3485.59,-1494 3550.59,-1299 3550.59,-1299 3550.59,-1299 3589.01,-1289.54 3618.57,-1282.26"/>
-<text xml:space="preserve" text-anchor="middle" x="3605.33" y="-1289.92" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="3617.79" y="-1279.45" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_catalogo_acoes_controle&#45;&#45;F_catalogo_acoes_controle_id -->
 <g id="edge258" class="edge">
@@ -1890,7 +1890,7 @@
 <g id="edge590" class="edge">
 <title>E_catalogo_acoes_controle&#45;&#45;REL_090</title>
 <path fill="none" stroke="#777777" d="M2795.32,-1189.3C2845.47,-1252.85 3011.61,-1463.4 3059.21,-1523.72"/>
-<text xml:space="preserve" text-anchor="middle" x="3044.02" y="-1513.08" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="3058.71" y="-1520.09" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_registro_acao_controle&#45;&#45;F_registro_acao_controle_id -->
 <g id="edge266" class="edge">
@@ -1926,13 +1926,13 @@
 <g id="edge474" class="edge">
 <title>E_registro_acao_controle&#45;&#45;REL_032</title>
 <path fill="none" stroke="#777777" d="M3394.6,-2507.7C3439.67,-2463.59 3550.59,-2355 3550.59,-2355 3550.59,-2355 3593.01,-2344.55 3623,-2337.16"/>
-<text xml:space="preserve" text-anchor="middle" x="3609.76" y="-2344.83" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="3622.22" y="-2334.36" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_registro_acao_controle&#45;&#45;REL_034 -->
 <g id="edge478" class="edge">
 <title>E_registro_acao_controle&#45;&#45;REL_034</title>
 <path fill="none" stroke="#777777" d="M3402.44,-2507.47C3451.31,-2473.34 3550.59,-2404 3550.59,-2404 3550.59,-2404 3587.56,-2394.89 3616.87,-2387.67"/>
-<text xml:space="preserve" text-anchor="middle" x="3603.63" y="-2395.33" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="3616.09" y="-2384.86" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_alvo_controle&#45;&#45;F_alvo_controle_id -->
 <g id="edge272" class="edge">
@@ -2018,13 +2018,13 @@
 <g id="edge480" class="edge">
 <title>E_produto_insumo&#45;&#45;REL_035</title>
 <path fill="none" stroke="#777777" d="M2822.77,-1848.58C2871.95,-1826.95 2946.89,-1794 2946.89,-1794 2946.89,-1794 3199.22,-1794 3199.22,-1794 3199.22,-1794 3271.35,-1807.63 3322.91,-1817.37"/>
-<text xml:space="preserve" text-anchor="middle" x="3306.44" y="-1818.57" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="3322.12" y="-1814.22" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_produto_insumo&#45;&#45;REL_036 -->
 <g id="edge482" class="edge">
 <title>E_produto_insumo&#45;&#45;REL_036</title>
 <path fill="none" stroke="#777777" d="M2793.09,-1848.84C2831.42,-1791.8 2946.89,-1620 2946.89,-1620 2946.89,-1620 2998.57,-1609.68 3035.52,-1602.3"/>
-<text xml:space="preserve" text-anchor="middle" x="3021.81" y="-1609.36" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="3034.73" y="-1599.45" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_carga_produto&#45;&#45;F_carga_produto_id -->
 <g id="edge288" class="edge">
@@ -2070,7 +2070,7 @@
 <g id="edge484" class="edge">
 <title>E_carga_produto&#45;&#45;REL_037</title>
 <path fill="none" stroke="#777777" d="M3394.6,-2103.41C3439.67,-2147.78 3550.59,-2257 3550.59,-2257 3550.59,-2257 3584.06,-2264.91 3612.55,-2271.65"/>
-<text xml:space="preserve" text-anchor="middle" x="3595.91" y="-2272.1" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="3611.78" y="-2268.47" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_aplicacao_produto&#45;&#45;F_aplicacao_produto_id -->
 <g id="edge296" class="edge">
@@ -2161,13 +2161,13 @@
 <g id="edge492" class="edge">
 <title>E_amostra&#45;&#45;REL_041</title>
 <path fill="none" stroke="#777777" d="M3976.59,-907.48C4021.71,-842.68 4169.82,-630 4169.82,-630 4169.82,-630 4197.95,-621.87 4222.13,-614.88"/>
-<text xml:space="preserve" text-anchor="middle" x="4209.33" y="-623.06" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="4221.36" y="-612.1" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_amostra&#45;&#45;REL_042 -->
 <g id="edge494" class="edge">
 <title>E_amostra&#45;&#45;REL_042</title>
 <path fill="none" stroke="#777777" d="M3980.91,-907.62C4030.45,-854.75 4169.82,-706 4169.82,-706 4169.82,-706 4210.24,-681.7 4235.82,-666.32"/>
-<text xml:space="preserve" text-anchor="middle" x="4226.32" y="-677.42" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="4235.14" y="-663.74" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_recipiente_coleta&#45;&#45;F_recipiente_coleta_id -->
 <g id="edge313" class="edge">
@@ -2198,7 +2198,7 @@
 <g id="edge490" class="edge">
 <title>E_recipiente_coleta&#45;&#45;REL_040</title>
 <path fill="none" stroke="#777777" d="M3402.44,-1054.47C3451.31,-1020.34 3550.59,-951 3550.59,-951 3550.59,-951 3589.5,-941.42 3619.13,-934.12"/>
-<text xml:space="preserve" text-anchor="middle" x="3605.89" y="-941.78" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="3618.35" y="-931.31" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_movimento_amostra&#45;&#45;F_movimento_amostra_id -->
 <g id="edge318" class="edge">
@@ -2304,7 +2304,7 @@
 <g id="edge604" class="edge">
 <title>E_resultado_analise&#45;&#45;REL_097</title>
 <path fill="none" stroke="#777777" d="M4477.14,-796.8C4504.16,-739.01 4591.75,-564.5 4591.75,-564.5 4591.75,-564.5 4619.11,-559.28 4648.81,-554.23"/>
-<text xml:space="preserve" text-anchor="middle" x="4634.85" y="-560.92" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="4648.03" y="-551.36" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_decisao_gerencial&#45;&#45;F_decisao_gerencial_id -->
 <g id="edge338" class="edge">
@@ -2335,7 +2335,7 @@
 <g id="edge504" class="edge">
 <title>E_decisao_gerencial&#45;&#45;REL_047</title>
 <path fill="none" stroke="#777777" d="M3402.06,-748.41C3450.79,-782.73 3550.59,-853 3550.59,-853 3550.59,-853 3589.74,-862.26 3619.41,-869.27"/>
-<text xml:space="preserve" text-anchor="middle" x="3602.76" y="-869.72" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="3618.63" y="-866.09" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_ocorrencia&#45;&#45;F_ocorrencia_id -->
 <g id="edge343" class="edge">
@@ -2401,19 +2401,19 @@
 <g id="edge506" class="edge">
 <title>E_ocorrencia&#45;&#45;REL_048</title>
 <path fill="none" stroke="#777777" d="M3385.45,-3112.36C3412.14,-3163.69 3485.59,-3305 3485.59,-3305 3485.59,-3305 3550.59,-3438 3550.59,-3438 3550.59,-3438 3600.49,-3463.07 3630.31,-3478.06"/>
-<text xml:space="preserve" text-anchor="middle" x="3613.32" y="-3474.56" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="3629.6" y="-3474.7" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_ocorrencia&#45;&#45;REL_050 -->
 <g id="edge510" class="edge">
 <title>E_ocorrencia&#45;&#45;REL_050</title>
 <path fill="none" stroke="#777777" d="M3386.83,-3075.67C3425.08,-3011.53 3550.59,-2801 3550.59,-2801 3550.59,-2801 3581.16,-2793.47 3608.75,-2786.67"/>
-<text xml:space="preserve" text-anchor="middle" x="3595.51" y="-2794.34" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="3607.97" y="-2783.87" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_ocorrencia&#45;&#45;REL_053 -->
 <g id="edge516" class="edge">
 <title>E_ocorrencia&#45;&#45;REL_053</title>
 <path fill="none" stroke="#777777" d="M3389.04,-3112.49C3429.66,-3169.7 3550.59,-3340 3550.59,-3340 3550.59,-3340 3582.04,-3347.44 3609.92,-3354.03"/>
-<text xml:space="preserve" text-anchor="middle" x="3593.28" y="-3354.48" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="3609.15" y="-3350.85" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_tarefa&#45;&#45;F_tarefa_id -->
 <g id="edge355" class="edge">
@@ -2474,7 +2474,7 @@
 <g id="edge508" class="edge">
 <title>E_tarefa&#45;&#45;REL_049</title>
 <path fill="none" stroke="#777777" d="M3990.22,-3538.3C4045.89,-3505.35 4169.82,-3432 4169.82,-3432 4169.82,-3432 4201.12,-3422.95 4226.07,-3415.74"/>
-<text xml:space="preserve" text-anchor="middle" x="4213.26" y="-3423.92" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="4225.3" y="-3412.97" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_evento_tarefa&#45;&#45;F_evento_tarefa_id -->
 <g id="edge366" class="edge">
@@ -2570,7 +2570,7 @@
 <g id="edge512" class="edge">
 <title>E_encaminhamento_ocorrencia&#45;&#45;REL_051</title>
 <path fill="none" stroke="#777777" d="M3977.86,-2408.51C4024.43,-2347.74 4169.82,-2158 4169.82,-2158 4169.82,-2158 4199.52,-2149.42 4224.11,-2142.31"/>
-<text xml:space="preserve" text-anchor="middle" x="4211.3" y="-2150.49" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="4223.34" y="-2139.53" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_evento_tratativa&#45;&#45;F_evento_tratativa_id -->
 <g id="edge384" class="edge">
@@ -2671,7 +2671,7 @@
 <g id="edge624" class="edge">
 <title>E_anexo&#45;&#45;REL_107</title>
 <path fill="none" stroke="#777777" d="M3990.18,-2963.05C4034.43,-2961.01 4124.73,-2960.59 4187.82,-2961.8"/>
-<text xml:space="preserve" text-anchor="middle" x="4172.3" y="-2965.74" font-family="Arial" font-size="10.00">(0,n)</text>
+<text xml:space="preserve" text-anchor="middle" x="4187.02" y="-2958.79" font-family="Arial" font-size="10.00">N</text>
 </g>
 <!-- E_politica_visibilidade&#45;&#45;F_politica_visibilidade_id -->
 <g id="edge403" class="edge">
@@ -2722,655 +2722,655 @@
 <g id="edge413" class="edge">
 <title>REL_001&#45;&#45;E_vinculo_usuario</title>
 <path fill="none" stroke="#777777" d="M851.57,-834C904.41,-834 971.59,-834 1015.64,-834"/>
-<text xml:space="preserve" text-anchor="middle" x="866.98" y="-823.82" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="852.37" y="-831" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_002&#45;&#45;E_concessao_papel -->
 <g id="edge415" class="edge">
 <title>REL_002&#45;&#45;E_concessao_papel</title>
 <path fill="none" stroke="#777777" d="M1405.18,-1385.17C1435.39,-1392.3 1472.22,-1401 1472.22,-1401 1472.22,-1401 1537.22,-1820 1537.22,-1820 1537.22,-1820 1603.17,-2186.23 1618.88,-2273.5"/>
-<text xml:space="preserve" text-anchor="middle" x="1421.83" y="-1378.72" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1405.96" y="-1382.35" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_003&#45;&#45;E_concessao_papel -->
 <g id="edge417" class="edge">
 <title>REL_003&#45;&#45;E_concessao_papel</title>
 <path fill="none" stroke="#777777" d="M1403.99,-499.88C1434.41,-507.07 1472.22,-516 1472.22,-516 1472.22,-516 1537.22,-1820 1537.22,-1820 1537.22,-1820 1603.17,-2186.23 1618.88,-2273.5"/>
-<text xml:space="preserve" text-anchor="middle" x="1420.63" y="-493.43" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1404.77" y="-497.07" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_004&#45;&#45;E_concessao_papel -->
 <g id="edge419" class="edge">
 <title>REL_004&#45;&#45;E_concessao_papel</title>
 <path fill="none" stroke="#777777" d="M1402.5,-4887.81C1433.17,-4880.86 1472.22,-4872 1472.22,-4872 1472.22,-4872 1537.22,-2685 1537.22,-2685 1537.22,-2685 1601.42,-2388.13 1618.23,-2310.43"/>
-<text xml:space="preserve" text-anchor="middle" x="1415.94" y="-4874.39" font-family="Arial" font-size="10.00">(0,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1403.28" y="-4884.63" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_005&#45;&#45;E_papel_permissao -->
 <g id="edge421" class="edge">
 <title>REL_005&#45;&#45;E_papel_permissao</title>
 <path fill="none" stroke="#777777" d="M1402.8,-205.74C1433.42,-198.8 1472.22,-190 1472.22,-190 1472.22,-190 1528.63,-171.57 1572.27,-157.32"/>
-<text xml:space="preserve" text-anchor="middle" x="1416.23" y="-192.33" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1403.58" y="-202.56" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_006&#45;&#45;E_papel_permissao -->
 <g id="edge423" class="edge">
 <title>REL_006&#45;&#45;E_papel_permissao</title>
 <path fill="none" stroke="#777777" d="M1400.15,-74.98C1431.13,-82.3 1472.22,-92 1472.22,-92 1472.22,-92 1528.63,-110.43 1572.27,-124.68"/>
-<text xml:space="preserve" text-anchor="middle" x="1416.8" y="-68.53" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1400.93" y="-72.16" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_007&#45;&#45;E_unidade_territorial -->
 <g id="edge425" class="edge">
 <title>REL_007&#45;&#45;E_unidade_territorial</title>
 <path fill="none" stroke="#777777" d="M528.01,-5307.74C610.81,-5281.89 892.78,-5193.84 1010.12,-5157.2"/>
-<text xml:space="preserve" text-anchor="middle" x="540.58" y="-5293.29" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="528.77" y="-5304.51" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_008&#45;&#45;E_versao_unidade_territorial -->
 <g id="edge427" class="edge">
 <title>REL_008&#45;&#45;E_versao_unidade_territorial</title>
 <path fill="none" stroke="#777777" d="M1400.15,-5231.34C1431.13,-5224.32 1472.22,-5215 1472.22,-5215 1472.22,-5215 1561.04,-5133.87 1601.98,-5096.48"/>
-<text xml:space="preserve" text-anchor="middle" x="1413.59" y="-5217.93" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1400.93" y="-5228.16" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_009&#45;&#45;E_relacao_unidade_territorial -->
 <g id="edge429" class="edge">
 <title>REL_009&#45;&#45;E_relacao_unidade_territorial</title>
 <path fill="none" stroke="#777777" d="M1898.31,-5092.54C1921.23,-5086.08 1946.3,-5079 1946.3,-5079 1946.3,-5079 2086.91,-4891.38 2131.95,-4831.28"/>
-<text xml:space="preserve" text-anchor="middle" x="1911.19" y="-5078.44" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1899.08" y="-5089.33" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_010&#45;&#45;E_relacao_unidade_territorial -->
 <g id="edge431" class="edge">
 <title>REL_010&#45;&#45;E_relacao_unidade_territorial</title>
 <path fill="none" stroke="#777777" d="M1898.31,-5043.54C1921.23,-5037.08 1946.3,-5030 1946.3,-5030 1946.3,-5030 2080.45,-4883.98 2128.66,-4831.5"/>
-<text xml:space="preserve" text-anchor="middle" x="1911.19" y="-5029.44" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1899.08" y="-5040.33" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_011&#45;&#45;E_versao_cadastro_imovel -->
 <g id="edge433" class="edge">
 <title>REL_011&#45;&#45;E_versao_cadastro_imovel</title>
 <path fill="none" stroke="#777777" d="M532.8,-6035.39C580.47,-6058.16 672.21,-6102 672.21,-6102 672.21,-6102 1062.01,-6115 1062.01,-6115 1062.01,-6115 1062.01,-6115 1624.21,-6115 1624.21,-6115 1984.35,-5946.48 2106.03,-5889.54"/>
-<text xml:space="preserve" text-anchor="middle" x="549.8" y="-6032.55" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="533.52" y="-6032.74" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_012&#45;&#45;E_versao_cadastro_imovel -->
 <g id="edge435" class="edge">
 <title>REL_012&#45;&#45;E_versao_cadastro_imovel</title>
 <path fill="none" stroke="#777777" d="M1919.84,-5871C1965.77,-5871 2029.77,-5871 2077.9,-5871"/>
-<text xml:space="preserve" text-anchor="middle" x="1935.24" y="-5860.82" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1920.64" y="-5868" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_013&#45;&#45;E_associacao_imovel_territorio -->
 <g id="edge437" class="edge">
 <title>REL_013&#45;&#45;E_associacao_imovel_territorio</title>
 <path fill="none" stroke="#777777" d="M2522.68,-5912.41C2561.33,-5905.38 2612.87,-5896 2612.87,-5896 2612.87,-5896 2726.18,-5739.69 2765.57,-5685.35"/>
-<text xml:space="preserve" text-anchor="middle" x="2536.55" y="-5899.58" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="2523.47" y="-5909.26" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_014&#45;&#45;E_associacao_imovel_territorio -->
 <g id="edge439" class="edge">
 <title>REL_014&#45;&#45;E_associacao_imovel_territorio</title>
 <path fill="none" stroke="#777777" d="M2171.04,-5338.36C2265.38,-5384.19 2612.87,-5553 2612.87,-5553 2612.87,-5553 2705.28,-5616.46 2752.21,-5648.68"/>
-<text xml:space="preserve" text-anchor="middle" x="2188.04" y="-5335.63" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="2171.76" y="-5335.71" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_015&#45;&#45;E_concessao_papel -->
 <g id="edge441" class="edge">
 <title>REL_015&#45;&#45;E_concessao_papel</title>
 <path fill="none" stroke="#777777" d="M1381.61,-2528.05C1425.93,-2484.57 1554.72,-2358.22 1603.33,-2310.52"/>
-<text xml:space="preserve" text-anchor="middle" x="1387.57" y="-2509.13" font-family="Arial" font-size="10.00">(0,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1382.18" y="-2524.49" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_016&#45;&#45;E_planejamento -->
 <g id="edge443" class="edge">
 <title>REL_016&#45;&#45;E_planejamento</title>
 <path fill="none" stroke="#777777" d="M1384.36,-4504.58C1426.44,-4482.54 1531.92,-4427.29 1587.19,-4398.35"/>
-<text xml:space="preserve" text-anchor="middle" x="1394.68" y="-4488.06" font-family="Arial" font-size="10.00">(0,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1385.07" y="-4501.21" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_017&#45;&#45;E_planejamento -->
 <g id="edge445" class="edge">
 <title>REL_017&#45;&#45;E_planejamento</title>
 <path fill="none" stroke="#777777" d="M1420,-4393.44C1468.06,-4390.24 1537.53,-4385.63 1581.26,-4382.72"/>
-<text xml:space="preserve" text-anchor="middle" x="1434.9" y="-4382.25" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1420.8" y="-4390.38" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_018&#45;&#45;E_planejamento -->
 <g id="edge447" class="edge">
 <title>REL_018&#45;&#45;E_planejamento</title>
 <path fill="none" stroke="#777777" d="M1390.65,-4988.49C1421.9,-4981.41 1472.22,-4970 1472.22,-4970 1472.22,-4970 1592.24,-4497.89 1617.56,-4398.3"/>
-<text xml:space="preserve" text-anchor="middle" x="1404.09" y="-4975.08" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1391.43" y="-4985.32" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_019&#45;&#45;E_atribuicao -->
 <g id="edge449" class="edge">
 <title>REL_019&#45;&#45;E_atribuicao</title>
 <path fill="none" stroke="#777777" d="M1894.87,-4125.51C1918.64,-4118.81 1946.3,-4111 1946.3,-4111 1946.3,-4111 2119.15,-2937.89 2142.95,-2776.36"/>
-<text xml:space="preserve" text-anchor="middle" x="1907.74" y="-4111.42" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1895.64" y="-4122.3" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_020&#45;&#45;E_atribuicao -->
 <g id="edge451" class="edge">
 <title>REL_020&#45;&#45;E_atribuicao</title>
 <path fill="none" stroke="#777777" d="M1650.57,-1441.87C1727.5,-1476.5 1946.3,-1575 1946.3,-1575 1946.3,-1575 2011.3,-2334 2011.3,-2334 2011.3,-2334 2113.94,-2657.9 2139.8,-2739.51"/>
-<text xml:space="preserve" text-anchor="middle" x="1667.57" y="-1438.64" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1651.3" y="-1439.19" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_021&#45;&#45;E_item_planejamento -->
 <g id="edge453" class="edge">
 <title>REL_021&#45;&#45;E_item_planejamento</title>
 <path fill="none" stroke="#777777" d="M1869.16,-4666.67C1909.39,-4741.37 2091.3,-5079.1 2135.81,-5161.72"/>
-<text xml:space="preserve" text-anchor="middle" x="1882.79" y="-4673.83" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1869.54" y="-4664.38" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_022&#45;&#45;E_item_planejamento -->
 <g id="edge455" class="edge">
 <title>REL_022&#45;&#45;E_item_planejamento</title>
 <path fill="none" stroke="#777777" d="M1891.48,-5715.47C1915.92,-5708.57 1946.3,-5700 1946.3,-5700 1946.3,-5700 2011.3,-5303 2011.3,-5303 2011.3,-5303 2088.06,-5232.73 2125.54,-5198.41"/>
-<text xml:space="preserve" text-anchor="middle" x="1904.36" y="-5701.37" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1892.25" y="-5712.25" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_023&#45;&#45;E_expediente -->
 <g id="edge457" class="edge">
 <title>REL_023&#45;&#45;E_expediente</title>
 <path fill="none" stroke="#777777" d="M1639.02,-882.37C1663.37,-858.3 1709.2,-813 1709.2,-813 1709.2,-813 1774.2,-705 1774.2,-705 1774.2,-705 1946.3,-705 1946.3,-705 1946.3,-705 2011.3,-1364 2011.3,-1364 2011.3,-1364 2107.39,-1567.12 2137.05,-1629.8"/>
-<text xml:space="preserve" text-anchor="middle" x="1644.92" y="-863.43" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1639.59" y="-878.81" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_024&#45;&#45;E_visita -->
 <g id="edge459" class="edge">
 <title>REL_024&#45;&#45;E_visita</title>
 <path fill="none" stroke="#777777" d="M2200.12,-5436.49C2321.78,-5426.03 2612.87,-5401 2612.87,-5401 2612.87,-5401 2758.62,-3979.53 2776.99,-3800.46"/>
-<text xml:space="preserve" text-anchor="middle" x="2214.85" y="-5425.01" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="2200.91" y="-5433.42" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_025&#45;&#45;E_pendencia_campo -->
 <g id="edge461" class="edge">
 <title>REL_025&#45;&#45;E_pendencia_campo</title>
 <path fill="none" stroke="#777777" d="M3112.97,-3823.54C3149.71,-3816.49 3199.22,-3807 3199.22,-3807 3199.22,-3807 3269.61,-3789.27 3321.02,-3776.32"/>
-<text xml:space="preserve" text-anchor="middle" x="3126.75" y="-3810.58" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="3113.76" y="-3820.39" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_026&#45;&#45;E_pendencia_campo -->
 <g id="edge463" class="edge">
 <title>REL_026&#45;&#45;E_pendencia_campo</title>
 <path fill="none" stroke="#777777" d="M3135.82,-3778.09C3190.51,-3774.62 3269.47,-3769.62 3321.23,-3766.34"/>
-<text xml:space="preserve" text-anchor="middle" x="3150.74" y="-3766.94" font-family="Arial" font-size="10.00">(0,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="3136.62" y="-3775.04" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_027&#45;&#45;E_planejamento -->
 <g id="edge465" class="edge">
 <title>REL_027&#45;&#45;E_planejamento</title>
 <path fill="none" stroke="#777777" d="M1372.32,-3672.83C1406.72,-3770.18 1579.91,-4260.28 1615.72,-4361.64"/>
-<text xml:space="preserve" text-anchor="middle" x="1384.22" y="-3681.96" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1372.58" y="-3670.58" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_028&#45;&#45;E_expediente -->
 <g id="edge467" class="edge">
 <title>REL_028&#45;&#45;E_expediente</title>
 <path fill="none" stroke="#777777" d="M1695.69,-2880.48C1734.33,-2880.73 1774.2,-2881 1774.2,-2881 1774.2,-2881 1946.3,-2881 1946.3,-2881 1946.3,-2881 2011.3,-2285 2011.3,-2285 2011.3,-2285 2119.75,-1770.82 2141.78,-1666.38"/>
-<text xml:space="preserve" text-anchor="middle" x="1711.15" y="-2870.39" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1696.49" y="-2877.48" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_029&#45;&#45;E_observacao_deposito -->
 <g id="edge469" class="edge">
 <title>REL_029&#45;&#45;E_observacao_deposito</title>
 <path fill="none" stroke="#777777" d="M3112.29,-2977.45C3149.1,-2969.21 3199.22,-2958 3199.22,-2958 3199.22,-2958 3264.22,-1803 3264.22,-1803 3264.22,-1803 3339.44,-1641.84 3365.3,-1586.44"/>
-<text xml:space="preserve" text-anchor="middle" x="3125.76" y="-2964.07" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="3113.07" y="-2974.27" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_030&#45;&#45;E_observacao_deposito -->
 <g id="edge471" class="edge">
 <title>REL_030&#45;&#45;E_observacao_deposito</title>
 <path fill="none" stroke="#777777" d="M3101.83,-910.54C3138.71,-925.86 3199.22,-951 3199.22,-951 3199.22,-951 3339.61,-1446.87 3368.68,-1549.53"/>
-<text xml:space="preserve" text-anchor="middle" x="3118.82" y="-906.82" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="3102.57" y="-907.85" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_031&#45;&#45;E_registro_acao_controle -->
 <g id="edge473" class="edge">
 <title>REL_031&#45;&#45;E_registro_acao_controle</title>
 <path fill="none" stroke="#777777" d="M3106.94,-3033.12C3144.02,-3024.23 3199.22,-3011 3199.22,-3011 3199.22,-3011 3264.22,-2792 3264.22,-2792 3264.22,-2792 3341.59,-2604.38 3366.37,-2544.28"/>
-<text xml:space="preserve" text-anchor="middle" x="3120.25" y="-3019.54" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="3107.72" y="-3029.93" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_032&#45;&#45;E_alvo_controle -->
 <g id="edge475" class="edge">
 <title>REL_032&#45;&#45;E_alvo_controle</title>
 <path fill="none" stroke="#777777" d="M3683.71,-2322.99C3713.66,-2315.91 3755.57,-2306 3755.57,-2306 3755.57,-2306 3820.57,-1913 3820.57,-1913 3820.57,-1913 3927.9,-1598.91 3955.36,-1518.55"/>
-<text xml:space="preserve" text-anchor="middle" x="3697.05" y="-2309.46" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="3684.49" y="-2319.81" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_033&#45;&#45;E_alvo_controle -->
 <g id="edge477" class="edge">
 <title>REL_033&#45;&#45;E_alvo_controle</title>
 <path fill="none" stroke="#777777" d="M3686.19,-1330.91C3715.92,-1338.23 3755.57,-1348 3755.57,-1348 3755.57,-1348 3882.01,-1441.24 3936.83,-1481.67"/>
-<text xml:space="preserve" text-anchor="middle" x="3702.87" y="-1324.62" font-family="Arial" font-size="10.00">(0,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="3686.97" y="-1328.1" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_034&#45;&#45;E_aplicacao_produto -->
 <g id="edge479" class="edge">
 <title>REL_034&#45;&#45;E_aplicacao_produto</title>
 <path fill="none" stroke="#777777" d="M3690.15,-2370.47C3719.32,-2363.57 3755.57,-2355 3755.57,-2355 3755.57,-2355 3912.68,-2036.4 3952.57,-1955.5"/>
-<text xml:space="preserve" text-anchor="middle" x="3703.49" y="-2356.93" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="3690.93" y="-2367.29" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_035&#45;&#45;E_aplicacao_produto -->
 <g id="edge481" class="edge">
 <title>REL_035&#45;&#45;E_aplicacao_produto</title>
 <path fill="none" stroke="#777777" d="M3443.35,-1833.75C3552.44,-1844.67 3755.57,-1865 3755.57,-1865 3755.57,-1865 3847.54,-1897.13 3908.61,-1918.46"/>
-<text xml:space="preserve" text-anchor="middle" x="3459.39" y="-1825.14" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="3444.14" y="-1830.83" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_036&#45;&#45;E_carga_produto -->
 <g id="edge483" class="edge">
 <title>REL_036&#45;&#45;E_carga_produto</title>
 <path fill="none" stroke="#777777" d="M3110.59,-1602.3C3147.54,-1609.68 3199.22,-1620 3199.22,-1620 3199.22,-1620 3264.22,-1852 3264.22,-1852 3264.22,-1852 3339.44,-2011.79 3365.3,-2066.72"/>
-<text xml:space="preserve" text-anchor="middle" x="3127.11" y="-1595.27" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="3111.38" y="-1599.45" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_037&#45;&#45;E_aplicacao_produto -->
 <g id="edge485" class="edge">
 <title>REL_037&#45;&#45;E_aplicacao_produto</title>
 <path fill="none" stroke="#777777" d="M3693.61,-2271.65C3722.11,-2264.91 3755.57,-2257 3755.57,-2257 3755.57,-2257 3906.42,-2022.82 3950.02,-1955.12"/>
-<text xml:space="preserve" text-anchor="middle" x="3706.95" y="-2258.11" font-family="Arial" font-size="10.00">(0,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="3694.39" y="-2268.47" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_038&#45;&#45;E_amostra -->
 <g id="edge487" class="edge">
 <title>REL_038&#45;&#45;E_amostra</title>
 <path fill="none" stroke="#777777" d="M3395.95,-3341.5C3441.83,-3370.13 3550.59,-3438 3550.59,-3438 3550.59,-3438 3755.57,-3438 3755.57,-3438 3755.57,-3438 3820.57,-1205 3820.57,-1205 3820.57,-1205 3921.04,-1006.38 3952.43,-944.31"/>
-<text xml:space="preserve" text-anchor="middle" x="3412.82" y="-3340.56" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="3396.62" y="-3338.93" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_039&#45;&#45;E_amostra -->
 <g id="edge489" class="edge">
 <title>REL_039&#45;&#45;E_amostra</title>
 <path fill="none" stroke="#777777" d="M3675.85,-1262.2C3705.67,-1246.04 3755.57,-1219 3755.57,-1219 3755.57,-1219 3903.67,-1008.47 3948.8,-944.33"/>
-<text xml:space="preserve" text-anchor="middle" x="3685.98" y="-1245.54" font-family="Arial" font-size="10.00">(0,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="3676.56" y="-1258.82" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_040&#45;&#45;E_amostra -->
 <g id="edge491" class="edge">
 <title>REL_040&#45;&#45;E_amostra</title>
 <path fill="none" stroke="#777777" d="M3713.76,-926C3780.15,-926 3884.56,-926 3933.99,-926"/>
-<text xml:space="preserve" text-anchor="middle" x="3729.16" y="-915.82" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="3714.56" y="-923" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_041&#45;&#45;E_movimento_amostra -->
 <g id="edge493" class="edge">
 <title>REL_041&#45;&#45;E_movimento_amostra</title>
 <path fill="none" stroke="#777777" d="M4270.77,-589.81C4307.06,-545.53 4412.67,-416.65 4452.16,-368.46"/>
-<text xml:space="preserve" text-anchor="middle" x="4274.98" y="-570.34" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="4271.27" y="-586.19" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_042&#45;&#45;E_resultado_analise -->
 <g id="edge495" class="edge">
 <title>REL_042&#45;&#45;E_resultado_analise</title>
 <path fill="none" stroke="#777777" d="M4288.09,-663.64C4313.11,-671.74 4344.82,-682 4344.82,-682 4344.82,-682 4416.61,-759.96 4450.26,-796.51"/>
-<text xml:space="preserve" text-anchor="middle" x="4304.96" y="-658.55" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="4288.85" y="-660.88" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_043&#45;&#45;E_carga_produto -->
 <g id="edge497" class="edge">
 <title>REL_043&#45;&#45;E_carga_produto</title>
 <path fill="none" stroke="#777777" d="M2811.33,-2089.64C2859.25,-2106.38 2946.89,-2137 2946.89,-2137 2946.89,-2137 3199.22,-2137 3199.22,-2137 3199.22,-2137 3278.54,-2113.39 3330.28,-2097.99"/>
-<text xml:space="preserve" text-anchor="middle" x="2828.24" y="-2084.94" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="2812.08" y="-2086.9" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_044&#45;&#45;E_decisao_gerencial -->
 <g id="edge499" class="edge">
 <title>REL_044&#45;&#45;E_decisao_gerencial</title>
 <path fill="none" stroke="#777777" d="M3076.79,-2915.63C3095.09,-2799.23 3199.22,-2137 3199.22,-2137 3199.22,-2137 3264.22,-1049 3264.22,-1049 3264.22,-1049 3344.13,-816.61 3367.54,-748.53"/>
-<text xml:space="preserve" text-anchor="middle" x="3072.08" y="-2896.3" font-family="Arial" font-size="10.00">(0,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="3076.91" y="-2911.84" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_045&#45;&#45;E_decisao_gerencial -->
 <g id="edge501" class="edge">
 <title>REL_045&#45;&#45;E_decisao_gerencial</title>
 <path fill="none" stroke="#777777" d="M2213.74,-587.17C2405.23,-584.78 2946.89,-578 2946.89,-578 2946.89,-578 3199.22,-578 3199.22,-578 3199.22,-578 3264.22,-675 3264.22,-675 3264.22,-675 3305.21,-695.55 3337.08,-711.53"/>
-<text xml:space="preserve" text-anchor="middle" x="2229.06" y="-576.8" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="2214.54" y="-584.16" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_046&#45;&#45;E_ocorrencia -->
 <g id="edge503" class="edge">
 <title>REL_046&#45;&#45;E_ocorrencia</title>
 <path fill="none" stroke="#777777" d="M3116.08,-3376.94C3152.44,-3369.97 3199.22,-3361 3199.22,-3361 3199.22,-3361 3322.43,-3172.67 3361.9,-3112.35"/>
-<text xml:space="preserve" text-anchor="middle" x="3129.86" y="-3363.98" font-family="Arial" font-size="10.00">(0,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="3116.87" y="-3373.79" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_047&#45;&#45;E_tarefa -->
 <g id="edge505" class="edge">
 <title>REL_047&#45;&#45;E_tarefa</title>
 <path fill="none" stroke="#777777" d="M3686.19,-884.91C3715.92,-892.23 3755.57,-902 3755.57,-902 3755.57,-902 3820.57,-2991 3820.57,-2991 3820.57,-2991 3932.76,-3438.56 3957.08,-3535.59"/>
-<text xml:space="preserve" text-anchor="middle" x="3702.87" y="-878.62" font-family="Arial" font-size="10.00">(0,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="3686.97" y="-882.1" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_048&#45;&#45;E_tarefa -->
 <g id="edge507" class="edge">
 <title>REL_048&#45;&#45;E_tarefa</title>
 <path fill="none" stroke="#777777" d="M3687.29,-3496.02C3748.81,-3509.02 3879.32,-3536.59 3935.29,-3548.42"/>
-<text xml:space="preserve" text-anchor="middle" x="3703.85" y="-3489.17" font-family="Arial" font-size="10.00">(0,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="3688.08" y="-3493.18" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_049&#45;&#45;E_evento_tarefa -->
 <g id="edge509" class="edge">
 <title>REL_049&#45;&#45;E_evento_tarefa</title>
 <path fill="none" stroke="#777777" d="M4317.09,-3407C4351.61,-3407 4394.43,-3407 4425.51,-3407"/>
-<text xml:space="preserve" text-anchor="middle" x="4332.49" y="-3396.82" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="4317.89" y="-3404" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_050&#45;&#45;E_encaminhamento_ocorrencia -->
 <g id="edge511" class="edge">
 <title>REL_050&#45;&#45;E_encaminhamento_ocorrencia</title>
 <path fill="none" stroke="#777777" d="M3679.69,-2762.12C3709.76,-2745.83 3755.57,-2721 3755.57,-2721 3755.57,-2721 3903.67,-2509.75 3948.8,-2445.39"/>
-<text xml:space="preserve" text-anchor="middle" x="3689.81" y="-2745.46" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="3680.39" y="-2758.74" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_051&#45;&#45;E_evento_tratativa -->
 <g id="edge513" class="edge">
 <title>REL_051&#45;&#45;E_evento_tratativa</title>
 <path fill="none" stroke="#777777" d="M4291.02,-2123.93C4315.52,-2117.13 4344.82,-2109 4344.82,-2109 4344.82,-2109 4436.5,-1830.51 4461.22,-1755.45"/>
-<text xml:space="preserve" text-anchor="middle" x="4303.95" y="-2109.88" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="4291.79" y="-2120.71" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_052&#45;&#45;E_anexo -->
 <g id="edge515" class="edge">
 <title>REL_052&#45;&#45;E_anexo</title>
 <path fill="none" stroke="#777777" d="M3446.87,-3514C3556.76,-3514 3755.57,-3514 3755.57,-3514 3755.57,-3514 3918.71,-3080.27 3954.72,-2984.55"/>
-<text xml:space="preserve" text-anchor="middle" x="3462.28" y="-3503.82" font-family="Arial" font-size="10.00">(0,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="3447.67" y="-3511" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_053&#45;&#45;E_anexo -->
 <g id="edge517" class="edge">
 <title>REL_053&#45;&#45;E_anexo</title>
 <path fill="none" stroke="#777777" d="M3696.24,-3354.03C3724.12,-3347.44 3755.57,-3340 3755.57,-3340 3755.57,-3340 3909.88,-3060.01 3951.47,-2984.55"/>
-<text xml:space="preserve" text-anchor="middle" x="3709.58" y="-3340.49" font-family="Arial" font-size="10.00">(0,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="3697.02" y="-3350.85" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_054&#45;&#45;E_ocorrencia -->
 <g id="edge519" class="edge">
 <title>REL_054&#45;&#45;E_ocorrencia</title>
 <path fill="none" stroke="#777777" d="M2812.89,-3023.22C2861.13,-3038.62 2946.89,-3066 2946.89,-3066 2946.89,-3066 3239.04,-3085.16 3340.04,-3091.78"/>
-<text xml:space="preserve" text-anchor="middle" x="2829.75" y="-3018.06" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="2813.65" y="-3020.46" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_055&#45;&#45;E_politica_visibilidade -->
 <g id="edge521" class="edge">
 <title>REL_055&#45;&#45;E_politica_visibilidade</title>
 <path fill="none" stroke="#777777" d="M1403.99,-2951.88C1434.41,-2959.07 1472.22,-2968 1472.22,-2968 1472.22,-2968 1569.82,-3089.68 1607.56,-3136.73"/>
-<text xml:space="preserve" text-anchor="middle" x="1420.63" y="-2945.43" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1404.77" y="-2949.07" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_056&#45;&#45;E_alocacao_usuario -->
 <g id="edge523" class="edge">
 <title>REL_056&#45;&#45;E_alocacao_usuario</title>
 <path fill="none" stroke="#777777" d="M1402.5,-1335.53C1433.17,-1342.78 1472.22,-1352 1472.22,-1352 1472.22,-1352 1587.57,-1692.69 1615.96,-1776.53"/>
-<text xml:space="preserve" text-anchor="middle" x="1419.15" y="-1329.08" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1403.28" y="-1332.72" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_057&#45;&#45;E_alocacao_usuario -->
 <g id="edge525" class="edge">
 <title>REL_057&#45;&#45;E_alocacao_usuario</title>
 <path fill="none" stroke="#777777" d="M1404.29,-1933.4C1434.66,-1926.52 1472.22,-1918 1472.22,-1918 1472.22,-1918 1557.91,-1847.73 1599.76,-1813.41"/>
-<text xml:space="preserve" text-anchor="middle" x="1417.72" y="-1919.99" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1405.07" y="-1930.23" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_058&#45;&#45;E_concessao_papel -->
 <g id="edge527" class="edge">
 <title>REL_058&#45;&#45;E_concessao_papel</title>
 <path fill="none" stroke="#777777" d="M1418.76,-2316.65C1463.5,-2311.23 1527.43,-2303.48 1571.63,-2298.13"/>
-<text xml:space="preserve" text-anchor="middle" x="1433.19" y="-2304.67" font-family="Arial" font-size="10.00">(0,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1419.55" y="-2313.56" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_059&#45;&#45;E_prefeitura_modulo -->
 <g id="edge529" class="edge">
 <title>REL_059&#45;&#45;E_prefeitura_modulo</title>
 <path fill="none" stroke="#777777" d="M827.34,-1679.49C880.09,-1682.75 958.2,-1687.58 1009.6,-1690.76"/>
-<text xml:space="preserve" text-anchor="middle" x="843.16" y="-1670.27" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="828.13" y="-1676.54" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_060&#45;&#45;E_unidade_modulo -->
 <g id="edge531" class="edge">
 <title>REL_060&#45;&#45;E_unidade_modulo</title>
 <path fill="none" stroke="#777777" d="M1412.7,-2683.61C1458.2,-2689.13 1527.35,-2697.51 1573.61,-2703.11"/>
-<text xml:space="preserve" text-anchor="middle" x="1428.86" y="-2675.33" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1413.5" y="-2680.71" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_061&#45;&#45;E_unidade_modulo -->
 <g id="edge533" class="edge">
 <title>REL_061&#45;&#45;E_unidade_modulo</title>
 <path fill="none" stroke="#777777" d="M1397.74,-2787.96C1441.64,-2772.52 1521.81,-2744.32 1573.51,-2726.13"/>
-<text xml:space="preserve" text-anchor="middle" x="1409.89" y="-2773.07" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1398.5" y="-2784.7" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_062&#45;&#45;E_versao_configuracao_municipal -->
 <g id="edge535" class="edge">
 <title>REL_062&#45;&#45;E_versao_configuracao_municipal</title>
 <path fill="none" stroke="#777777" d="M1393.9,-1879.73C1425.27,-1864.62 1472.22,-1842 1472.22,-1842 1472.22,-1842 1537.22,-1406 1537.22,-1406 1537.22,-1406 1602.44,-1074.51 1618.61,-992.29"/>
-<text xml:space="preserve" text-anchor="middle" x="1404.67" y="-1863.57" font-family="Arial" font-size="10.00">(0,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1394.63" y="-1876.39" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_063&#45;&#45;E_compartilhamento_autorizado -->
 <g id="edge537" class="edge">
 <title>REL_063&#45;&#45;E_compartilhamento_autorizado</title>
 <path fill="none" stroke="#777777" d="M1408.2,-3591.07C1437.79,-3598.89 1472.22,-3608 1472.22,-3608 1472.22,-3608 1545.96,-3650.28 1590.03,-3675.55"/>
-<text xml:space="preserve" text-anchor="middle" x="1424.94" y="-3585.06" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1408.98" y="-3588.27" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_064&#45;&#45;E_compartilhamento_autorizado -->
 <g id="edge539" class="edge">
 <title>REL_064&#45;&#45;E_compartilhamento_autorizado</title>
 <path fill="none" stroke="#777777" d="M1411.26,-3541.6C1440.11,-3548.42 1472.22,-3556 1472.22,-3556 1472.22,-3556 1561.49,-3638.14 1602.29,-3675.67"/>
-<text xml:space="preserve" text-anchor="middle" x="1427.91" y="-3535.15" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1412.04" y="-3538.79" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_065&#45;&#45;E_prefeitura -->
 <g id="edge541" class="edge">
 <title>REL_065&#45;&#45;E_prefeitura</title>
 <path fill="none" stroke="#777777" d="M338.26,-5881C385.75,-5881 438.8,-5881 471.49,-5881"/>
-<text xml:space="preserve" text-anchor="middle" x="353.66" y="-5870.82" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="339.06" y="-5878" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_066&#45;&#45;E_prefeitura -->
 <g id="edge543" class="edge">
 <title>REL_066&#45;&#45;E_prefeitura</title>
 <path fill="none" stroke="#777777" d="M262.87,-5765.08C312.71,-5789.16 418.73,-5840.39 471.54,-5865.91"/>
-<text xml:space="preserve" text-anchor="middle" x="279.86" y="-5762.31" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="263.59" y="-5762.43" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_067&#45;&#45;E_unidade_organizacional -->
 <g id="edge545" class="edge">
 <title>REL_067&#45;&#45;E_unidade_organizacional</title>
 <path fill="none" stroke="#777777" d="M1303.1,-3474.03C1279.69,-3469.3 1258.52,-3464.5 1258.52,-3464.5 1258.52,-3464.5 1112.9,-3225.69 1073.65,-3157.11"/>
-<text xml:space="preserve" text-anchor="middle" x="1286.57" y="-3474.99" font-family="Arial" font-size="10.00">(0,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1302.32" y="-3470.87" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_068&#45;&#45;E_unidade_organizacional -->
 <g id="edge547" class="edge">
 <title>REL_068&#45;&#45;E_unidade_organizacional</title>
 <path fill="none" stroke="#777777" d="M870.24,-3139C911.75,-3139 958.86,-3139 995.99,-3139"/>
-<text xml:space="preserve" text-anchor="middle" x="885.65" y="-3128.82" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="871.04" y="-3136" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_069&#45;&#45;E_alocacao_usuario -->
 <g id="edge549" class="edge">
 <title>REL_069&#45;&#45;E_alocacao_usuario</title>
 <path fill="none" stroke="#777777" d="M1075.02,-2135.97C1116.17,-2076.11 1258.52,-1869 1258.52,-1869 1258.52,-1869 1472.22,-1842 1472.22,-1842 1472.22,-1842 1527.56,-1824.66 1571.01,-1811.04"/>
-<text xml:space="preserve" text-anchor="middle" x="1077.83" y="-2116.21" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1075.48" y="-2132.31" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_070&#45;&#45;E_versao_configuracao_municipal -->
 <g id="edge551" class="edge">
 <title>REL_070&#45;&#45;E_versao_configuracao_municipal</title>
 <path fill="none" stroke="#777777" d="M1085.89,-1308.36C1172.77,-1254.2 1493.43,-1054.29 1592.71,-992.39"/>
-<text xml:space="preserve" text-anchor="middle" x="1095.16" y="-1291.11" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1086.57" y="-1304.93" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_071&#45;&#45;E_versao_configuracao_municipal -->
 <g id="edge553" class="edge">
 <title>REL_071&#45;&#45;E_versao_configuracao_municipal</title>
 <path fill="none" stroke="#777777" d="M1405.78,-549.31C1435.88,-556.42 1472.22,-565 1472.22,-565 1472.22,-565 1537.22,-922 1537.22,-922 1537.22,-922 1567.58,-940.57 1592.01,-955.52"/>
-<text xml:space="preserve" text-anchor="middle" x="1422.43" y="-542.86" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1406.56" y="-546.49" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_072&#45;&#45;E_versao_configuracao_municipal -->
 <g id="edge555" class="edge">
 <title>REL_072&#45;&#45;E_versao_configuracao_municipal</title>
 <path fill="none" stroke="#777777" d="M1408.04,-1029.25C1446.56,-1019.31 1504.59,-1004.34 1550.54,-992.49"/>
-<text xml:space="preserve" text-anchor="middle" x="1421.17" y="-1015.44" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1408.82" y="-1026.05" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_073&#45;&#45;E_compartilhamento_autorizado -->
 <g id="edge557" class="edge">
 <title>REL_073&#45;&#45;E_compartilhamento_autorizado</title>
 <path fill="none" stroke="#777777" d="M1176.97,-3683.63C1285.28,-3686.15 1446.09,-3689.9 1541.9,-3692.13"/>
-<text xml:space="preserve" text-anchor="middle" x="1192.54" y="-3673.81" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1177.77" y="-3680.65" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_074&#45;&#45;E_compartilhamento_autorizado -->
 <g id="edge559" class="edge">
 <title>REL_074&#45;&#45;E_compartilhamento_autorizado</title>
 <path fill="none" stroke="#777777" d="M1083.37,-3462.73C1132.57,-3502.69 1258.52,-3605 1258.52,-3605 1258.52,-3605 1472.22,-3632 1472.22,-3632 1472.22,-3632 1533.4,-3657.29 1577.62,-3675.57"/>
-<text xml:space="preserve" text-anchor="middle" x="1099.86" y="-3463.86" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1083.99" y="-3460.23" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_075&#45;&#45;E_compartilhamento_autorizado -->
 <g id="edge561" class="edge">
 <title>REL_075&#45;&#45;E_compartilhamento_autorizado</title>
 <path fill="none" stroke="#777777" d="M1410.03,-1484.31C1439.19,-1491.2 1472.22,-1499 1472.22,-1499 1472.22,-1499 1537.22,-3180 1537.22,-3180 1537.22,-3180 1604.05,-3584.14 1619.19,-3675.71"/>
-<text xml:space="preserve" text-anchor="middle" x="1426.68" y="-1477.86" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1410.81" y="-1481.5" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_076&#45;&#45;E_concessao_papel -->
 <g id="edge563" class="edge">
 <title>REL_076&#45;&#45;E_concessao_papel</title>
 <path fill="none" stroke="#777777" d="M1070.7,-2776.96C1104.91,-2689.92 1258.52,-2299 1258.52,-2299 1258.52,-2299 1471.17,-2294.91 1571.26,-2292.98"/>
-<text xml:space="preserve" text-anchor="middle" x="1069.65" y="-2756.99" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1071" y="-2773.22" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_077&#45;&#45;E_bairro -->
 <g id="edge565" class="edge">
 <title>REL_077&#45;&#45;E_bairro</title>
 <path fill="none" stroke="#777777" d="M278.59,-5647.68C305.57,-5641.18 335.34,-5634 335.34,-5634 335.34,-5634 437.54,-5542.45 482.25,-5502.39"/>
-<text xml:space="preserve" text-anchor="middle" x="291.89" y="-5634.09" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="279.37" y="-5644.5" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_078&#45;&#45;E_quarteirao -->
 <g id="edge567" class="edge">
 <title>REL_078&#45;&#45;E_quarteirao</title>
 <path fill="none" stroke="#777777" d="M809.22,-5395.75C866.97,-5410.43 975.23,-5437.95 1029.4,-5451.71"/>
-<text xml:space="preserve" text-anchor="middle" x="825.92" y="-5389.58" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="809.99" y="-5392.95" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_079&#45;&#45;E_imovel -->
 <g id="edge569" class="edge">
 <title>REL_079&#45;&#45;E_imovel</title>
 <path fill="none" stroke="#777777" d="M588.94,-5693.39C824.31,-5686.09 1472.22,-5666 1472.22,-5666 1472.22,-5666 1552.68,-5657.42 1595.74,-5652.82"/>
-<text xml:space="preserve" text-anchor="middle" x="604.12" y="-5682.73" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="589.74" y="-5690.37" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_080&#45;&#45;E_imovel -->
 <g id="edge571" class="edge">
 <title>REL_080&#45;&#45;E_imovel</title>
 <path fill="none" stroke="#777777" d="M1096.56,-5601.05C1151.94,-5619.84 1258.52,-5656 1258.52,-5656 1258.52,-5656 1472.22,-5656 1472.22,-5656 1472.22,-5656 1552.68,-5652.78 1595.74,-5651.06"/>
-<text xml:space="preserve" text-anchor="middle" x="1113.46" y="-5596.19" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1097.32" y="-5598.3" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_081&#45;&#45;E_imovel -->
 <g id="edge573" class="edge">
 <title>REL_081&#45;&#45;E_imovel</title>
 <path fill="none" stroke="#777777" d="M1437.64,-5636.29C1490.27,-5640.2 1558.95,-5645.3 1595.91,-5648.05"/>
-<text xml:space="preserve" text-anchor="middle" x="1453.53" y="-5627.27" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1438.43" y="-5633.35" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_082&#45;&#45;E_planejamento -->
 <g id="edge575" class="edge">
 <title>REL_082&#45;&#45;E_planejamento</title>
 <path fill="none" stroke="#777777" d="M1410.03,-1533.31C1439.19,-1540.2 1472.22,-1548 1472.22,-1548 1472.22,-1548 1537.22,-3719 1537.22,-3719 1537.22,-3719 1606.12,-4254.87 1619.85,-4361.63"/>
-<text xml:space="preserve" text-anchor="middle" x="1426.68" y="-1526.86" font-family="Arial" font-size="10.00">(0,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1410.81" y="-1530.5" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_083&#45;&#45;E_visita -->
 <g id="edge577" class="edge">
 <title>REL_083&#45;&#45;E_visita</title>
 <path fill="none" stroke="#777777" d="M3032.8,-3348.74C2996.09,-3357.67 2946.89,-3367.5 2946.89,-3367.5 2946.89,-3367.5 2822.33,-3683.39 2789,-3763.68"/>
-<text xml:space="preserve" text-anchor="middle" x="3019.47" y="-3356.3" font-family="Arial" font-size="10.00">(0,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="3032.02" y="-3345.93" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_084&#45;&#45;E_visita -->
 <g id="edge579" class="edge">
 <title>REL_084&#45;&#45;E_visita</title>
 <path fill="none" stroke="#777777" d="M2163.4,-4452.58C2244.66,-4378.17 2612.87,-4041 2612.87,-4041 2612.87,-4041 2729.42,-3859.17 2767.21,-3800.21"/>
-<text xml:space="preserve" text-anchor="middle" x="2169.91" y="-4433.88" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="2163.99" y="-4449.04" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_085&#45;&#45;E_visita -->
 <g id="edge581" class="edge">
 <title>REL_085&#45;&#45;E_visita</title>
 <path fill="none" stroke="#777777" d="M2484.53,-1959.59C2505.68,-2062.96 2612.87,-2587 2612.87,-2587 2612.87,-2587 2755.45,-3613.36 2776.34,-3763.71"/>
-<text xml:space="preserve" text-anchor="middle" x="2494.66" y="-1970.24" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="2484.69" y="-1957.37" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_086&#45;&#45;E_visita -->
 <g id="edge583" class="edge">
 <title>REL_086&#45;&#45;E_visita</title>
 <path fill="none" stroke="#777777" d="M2538.8,-4973.47C2574.25,-4967.02 2612.87,-4960 2612.87,-4960 2612.87,-4960 2755.15,-3950.37 2776.27,-3800.5"/>
-<text xml:space="preserve" text-anchor="middle" x="2552.68" y="-4960.65" font-family="Arial" font-size="10.00">(0,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="2539.59" y="-4970.33" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_087&#45;&#45;E_visita -->
 <g id="edge585" class="edge">
 <title>REL_087&#45;&#45;E_visita</title>
 <path fill="none" stroke="#777777" d="M2166.55,-4294.2C2258.45,-4217.33 2658.34,-3882.83 2756.88,-3800.41"/>
-<text xml:space="preserve" text-anchor="middle" x="2173.75" y="-4275.8" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="2167.16" y="-4290.68" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_088&#45;&#45;E_visita -->
 <g id="edge587" class="edge">
 <title>REL_088&#45;&#45;E_visita</title>
 <path fill="none" stroke="#777777" d="M2191.42,-1347.37C2307.23,-1369.53 2612.87,-1428 2612.87,-1428 2612.87,-1428 2677.87,-3038 2677.87,-3038 2677.87,-3038 2760.83,-3649.04 2776.38,-3763.61"/>
-<text xml:space="preserve" text-anchor="middle" x="2207.9" y="-1340.21" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="2192.21" y="-1344.52" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_089&#45;&#45;E_visita -->
 <g id="edge589" class="edge">
 <title>REL_089&#45;&#45;E_visita</title>
 <path fill="none" stroke="#777777" d="M2190.17,-1275.05C2305.02,-1302.21 2612.87,-1375 2612.87,-1375 2612.87,-1375 2677.87,-3038 2677.87,-3038 2677.87,-3038 2760.83,-3649.04 2776.38,-3763.61"/>
-<text xml:space="preserve" text-anchor="middle" x="2206.82" y="-1268.61" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="2190.95" y="-1272.24" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_090&#45;&#45;E_registro_acao_controle -->
 <g id="edge591" class="edge">
 <title>REL_090&#45;&#45;E_registro_acao_controle</title>
 <path fill="none" stroke="#777777" d="M3119.6,-1551.28C3155.38,-1560.14 3199.22,-1571 3199.22,-1571 3199.22,-1571 3264.22,-2110 3264.22,-2110 3264.22,-2110 3347.82,-2427.08 3369.05,-2507.59"/>
-<text xml:space="preserve" text-anchor="middle" x="3136.28" y="-1545.01" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="3120.37" y="-1548.47" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_091&#45;&#45;E_amostra -->
 <g id="edge593" class="edge">
 <title>REL_091&#45;&#45;E_amostra</title>
 <path fill="none" stroke="#777777" d="M2864.53,-1407.4C2986.61,-1402.15 3199.22,-1393 3199.22,-1393 3199.22,-1393 3550.59,-1226 3550.59,-1226 3550.59,-1226 3755.57,-1196 3755.57,-1196 3755.57,-1196 3901.63,-1004.67 3947.85,-944.13"/>
-<text xml:space="preserve" text-anchor="middle" x="2879.62" y="-1396.56" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="2865.33" y="-1404.37" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_092&#45;&#45;E_amostra -->
 <g id="edge595" class="edge">
 <title>REL_092&#45;&#45;E_amostra</title>
 <path fill="none" stroke="#777777" d="M2846.54,-528.47C3021.49,-540.39 3485.59,-572 3485.59,-572 3485.59,-572 3755.57,-599 3755.57,-599 3755.57,-599 3906.42,-838.31 3950.02,-907.48"/>
-<text xml:space="preserve" text-anchor="middle" x="2862.4" y="-519.35" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="2847.34" y="-525.53" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_093&#45;&#45;E_movimento_amostra -->
 <g id="edge597" class="edge">
 <title>REL_093&#45;&#45;E_movimento_amostra</title>
 <path fill="none" stroke="#777777" d="M4072.04,-350C4175.53,-350 4327.53,-350 4409.61,-350"/>
-<text xml:space="preserve" text-anchor="middle" x="4087.44" y="-339.82" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="4072.84" y="-347" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_094&#45;&#45;E_movimento_amostra -->
 <g id="edge599" class="edge">
 <title>REL_094&#45;&#45;E_movimento_amostra</title>
 <path fill="none" stroke="#777777" d="M3417.38,-639.04C3448.44,-630.82 3485.59,-621 3485.59,-621 3485.59,-621 3550.59,-557 3550.59,-557 3550.59,-557 4208.5,-408.44 4409.6,-363.03"/>
-<text xml:space="preserve" text-anchor="middle" x="3430.43" y="-625.15" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="3418.15" y="-635.83" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_095&#45;&#45;E_resultado_analise -->
 <g id="edge601" class="edge">
 <title>REL_095&#45;&#45;E_resultado_analise</title>
 <path fill="none" stroke="#777777" d="M2256.17,-388C2436.64,-388 2778.88,-388 2778.88,-388 2778.88,-388 2778.88,-388 3963.69,-388 3963.69,-388 4344.82,-530 4344.82,-530 4344.82,-530 4432.41,-733.84 4459.44,-796.74"/>
-<text xml:space="preserve" text-anchor="middle" x="2271.57" y="-377.82" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="2256.97" y="-385" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_096&#45;&#45;E_resultado_analise -->
 <g id="edge603" class="edge">
 <title>REL_096&#45;&#45;E_resultado_analise</title>
 <path fill="none" stroke="#777777" d="M4049.7,-570.16C4162.11,-574.29 4344.82,-581 4344.82,-581 4344.82,-581 4428.81,-741.48 4457.68,-796.64"/>
-<text xml:space="preserve" text-anchor="middle" x="4065.36" y="-560.55" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="4050.5" y="-567.19" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_097&#45;&#45;E_resultado_analise -->
 <g id="edge605" class="edge">
 <title>REL_097&#45;&#45;E_resultado_analise</title>
 <path fill="none" stroke="#777777" d="M4681.64,-558.74C4643.23,-567.67 4591.75,-577.5 4591.75,-577.5 4591.75,-577.5 4509.74,-740.91 4479.94,-796.71"/>
-<text xml:space="preserve" text-anchor="middle" x="4668.21" y="-566.16" font-family="Arial" font-size="10.00">(0,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="4680.86" y="-555.92" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_098&#45;&#45;E_resultado_analise -->
 <g id="edge607" class="edge">
 <title>REL_098&#45;&#45;E_resultado_analise</title>
 <path fill="none" stroke="#777777" d="M4049.7,-1221.55C4162.11,-1211.82 4344.82,-1196 4344.82,-1196 4344.82,-1196 4436.92,-909.48 4461.38,-833.38"/>
-<text xml:space="preserve" text-anchor="middle" x="4064.43" y="-1210.07" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="4050.5" y="-1218.48" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_099&#45;&#45;E_ocorrencia -->
 <g id="edge609" class="edge">
 <title>REL_099&#45;&#45;E_ocorrencia</title>
 <path fill="none" stroke="#777777" d="M2818.55,-614.24C2867.53,-601.56 2946.89,-581 2946.89,-581 2946.89,-581 3199.22,-581 3199.22,-581 3199.22,-581 3264.22,-2841 3264.22,-2841 3264.22,-2841 3340.87,-3017.79 3366.02,-3075.8"/>
-<text xml:space="preserve" text-anchor="middle" x="2831.66" y="-600.42" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="2819.32" y="-611.04" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_100&#45;&#45;E_tarefa -->
 <g id="edge611" class="edge">
 <title>REL_100&#45;&#45;E_tarefa</title>
 <path fill="none" stroke="#777777" d="M3407.95,-3625.98C3458.38,-3605.48 3550.59,-3568 3550.59,-3568 3550.59,-3568 3844.62,-3557.99 3935.35,-3554.9"/>
-<text xml:space="preserve" text-anchor="middle" x="3419.52" y="-3610.52" font-family="Arial" font-size="10.00">(0,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="3408.69" y="-3622.68" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_101&#45;&#45;E_tarefa -->
 <g id="edge613" class="edge">
 <title>REL_101&#45;&#45;E_tarefa</title>
 <path fill="none" stroke="#777777" d="M3409.18,-2803.81C3459.86,-2785.24 3550.59,-2752 3550.59,-2752 3550.59,-2752 3755.57,-2752 3755.57,-2752 3755.57,-2752 3926.32,-3416.36 3957,-3535.74"/>
-<text xml:space="preserve" text-anchor="middle" x="3421.17" y="-2788.77" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="3409.93" y="-2800.54" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_102&#45;&#45;E_evento_tarefa -->
 <g id="edge615" class="edge">
 <title>REL_102&#45;&#45;E_evento_tarefa</title>
 <path fill="none" stroke="#777777" d="M2846.53,-478.37C3113.68,-492.09 4104.82,-543 4104.82,-543 4104.82,-543 4169.82,-679 4169.82,-679 4169.82,-679 4344.82,-706 4344.82,-706 4344.82,-706 4455.73,-3152.18 4466.46,-3388.68"/>
-<text xml:space="preserve" text-anchor="middle" x="2862.29" y="-468.99" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="2847.33" y="-475.41" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_103&#45;&#45;E_evento_tarefa -->
 <g id="edge617" class="edge">
 <title>REL_103&#45;&#45;E_evento_tarefa</title>
 <path fill="none" stroke="#777777" d="M4036.28,-3906.19C4146.86,-3894.3 4344.82,-3873 4344.82,-3873 4344.82,-3873 4439.85,-3511.42 4462.49,-3425.27"/>
-<text xml:space="preserve" text-anchor="middle" x="4050.83" y="-3894.4" font-family="Arial" font-size="10.00">(0,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="4037.07" y="-3903.11" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_104&#45;&#45;E_encaminhamento_ocorrencia -->
 <g id="edge619" class="edge">
 <title>REL_104&#45;&#45;E_encaminhamento_ocorrencia</title>
 <path fill="none" stroke="#777777" d="M2190.79,-2320.96C2426.76,-2386.39 3550.59,-2698 3550.59,-2698 3550.59,-2698 3755.57,-2698 3755.57,-2698 3755.57,-2698 3901.63,-2505.96 3947.85,-2445.2"/>
-<text xml:space="preserve" text-anchor="middle" x="2207.56" y="-2315.15" font-family="Arial" font-size="10.00">(0,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="2191.56" y="-2318.18" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_105&#45;&#45;E_evento_tratativa -->
 <g id="edge621" class="edge">
 <title>REL_105&#45;&#45;E_evento_tratativa</title>
 <path fill="none" stroke="#777777" d="M2846.73,-429.38C3065.68,-440.61 3755.57,-476 3755.57,-476 3755.57,-476 4104.82,-515 4104.82,-515 4104.82,-515 4344.82,-581 4344.82,-581 4344.82,-581 4449.78,-1571.77 4465.36,-1718.84"/>
-<text xml:space="preserve" text-anchor="middle" x="2862.48" y="-419.99" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="2847.52" y="-426.42" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_106&#45;&#45;E_anexo -->
 <g id="edge623" class="edge">
 <title>REL_106&#45;&#45;E_anexo</title>
 <path fill="none" stroke="#777777" d="M3446.43,-598.23C3556.22,-601.7 3755.57,-608 3755.57,-608 3755.57,-608 3820.57,-2452 3820.57,-2452 3820.57,-2452 3931.53,-2856.14 3956.67,-2947.71"/>
-<text xml:space="preserve" text-anchor="middle" x="3462.06" y="-588.53" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="3447.23" y="-595.25" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_107&#45;&#45;E_anexo -->
 <g id="edge625" class="edge">
 <title>REL_107&#45;&#45;E_anexo</title>
 <path fill="none" stroke="#777777" d="M4187.82,-2970.2C4124.73,-2971.41 4034.43,-2970.99 3990.18,-2968.95"/>
-<text xml:space="preserve" text-anchor="middle" x="4172.53" y="-2974.63" font-family="Arial" font-size="10.00">(0,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="4187.02" y="-2967.21" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_108&#45;&#45;E_politica_visibilidade -->
 <g id="edge627" class="edge">
 <title>REL_108&#45;&#45;E_politica_visibilidade</title>
 <path fill="none" stroke="#777777" d="M1409.42,-4935.24C1438.73,-4928.59 1472.22,-4921 1472.22,-4921 1472.22,-4921 1537.22,-3670 1537.22,-3670 1537.22,-3670 1604.05,-3265.07 1619.19,-3173.33"/>
-<text xml:space="preserve" text-anchor="middle" x="1422.86" y="-4921.82" font-family="Arial" font-size="10.00">(0,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1410.2" y="-4932.06" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- REL_109&#45;&#45;E_politica_visibilidade -->
 <g id="edge629" class="edge">
 <title>REL_109&#45;&#45;E_politica_visibilidade</title>
 <path fill="none" stroke="#777777" d="M1411.57,-1435.67C1440.34,-1442.47 1472.22,-1450 1472.22,-1450 1472.22,-1450 1537.22,-2905 1537.22,-2905 1537.22,-2905 1596.33,-3078.88 1615.96,-3136.62"/>
-<text xml:space="preserve" text-anchor="middle" x="1428.21" y="-1429.22" font-family="Arial" font-size="10.00">(1,1)</text>
+<text xml:space="preserve" text-anchor="middle" x="1412.35" y="-1432.86" font-family="Arial" font-size="10.00">1</text>
 </g>
 <!-- E_plataforma -->
 <g id="node1" class="node">

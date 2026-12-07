@@ -4,6 +4,7 @@ left to right direction
 ' Preserva entidades, atributos e relações de DER/01..07 e seu dicionário.
 ' Não executar SQL a partir deste arquivo sem refinamento físico e revisão.
 ' A_DEFINIR = tipo ainda não estabelecido na origem; não é tipo PostgreSQL.
+' As relações usam a razão de cardinalidade diretamente: 1 ou N em cada vértice.
 ' Atributos agrupados na origem foram separados; não se inferiu tipo de enum/data/número.
 ' UUID para IDs e FKs é convenção explícita do esboço; demais tipos só quando declarados.
 ' FK nula/opcional é indicada em comentário; a coluna prefeitura_id é sempre NOT NULL.
@@ -1061,548 +1062,548 @@ entity "politica_visibilidade" as E_politica_visibilidade {
 
 relationship "Possui participação" as REL_001 {
 }
-REL_001 -(0,N)- E_usuario
-REL_001 -(1,1)- E_vinculo_usuario
+REL_001 -N- E_usuario
+REL_001 -1- E_vinculo_usuario
 
 relationship "Recebe concessão" as REL_002 {
 }
-REL_002 -(0,N)- E_vinculo_usuario
-REL_002 -(1,1)- E_concessao_papel
+REL_002 -N- E_vinculo_usuario
+REL_002 -1- E_concessao_papel
 
 relationship "Define concessão" as REL_003 {
 }
-REL_003 -(0,N)- E_papel
-REL_003 -(1,1)- E_concessao_papel
+REL_003 -N- E_papel
+REL_003 -1- E_concessao_papel
 
 relationship "Delimita escopo" as REL_004 {
 }
-REL_004 -(0,N)- E_unidade_territorial
-REL_004 -(0,1)- E_concessao_papel
+REL_004 -N- E_unidade_territorial
+REL_004 -1- E_concessao_papel
 
 relationship "Inclui permissão" as REL_005 {
 }
-REL_005 -(0,N)- E_papel
-REL_005 -(1,1)- E_papel_permissao
+REL_005 -N- E_papel
+REL_005 -1- E_papel_permissao
 
 relationship "Compõe papel" as REL_006 {
 }
-REL_006 -(0,N)- E_permissao
-REL_006 -(1,1)- E_papel_permissao
+REL_006 -N- E_permissao
+REL_006 -1- E_papel_permissao
 
 relationship "Organiza" as REL_007 {
 }
-REL_007 -(0,N)- E_municipio
-REL_007 -(1,1)- E_unidade_territorial
+REL_007 -N- E_municipio
+REL_007 -1- E_unidade_territorial
 
 relationship "Possui versão" as REL_008 {
 }
-REL_008 -(1,N)- E_unidade_territorial
-REL_008 -(1,1)- E_versao_unidade_territorial
+REL_008 -N- E_unidade_territorial
+REL_008 -1- E_versao_unidade_territorial
 
 relationship "Vincula como origem" as REL_009 {
 }
-REL_009 -(0,N)- E_versao_unidade_territorial
-REL_009 -(1,1)- E_relacao_unidade_territorial
+REL_009 -N- E_versao_unidade_territorial
+REL_009 -1- E_relacao_unidade_territorial
 
 relationship "Vincula como destino" as REL_010 {
 }
-REL_010 -(0,N)- E_versao_unidade_territorial
-REL_010 -(1,1)- E_relacao_unidade_territorial
+REL_010 -N- E_versao_unidade_territorial
+REL_010 -1- E_relacao_unidade_territorial
 
 relationship "Localiza versão do imóvel" as REL_011 {
 }
-REL_011 -(0,N)- E_municipio
-REL_011 -(1,1)- E_versao_cadastro_imovel
+REL_011 -N- E_municipio
+REL_011 -1- E_versao_cadastro_imovel
 
 relationship "Possui versão" as REL_012 {
 }
-REL_012 -(1,N)- E_imovel
-REL_012 -(1,1)- E_versao_cadastro_imovel
+REL_012 -N- E_imovel
+REL_012 -1- E_versao_cadastro_imovel
 
 relationship "Possui referência" as REL_013 {
 }
-REL_013 -(0,N)- E_versao_cadastro_imovel
-REL_013 -(1,1)- E_associacao_imovel_territorio
+REL_013 -N- E_versao_cadastro_imovel
+REL_013 -1- E_associacao_imovel_territorio
 
 relationship "Localiza imóvel" as REL_014 {
 }
-REL_014 -(0,N)- E_versao_unidade_territorial
-REL_014 -(1,1)- E_associacao_imovel_territorio
+REL_014 -N- E_versao_unidade_territorial
+REL_014 -1- E_associacao_imovel_territorio
 
 relationship "Restringe concessão" as REL_015 {
 }
-REL_015 -(0,N)- E_unidade_organizacional
-REL_015 -(0,1)- E_concessao_papel
+REL_015 -N- E_unidade_organizacional
+REL_015 -1- E_concessao_papel
 
 relationship "Organiza" as REL_016 {
 }
-REL_016 -(0,N)- E_ciclo
-REL_016 -(0,1)- E_planejamento
+REL_016 -N- E_ciclo
+REL_016 -1- E_planejamento
 
 relationship "Define atividade" as REL_017 {
 }
-REL_017 -(0,N)- E_modalidade_versao
-REL_017 -(1,1)- E_planejamento
+REL_017 -N- E_modalidade_versao
+REL_017 -1- E_planejamento
 
 relationship "Delimita" as REL_018 {
 }
-REL_018 -(0,N)- E_unidade_territorial
-REL_018 -(1,1)- E_planejamento
+REL_018 -N- E_unidade_territorial
+REL_018 -1- E_planejamento
 
 relationship "Possui atribuição" as REL_019 {
 }
-REL_019 -(0,N)- E_planejamento
-REL_019 -(1,1)- E_atribuicao
+REL_019 -N- E_planejamento
+REL_019 -1- E_atribuicao
 
 relationship "Assume atribuição" as REL_020 {
 }
-REL_020 -(0,N)- E_vinculo_usuario
-REL_020 -(1,1)- E_atribuicao
+REL_020 -N- E_vinculo_usuario
+REL_020 -1- E_atribuicao
 
 relationship "Seleciona" as REL_021 {
 }
-REL_021 -(0,N)- E_planejamento
-REL_021 -(1,1)- E_item_planejamento
+REL_021 -N- E_planejamento
+REL_021 -1- E_item_planejamento
 
 relationship "É selecionado" as REL_022 {
 }
-REL_022 -(0,N)- E_imovel
-REL_022 -(1,1)- E_item_planejamento
+REL_022 -N- E_imovel
+REL_022 -1- E_item_planejamento
 
 relationship "Executa expediente" as REL_023 {
 }
-REL_023 -(0,N)- E_vinculo_usuario
-REL_023 -(1,1)- E_expediente
+REL_023 -N- E_vinculo_usuario
+REL_023 -1- E_expediente
 
 relationship "Recebe tentativa" as REL_024 {
 }
-REL_024 -(0,N)- E_imovel
-REL_024 -(1,1)- E_visita
+REL_024 -N- E_imovel
+REL_024 -1- E_visita
 
 relationship "Gera pendência" as REL_025 {
 }
-REL_025 -(0,N)- E_visita
-REL_025 -(1,1)- E_pendencia_campo
+REL_025 -N- E_visita
+REL_025 -1- E_pendencia_campo
 
 relationship "Resolve pendência" as REL_026 {
 }
-REL_026 -(0,N)- E_visita
-REL_026 -(0,1)- E_pendencia_campo
+REL_026 -N- E_visita
+REL_026 -1- E_pendencia_campo
 
 relationship "É responsável por" as REL_027 {
 }
-REL_027 -(0,N)- E_unidade_organizacional
-REL_027 -(1,1)- E_planejamento
+REL_027 -N- E_unidade_organizacional
+REL_027 -1- E_planejamento
 
 relationship "É responsável por" as REL_028 {
 }
-REL_028 -(0,N)- E_unidade_organizacional
-REL_028 -(1,1)- E_expediente
+REL_028 -N- E_unidade_organizacional
+REL_028 -1- E_expediente
 
 relationship "Registra depósito" as REL_029 {
 }
-REL_029 -(0,N)- E_visita
-REL_029 -(1,1)- E_observacao_deposito
+REL_029 -N- E_visita
+REL_029 -1- E_observacao_deposito
 
 relationship "Classifica depósito" as REL_030 {
 }
-REL_030 -(0,N)- E_categoria_deposito_versao
-REL_030 -(1,1)- E_observacao_deposito
+REL_030 -N- E_categoria_deposito_versao
+REL_030 -1- E_observacao_deposito
 
 relationship "Registra ação" as REL_031 {
 }
-REL_031 -(0,N)- E_visita
-REL_031 -(1,1)- E_registro_acao_controle
+REL_031 -N- E_visita
+REL_031 -1- E_registro_acao_controle
 
 relationship "Possui alvo" as REL_032 {
 }
-REL_032 -(0,N)- E_registro_acao_controle
-REL_032 -(1,1)- E_alvo_controle
+REL_032 -N- E_registro_acao_controle
+REL_032 -1- E_alvo_controle
 
 relationship "Identifica alvo" as REL_033 {
 }
-REL_033 -(0,N)- E_observacao_deposito
-REL_033 -(0,1)- E_alvo_controle
+REL_033 -N- E_observacao_deposito
+REL_033 -1- E_alvo_controle
 
 relationship "Utiliza aplicação" as REL_034 {
 }
-REL_034 -(0,N)- E_registro_acao_controle
-REL_034 -(1,1)- E_aplicacao_produto
+REL_034 -N- E_registro_acao_controle
+REL_034 -1- E_aplicacao_produto
 
 relationship "Identifica produto aplicado" as REL_035 {
 }
-REL_035 -(0,N)- E_produto_insumo
-REL_035 -(1,1)- E_aplicacao_produto
+REL_035 -N- E_produto_insumo
+REL_035 -1- E_aplicacao_produto
 
 relationship "Compõe carga" as REL_036 {
 }
-REL_036 -(0,N)- E_produto_insumo
-REL_036 -(1,1)- E_carga_produto
+REL_036 -N- E_produto_insumo
+REL_036 -1- E_carga_produto
 
 relationship "Abastece aplicação" as REL_037 {
 }
-REL_037 -(0,N)- E_carga_produto
-REL_037 -(0,1)- E_aplicacao_produto
+REL_037 -N- E_carga_produto
+REL_037 -1- E_aplicacao_produto
 
 relationship "Origina amostra" as REL_038 {
 }
-REL_038 -(0,N)- E_visita
-REL_038 -(1,1)- E_amostra
+REL_038 -N- E_visita
+REL_038 -1- E_amostra
 
 relationship "Localiza coleta" as REL_039 {
 }
-REL_039 -(0,N)- E_observacao_deposito
-REL_039 -(0,1)- E_amostra
+REL_039 -N- E_observacao_deposito
+REL_039 -1- E_amostra
 
 relationship "Usa recipiente" as REL_040 {
 }
-REL_040 -(0,N)- E_recipiente_coleta
-REL_040 -(1,1)- E_amostra
+REL_040 -N- E_recipiente_coleta
+REL_040 -1- E_amostra
 
 relationship "Possui movimento" as REL_041 {
 }
-REL_041 -(0,N)- E_amostra
-REL_041 -(1,1)- E_movimento_amostra
+REL_041 -N- E_amostra
+REL_041 -1- E_movimento_amostra
 
 relationship "Recebe análise" as REL_042 {
 }
-REL_042 -(0,N)- E_amostra
-REL_042 -(1,1)- E_resultado_analise
+REL_042 -N- E_amostra
+REL_042 -1- E_resultado_analise
 
 relationship "É responsável por" as REL_043 {
 }
-REL_043 -(0,N)- E_unidade_organizacional
-REL_043 -(1,1)- E_carga_produto
+REL_043 -N- E_unidade_organizacional
+REL_043 -1- E_carga_produto
 
 relationship "Subsidia decisão" as REL_044 {
 }
-REL_044 -(0,N)- E_visita
-REL_044 -(0,1)- E_decisao_gerencial
+REL_044 -N- E_visita
+REL_044 -1- E_decisao_gerencial
 
 relationship "Registra decisão" as REL_045 {
 }
-REL_045 -(0,N)- E_vinculo_usuario
-REL_045 -(1,1)- E_decisao_gerencial
+REL_045 -N- E_vinculo_usuario
+REL_045 -1- E_decisao_gerencial
 
 relationship "Origina ocorrência" as REL_046 {
 }
-REL_046 -(0,N)- E_visita
-REL_046 -(0,1)- E_ocorrencia
+REL_046 -N- E_visita
+REL_046 -1- E_ocorrencia
 
 relationship "Orienta tarefa" as REL_047 {
 }
-REL_047 -(0,N)- E_decisao_gerencial
-REL_047 -(0,1)- E_tarefa
+REL_047 -N- E_decisao_gerencial
+REL_047 -1- E_tarefa
 
 relationship "Motiva tarefa" as REL_048 {
 }
-REL_048 -(0,N)- E_ocorrencia
-REL_048 -(0,1)- E_tarefa
+REL_048 -N- E_ocorrencia
+REL_048 -1- E_tarefa
 
 relationship "Possui evento" as REL_049 {
 }
-REL_049 -(0,N)- E_tarefa
-REL_049 -(1,1)- E_evento_tarefa
+REL_049 -N- E_tarefa
+REL_049 -1- E_evento_tarefa
 
 relationship "Recebe encaminhamento" as REL_050 {
 }
-REL_050 -(0,N)- E_ocorrencia
-REL_050 -(1,1)- E_encaminhamento_ocorrencia
+REL_050 -N- E_ocorrencia
+REL_050 -1- E_encaminhamento_ocorrencia
 
 relationship "Possui resposta" as REL_051 {
 }
-REL_051 -(0,N)- E_encaminhamento_ocorrencia
-REL_051 -(1,1)- E_evento_tratativa
+REL_051 -N- E_encaminhamento_ocorrencia
+REL_051 -1- E_evento_tratativa
 
 relationship "Documenta visita" as REL_052 {
 }
-REL_052 -(0,N)- E_visita
-REL_052 -(0,1)- E_anexo
+REL_052 -N- E_visita
+REL_052 -1- E_anexo
 
 relationship "Documenta ocorrência" as REL_053 {
 }
-REL_053 -(0,N)- E_ocorrencia
-REL_053 -(0,1)- E_anexo
+REL_053 -N- E_ocorrencia
+REL_053 -1- E_anexo
 
 relationship "É responsável por" as REL_054 {
 }
-REL_054 -(0,N)- E_unidade_organizacional
-REL_054 -(1,1)- E_ocorrencia
+REL_054 -N- E_unidade_organizacional
+REL_054 -1- E_ocorrencia
 
 relationship "É responsável por" as REL_055 {
 }
-REL_055 -(0,N)- E_unidade_organizacional
-REL_055 -(1,1)- E_politica_visibilidade
+REL_055 -N- E_unidade_organizacional
+REL_055 -1- E_politica_visibilidade
 
 relationship "Possui alocação" as REL_056 {
 }
-REL_056 -(0,N)- E_vinculo_usuario
-REL_056 -(1,1)- E_alocacao_usuario
+REL_056 -N- E_vinculo_usuario
+REL_056 -1- E_alocacao_usuario
 
 relationship "Recebe alocação" as REL_057 {
 }
-REL_057 -(0,N)- E_unidade_organizacional
-REL_057 -(1,1)- E_alocacao_usuario
+REL_057 -N- E_unidade_organizacional
+REL_057 -1- E_alocacao_usuario
 
 relationship "Delimita concessão" as REL_058 {
 }
-REL_058 -(0,N)- E_unidade_organizacional
-REL_058 -(0,1)- E_concessao_papel
+REL_058 -N- E_unidade_organizacional
+REL_058 -1- E_concessao_papel
 
 relationship "Identifica módulo" as REL_059 {
 }
-REL_059 -(0,N)- E_modulo
-REL_059 -(1,1)- E_prefeitura_modulo
+REL_059 -N- E_modulo
+REL_059 -1- E_prefeitura_modulo
 
 relationship "Permite habilitar" as REL_060 {
 }
-REL_060 -(0,N)- E_prefeitura_modulo
-REL_060 -(1,1)- E_unidade_modulo
+REL_060 -N- E_prefeitura_modulo
+REL_060 -1- E_unidade_modulo
 
 relationship "Habilita na unidade" as REL_061 {
 }
-REL_061 -(0,N)- E_unidade_organizacional
-REL_061 -(1,1)- E_unidade_modulo
+REL_061 -N- E_unidade_organizacional
+REL_061 -1- E_unidade_modulo
 
 relationship "Especializa configuração" as REL_062 {
 }
-REL_062 -(0,N)- E_unidade_organizacional
-REL_062 -(0,1)- E_versao_configuracao_municipal
+REL_062 -N- E_unidade_organizacional
+REL_062 -1- E_versao_configuracao_municipal
 
 relationship "Compartilha como origem" as REL_063 {
 }
-REL_063 -(0,N)- E_unidade_organizacional
-REL_063 -(1,1)- E_compartilhamento_autorizado
+REL_063 -N- E_unidade_organizacional
+REL_063 -1- E_compartilhamento_autorizado
 
 relationship "Recebe compartilhamento" as REL_064 {
 }
-REL_064 -(0,N)- E_unidade_organizacional
-REL_064 -(1,1)- E_compartilhamento_autorizado
+REL_064 -N- E_unidade_organizacional
+REL_064 -1- E_compartilhamento_autorizado
 
 relationship "Referencia plataforma_id" as REL_065 {
 }
-REL_065 -(0,N)- E_plataforma
-REL_065 -(1,1)- E_prefeitura
+REL_065 -N- E_plataforma
+REL_065 -1- E_prefeitura
 
 relationship "Referencia municipio_id" as REL_066 {
 }
-REL_066 -(1,1)- E_municipio
-REL_066 -(1,1)- E_prefeitura
+REL_066 -1- E_municipio
+REL_066 -1- E_prefeitura
 
 relationship "Referencia unidade_pai_id" as REL_067 {
 }
-REL_067 -(0,N)- E_unidade_organizacional
-REL_067 -(0,1)- E_unidade_organizacional
+REL_067 -N- E_unidade_organizacional
+REL_067 -1- E_unidade_organizacional
 
 relationship "Referencia secretaria_id" as REL_068 {
 }
-REL_068 -(0,N)- E_secretaria
-REL_068 -(1,1)- E_unidade_organizacional
+REL_068 -N- E_secretaria
+REL_068 -1- E_unidade_organizacional
 
 relationship "Referencia secretaria_id" as REL_069 {
 }
-REL_069 -(0,N)- E_secretaria
-REL_069 -(1,1)- E_alocacao_usuario
+REL_069 -N- E_secretaria
+REL_069 -1- E_alocacao_usuario
 
 relationship "Referencia modulo_id" as REL_070 {
 }
-REL_070 -(0,N)- E_modulo
-REL_070 -(1,1)- E_versao_configuracao_municipal
+REL_070 -N- E_modulo
+REL_070 -1- E_versao_configuracao_municipal
 
 relationship "Referencia autor_id" as REL_071 {
 }
-REL_071 -(0,N)- E_vinculo_usuario
-REL_071 -(1,1)- E_versao_configuracao_municipal
+REL_071 -N- E_vinculo_usuario
+REL_071 -1- E_versao_configuracao_municipal
 
 relationship "Referencia aprovador_id" as REL_072 {
 }
-REL_072 -(0,N)- E_vinculo_usuario
-REL_072 -(1,1)- E_versao_configuracao_municipal
+REL_072 -N- E_vinculo_usuario
+REL_072 -1- E_versao_configuracao_municipal
 
 relationship "Referencia secretaria_origem_id" as REL_073 {
 }
-REL_073 -(0,N)- E_secretaria
-REL_073 -(1,1)- E_compartilhamento_autorizado
+REL_073 -N- E_secretaria
+REL_073 -1- E_compartilhamento_autorizado
 
 relationship "Referencia secretaria_destino_id" as REL_074 {
 }
-REL_074 -(0,N)- E_secretaria
-REL_074 -(1,1)- E_compartilhamento_autorizado
+REL_074 -N- E_secretaria
+REL_074 -1- E_compartilhamento_autorizado
 
 relationship "Referencia aprovador_id" as REL_075 {
 }
-REL_075 -(0,N)- E_vinculo_usuario
-REL_075 -(1,1)- E_compartilhamento_autorizado
+REL_075 -N- E_vinculo_usuario
+REL_075 -1- E_compartilhamento_autorizado
 
 relationship "Referencia secretaria_id" as REL_076 {
 }
-REL_076 -(0,N)- E_secretaria
-REL_076 -(1,1)- E_concessao_papel
+REL_076 -N- E_secretaria
+REL_076 -1- E_concessao_papel
 
 relationship "Referencia municipio_id" as REL_077 {
 }
-REL_077 -(0,N)- E_municipio
-REL_077 -(1,1)- E_bairro
+REL_077 -N- E_municipio
+REL_077 -1- E_bairro
 
 relationship "Referencia bairro_id" as REL_078 {
 }
-REL_078 -(0,N)- E_bairro
-REL_078 -(1,1)- E_quarteirao
+REL_078 -N- E_bairro
+REL_078 -1- E_quarteirao
 
 relationship "Referencia municipio_id" as REL_079 {
 }
-REL_079 -(0,N)- E_municipio
-REL_079 -(1,1)- E_imovel
+REL_079 -N- E_municipio
+REL_079 -1- E_imovel
 
 relationship "Referencia bairro_id" as REL_080 {
 }
-REL_080 -(0,N)- E_bairro
-REL_080 -(1,1)- E_imovel
+REL_080 -N- E_bairro
+REL_080 -1- E_imovel
 
 relationship "Referencia quarteirao_id" as REL_081 {
 }
-REL_081 -(0,N)- E_quarteirao
-REL_081 -(1,1)- E_imovel
+REL_081 -N- E_quarteirao
+REL_081 -1- E_imovel
 
 relationship "Referencia aprovador_id" as REL_082 {
 }
-REL_082 -(0,N)- E_vinculo_usuario
-REL_082 -(0,1)- E_planejamento
+REL_082 -N- E_vinculo_usuario
+REL_082 -1- E_planejamento
 
 relationship "Referencia retorno_de_visita_id" as REL_083 {
 }
-REL_083 -(0,N)- E_visita
-REL_083 -(0,1)- E_visita
+REL_083 -N- E_visita
+REL_083 -1- E_visita
 
 relationship "Referencia ciclo_id" as REL_084 {
 }
-REL_084 -(0,N)- E_ciclo
-REL_084 -(1,1)- E_visita
+REL_084 -N- E_ciclo
+REL_084 -1- E_visita
 
 relationship "Referencia expediente_id" as REL_085 {
 }
-REL_085 -(0,N)- E_expediente
-REL_085 -(1,1)- E_visita
+REL_085 -N- E_expediente
+REL_085 -1- E_visita
 
 relationship "Referencia item_planejamento_id" as REL_086 {
 }
-REL_086 -(0,N)- E_item_planejamento
-REL_086 -(0,1)- E_visita
+REL_086 -N- E_item_planejamento
+REL_086 -1- E_visita
 
 relationship "Referencia modalidade_versao_id" as REL_087 {
 }
-REL_087 -(0,N)- E_modalidade_versao
-REL_087 -(1,1)- E_visita
+REL_087 -N- E_modalidade_versao
+REL_087 -1- E_visita
 
 relationship "Referencia autor_id" as REL_088 {
 }
-REL_088 -(0,N)- E_vinculo_usuario
-REL_088 -(1,1)- E_visita
+REL_088 -N- E_vinculo_usuario
+REL_088 -1- E_visita
 
 relationship "Referencia digitador_id" as REL_089 {
 }
-REL_089 -(0,N)- E_vinculo_usuario
-REL_089 -(1,1)- E_visita
+REL_089 -N- E_vinculo_usuario
+REL_089 -1- E_visita
 
 relationship "Referencia catalogo_acao_id" as REL_090 {
 }
-REL_090 -(0,N)- E_catalogo_acoes_controle
-REL_090 -(1,1)- E_registro_acao_controle
+REL_090 -N- E_catalogo_acoes_controle
+REL_090 -1- E_registro_acao_controle
 
 relationship "Referencia expediente_id" as REL_091 {
 }
-REL_091 -(0,N)- E_expediente
-REL_091 -(1,1)- E_amostra
+REL_091 -N- E_expediente
+REL_091 -1- E_amostra
 
 relationship "Referencia coletor_id" as REL_092 {
 }
-REL_092 -(0,N)- E_vinculo_usuario
-REL_092 -(1,1)- E_amostra
+REL_092 -N- E_vinculo_usuario
+REL_092 -1- E_amostra
 
 relationship "Referencia responsavel_id" as REL_093 {
 }
-REL_093 -(0,N)- E_vinculo_usuario
-REL_093 -(1,1)- E_movimento_amostra
+REL_093 -N- E_vinculo_usuario
+REL_093 -1- E_movimento_amostra
 
 relationship "Referencia expediente_id" as REL_094 {
 }
-REL_094 -(0,N)- E_expediente
-REL_094 -(1,1)- E_movimento_amostra
+REL_094 -N- E_expediente
+REL_094 -1- E_movimento_amostra
 
 relationship "Referencia responsavel_id" as REL_095 {
 }
-REL_095 -(0,N)- E_vinculo_usuario
-REL_095 -(1,1)- E_resultado_analise
+REL_095 -N- E_vinculo_usuario
+REL_095 -1- E_resultado_analise
 
 relationship "Referencia expediente_id" as REL_096 {
 }
-REL_096 -(0,N)- E_expediente
-REL_096 -(1,1)- E_resultado_analise
+REL_096 -N- E_expediente
+REL_096 -1- E_resultado_analise
 
 relationship "Referencia substitui_resultado_id" as REL_097 {
 }
-REL_097 -(0,N)- E_resultado_analise
-REL_097 -(0,1)- E_resultado_analise
+REL_097 -N- E_resultado_analise
+REL_097 -1- E_resultado_analise
 
 relationship "Referencia unidade_responsavel_id" as REL_098 {
 }
-REL_098 -(0,N)- E_unidade_organizacional
-REL_098 -(1,1)- E_resultado_analise
+REL_098 -N- E_unidade_organizacional
+REL_098 -1- E_resultado_analise
 
 relationship "Referencia autor_id" as REL_099 {
 }
-REL_099 -(0,N)- E_vinculo_usuario
-REL_099 -(1,1)- E_ocorrencia
+REL_099 -N- E_vinculo_usuario
+REL_099 -1- E_ocorrencia
 
 relationship "Referencia visita_origem_id" as REL_100 {
 }
-REL_100 -(0,N)- E_visita
-REL_100 -(0,1)- E_tarefa
+REL_100 -N- E_visita
+REL_100 -1- E_tarefa
 
 relationship "Referencia atribuicao_id" as REL_101 {
 }
-REL_101 -(0,N)- E_atribuicao
-REL_101 -(1,1)- E_tarefa
+REL_101 -N- E_atribuicao
+REL_101 -1- E_tarefa
 
 relationship "Referencia autor_id" as REL_102 {
 }
-REL_102 -(0,N)- E_vinculo_usuario
-REL_102 -(1,1)- E_evento_tarefa
+REL_102 -N- E_vinculo_usuario
+REL_102 -1- E_evento_tarefa
 
 relationship "Referencia visita_executada_id" as REL_103 {
 }
-REL_103 -(0,N)- E_visita
-REL_103 -(0,1)- E_evento_tarefa
+REL_103 -N- E_visita
+REL_103 -1- E_evento_tarefa
 
 relationship "Referencia unidade_destino_id" as REL_104 {
 }
-REL_104 -(0,N)- E_unidade_organizacional
-REL_104 -(0,1)- E_encaminhamento_ocorrencia
+REL_104 -N- E_unidade_organizacional
+REL_104 -1- E_encaminhamento_ocorrencia
 
 relationship "Referencia autor_id" as REL_105 {
 }
-REL_105 -(0,N)- E_vinculo_usuario
-REL_105 -(1,1)- E_evento_tratativa
+REL_105 -N- E_vinculo_usuario
+REL_105 -1- E_evento_tratativa
 
 relationship "Referencia autor_id" as REL_106 {
 }
-REL_106 -(0,N)- E_vinculo_usuario
-REL_106 -(1,1)- E_anexo
+REL_106 -N- E_vinculo_usuario
+REL_106 -1- E_anexo
 
 relationship "Referencia original_id" as REL_107 {
 }
-REL_107 -(0,N)- E_anexo
-REL_107 -(0,1)- E_anexo
+REL_107 -N- E_anexo
+REL_107 -1- E_anexo
 
 relationship "Referencia territorio_id" as REL_108 {
 }
-REL_108 -(0,N)- E_unidade_territorial
-REL_108 -(0,1)- E_politica_visibilidade
+REL_108 -N- E_unidade_territorial
+REL_108 -1- E_politica_visibilidade
 
 relationship "Referencia responsavel_id" as REL_109 {
 }
-REL_109 -(0,N)- E_vinculo_usuario
-REL_109 -(1,1)- E_politica_visibilidade
+REL_109 -N- E_vinculo_usuario
+REL_109 -1- E_politica_visibilidade
 
 ' REGRAS TRANSVERSAIS QUE EXIGEM DDL/TRIGGERS/POLÍTICAS NO SCHEMA FÍSICO:
 ' 1. UNIQUE(prefeitura_id, operation_uuid); reenvio não gera visita.

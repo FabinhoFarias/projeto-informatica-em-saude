@@ -1,9 +1,0 @@
-@startchen Denguinhos_DER_05_integracao_pessoas_ml
-left to right direction
-' Entidades em retângulos; relacionamentos em losangos; cardinalidades min–máx.
-' Cada cardinalidade indica a participação da entidade ligada naquele relacionamento.
-' Atributos e restrições de implementação: dicionario_entidades.md e README.md.
-' Regras preservadas:
-' O carregamento e a previsão ficam fora do schema da primeira entrega.
-' Arquivos podem ser processados por job externo sem tabelas de dataset/modelo.
-@endchen

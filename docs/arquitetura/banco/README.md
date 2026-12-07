@@ -8,7 +8,7 @@ Imóveis e territórios são cadastros municipais reutilizáveis. Obras pode con
 
 FKs municipais, consistência entre unidade/secretaria e políticas RLS deverão garantir isolamento entre prefeituras e plataformas e restringir as operações por secretaria. Esta revisão atualiza o modelo lógico, não aplica migrations nem autorização na API existente. O dicionário vigente detalha as regras.
 
-Edite modelo_completo.puml e execute `npm run der:watch` para regenerar HTML/SVG ao salvar ou `npm run der:render` uma vez. A consolidação com --force substitui edições diretas e requer conciliar o PUML com o dicionário e visões modulares.
+Edite modelo_completo.puml e abra apenas o [modelo_editor.html](modelo_editor.html) pelo servidor de desenvolvimento: o editor importa o PUML, permite editá-lo e renderiza a prévia no navegador. Execute `npm run der:watch` para regenerar o SVG ou `npm run der:render` uma vez. A consolidação com --force substitui edições diretas e requer conciliar o PUML com o dicionário e visões modulares.
 
 O restante desta página registra a revisão histórica anterior; para hierarquia e isolamento prevalecem esta seção e o dicionário vigente.
 
@@ -18,9 +18,9 @@ Revisão de normalização aplicada: **53 entidades**. O núcleo inicial cobre c
 
 O arquivo único para revisar o banco é [modelo_completo.puml](modelo_completo.puml). Ele reúne **53 entidades**, seus atributos, chaves identificadas, referências e relacionamentos em notação de Chen. As entidades repetidas como `[ref]` nas visões por domínio aparecem uma única vez.
 
-[Abrir visualizador com busca e zoom](modelo_completo.html) · [Ampliar o diagrama completo em SVG](modelo_completo.svg) · [Consultar visões menores por domínio](DER/README.md)
+[Abrir o editor/visualizador que importa o PUML](modelo_editor.html) · [Ampliar o diagrama completo em SVG](modelo_completo.svg) · [Consultar as fontes da consolidação](DER/README.md)
 
-O HTML permite buscar entidades, ampliar e arrastar o desenho sem depender de servidor. O SVG é panorâmico: use zoom para consultar os atributos. Retângulos representam entidades, losangos representam relacionamentos e elipses representam atributos; chaves identificadas são sublinhadas. Cada limite `(mínimo,máximo)` exprime a participação da entidade na associação. `N` nas fontes e `n` no SVG significam muitos.
+O editor permite buscar entidades, ampliar e arrastar o desenho. Retângulos representam entidades, losangos representam relacionamentos e elipses representam atributos; chaves identificadas são sublinhadas. A fonte PUML usa diretamente a razão de cardinalidade `1` ou `N` nos vértices dos losangos.
 
 ## Como esse arquivo orienta o banco
 

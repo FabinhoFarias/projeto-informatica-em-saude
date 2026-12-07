@@ -165,9 +165,13 @@ def generate():
         lines.append('')
     for i, rel in enumerate(relationships, 1):
         rid = f'REL_{i:03}'
+        # O DER apresenta a razão de cardinalidade junto a cada vértice.
+        # A participação mínima continua documentada no dicionário/FKs.
+        ratio_a = 'N' if rel['ca'].split(',')[1].upper() == 'N' else '1'
+        ratio_b = 'N' if rel['cb'].split(',')[1].upper() == 'N' else '1'
         lines += [f'relationship "{rel["label"]}" as {rid} {{', '}',
-                  f'{rid} -({rel["ca"]})- E_{rel["a"]}',
-                  f'{rid} -({rel["cb"]})- E_{rel["b"]}', '']
+                  f'{rid} -{ratio_a}- E_{rel["a"]}',
+                  f'{rid} -{ratio_b}- E_{rel["b"]}', '']
     lines += [
         "' REGRAS TRANSVERSAIS QUE EXIGEM DDL/TRIGGERS/POLÍTICAS NO SCHEMA FÍSICO:",
         "' 1. UNIQUE(prefeitura_id, operation_uuid); reenvio não gera visita.",

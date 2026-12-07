@@ -1179,7 +1179,7 @@ ACE registra e entrega → coordenação confere/aprova → operador emite e enc
 
 **DER técnico proposto:** [esboço por domínio, com entidades, cardinalidades e restrições](arquitetura/banco/README.md). Esse artefato traduz os requisitos abaixo; não representa banco implementado nem altera os status de progresso.
 
-![Núcleo do DER em notação de Chen](arquitetura/banco/DER/00_visao_resumida.svg)
+[Consultar o DER completo em notação de Chen](arquitetura/banco/modelo_editor.html).
 
 Entidades em retângulos, relacionamentos em losangos e cardinalidades mínimo–máximo. Os diagramas por domínio e o dicionário técnico estão no [guia do DER](arquitetura/banco/README.md).
 
