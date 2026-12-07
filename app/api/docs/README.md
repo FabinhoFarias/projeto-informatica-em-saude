@@ -215,6 +215,8 @@ Os escopos secretaria/unidade atuais vêm de fixtures em memória. Antes de prod
 
 ## 6. Endpoints disponíveis
 
+O contrato OpenAPI 3.1 está publicado em [`../openapi-v1.json`](../openapi-v1.json). Ele acompanha os métodos e caminhos atualmente montados em Express; `tests/openapi-contract.test.mjs` compara o documento com os registros de rota para detectar divergências. Os envelopes de sucesso usam `data`; erros incluem `code`, `message` e `request_id`. Os DTOs de domínio permanecem descritos genericamente no contrato e serão detalhados à medida que estabilizarem.
+
 Todas as respostas, salvo `204`, usam o envelope `{ "data": ... }`. Erros usam `{ "error": "..." }`. Os endpoints abaixo são mockados e retornam dados demonstrativos ou aceitam gravações apenas em memória.
 
 ### Autenticação e administração

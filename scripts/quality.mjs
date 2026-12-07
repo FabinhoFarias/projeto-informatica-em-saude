@@ -33,6 +33,7 @@ const commands = {
     "--test",
     "--test-concurrency=1",
     "tests/api.test.ts",
+    "tests/openapi-contract.test.mjs",
     "tests/hotspots.test.mjs",
     "tests/marco-dois-rules.test.mjs",
     "tests/update-progress.test.js",
