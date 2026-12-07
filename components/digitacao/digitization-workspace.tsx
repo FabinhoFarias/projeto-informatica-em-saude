@@ -10,8 +10,15 @@ import { PageHeading, Panel } from "@/components/plataforma/dashboard-ui";
 
 export function DigitizationWorkspace({
   apiData: _apiData,
+  initialReport,
+  reportAction,
 }: {
   apiData?: unknown;
+  initialReport?: unknown;
+  reportAction: (
+    period: "SEMANA" | "MES" | "CICLO" | "SEMANA_EPIDEMIOLOGICA",
+    reference: string,
+  ) => Promise<unknown>;
 }) {
   const properties =
     _apiData && typeof _apiData === "object" && "properties" in _apiData
@@ -73,7 +80,10 @@ export function DigitizationWorkspace({
             </div>
           </Panel>
         )}
-        <ConsolidatedReports />
+        <ConsolidatedReports
+          initialReport={initialReport}
+          onGenerate={reportAction}
+        />
       </div>
     </div>
   );

@@ -261,20 +261,22 @@ Todas as respostas, salvo `204`, usam o envelope `{ "data": ... }`. Erros usam `
 
 ### Laboratório, estoque e relatórios
 
-| Método | Rota                           | Permissão          | Situação                                             |
-| ------ | ------------------------------ | ------------------ | ---------------------------------------------------- |
-| `GET`  | `/v1/amostras`                 | `laboratory:read`  | fila mockada                                         |
-| `GET`  | `/v1/amostras/:id`             | `laboratory:read`  | consulta amostra                                     |
-| `POST` | `/v1/amostras/:id/recebimento` | `laboratory:write` | registra recebimento em memória                      |
-| `POST` | `/v1/amostras/:id/analise`     | `laboratory:write` | inicia análise em memória                            |
-| `POST` | `/v1/amostras/:id/resultado`   | `laboratory:write` | conclui análise em memória                           |
-| `GET`  | `/v1/estoque`                  | `stock:read`       | saldo de larvicidas e tubitos                        |
-| `GET`  | `/v1/estoque/movimentacoes`    | `stock:read`       | movimentações demonstrativas                         |
-| `POST` | `/v1/estoque/movimentacoes`    | `stock:manage`     | entrada, saída e ajuste mock; rejeita saldo negativo |
-| `GET`  | `/v1/estoque/consumo`          | `stock:read`       | consumo derivado das visitas                         |
-| `GET`  | `/v1/relatorios/diario`        | `reports:read`     | resumo diário                                        |
-| `GET`  | `/v1/relatorios/semanal`       | `reports:read`     | consolidado semanal                                  |
-| `GET`  | `/v1/relatorios/ciclo`         | `reports:read`     | consolidado por ciclo                                |
+| Método | Rota                           | Permissão          | Situação                                                                                       |
+| ------ | ------------------------------ | ------------------ | ---------------------------------------------------------------------------------------------- |
+| `GET`  | `/v1/amostras`                 | `laboratory:read`  | fila mockada                                                                                   |
+| `GET`  | `/v1/amostras/:id`             | `laboratory:read`  | consulta amostra                                                                               |
+| `POST` | `/v1/amostras/:id/recebimento` | `laboratory:write` | registra recebimento em memória                                                                |
+| `POST` | `/v1/amostras/:id/analise`     | `laboratory:write` | inicia análise em memória                                                                      |
+| `POST` | `/v1/amostras/:id/resultado`   | `laboratory:write` | conclui análise em memória                                                                     |
+| `GET`  | `/v1/estoque`                  | `stock:read`       | saldo de larvicidas e tubitos                                                                  |
+| `GET`  | `/v1/estoque/movimentacoes`    | `stock:read`       | movimentações demonstrativas                                                                   |
+| `POST` | `/v1/estoque/movimentacoes`    | `stock:manage`     | entrada, saída e ajuste mock; rejeita saldo negativo                                           |
+| `GET`  | `/v1/estoque/consumo`          | `stock:read`       | consumo derivado das visitas                                                                   |
+| `GET`  | `/v1/relatorios/diario`        | `reports:read`     | ficha e totais calculados; filtros `data`, `cicloId`, `aceId`; inclui metadados da geração     |
+| `GET`  | `/v1/relatorios/semanal`       | `reports:read`     | totais e agrupamento diário; filtros `semana` ISO, `dataInicio`, `dataFim`, `cicloId`, `aceId` |
+| `GET`  | `/v1/relatorios/ciclo`         | `reports:read`     | totais e cobertura derivados do ciclo; filtros `cicloId`, `aceId`                              |
+
+Os relatórios são respostas calculadas sob demanda sobre visitas, imóveis, retornos e amostras do repositório mockado. A API não armazena o documento impresso. Cada resposta identifica horário, UUID de geração, versão do template e parâmetros aplicados. O front pode renderizar/imprimir as linhas retornadas; não deve recalcular indicadores a partir de mocks locais.
 
 ### Planejamento, mapas e análise
 

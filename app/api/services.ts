@@ -44,9 +44,10 @@ export const apiServices = {
   stock: () => apiServerFetch("/v1/estoque"),
   stockMovements: () => apiServerFetch("/v1/estoque/movimentacoes"),
   stockConsumption: () => apiServerFetch("/v1/estoque/consumo"),
-  dailyReport: () => apiServerFetch("/v1/relatorios/diario"),
-  weeklyReport: () => apiServerFetch("/v1/relatorios/semanal"),
-  cycleReport: () => apiServerFetch("/v1/relatorios/ciclo"),
+  dailyReport: (query = "") => apiServerFetch(`/v1/relatorios/diario${query}`),
+  weeklyReport: (query = "") =>
+    apiServerFetch(`/v1/relatorios/semanal${query}`),
+  cycleReport: (query = "") => apiServerFetch(`/v1/relatorios/ciclo${query}`),
   cycles: () => apiServerFetch("/v1/planejamento/ciclos"),
   cycleActions: (id: string) =>
     apiServerFetch(`/v1/planejamento/ciclos/${id}/acoes`),

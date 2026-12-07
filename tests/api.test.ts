@@ -1777,4 +1777,76 @@ describe("VIGIA+ API — segurança e contratos", () => {
     };
     assert.ok(paperData.data.some((item) => item.origemRegistro === "PAPEL"));
   });
+
+  test("relatórios calculam dados por período e identificam a geração", async () => {
+    const dailyResponse = await request(
+      "/v1/relatorios/diario?data=2026-11-17&cicloId=ciclo-2026-6&aceId=u-4",
+    );
+    assert.equal(dailyResponse.status, 200);
+    const daily = (await dailyResponse.json()) as {
+      data: {
+        visitas: number;
+        rows: unknown[][];
+        totals: { properties: number; inspectedDeposits: number };
+        fieldSummary: { depositsInspected: number[]; pending: number[] };
+        generatedAt: string;
+        generationId: string;
+        templateVersion: string;
+        parameters: { aceId: string; data: string };
+      };
+    };
+    assert.ok(daily.data.visitas > 0);
+    assert.equal(daily.data.rows.length, daily.data.visitas);
+    assert.equal(daily.data.totals.properties, daily.data.visitas);
+    assert.ok(daily.data.fieldSummary.depositsInspected.length > 0);
+    assert.equal(daily.data.parameters.aceId, "u-4");
+    assert.equal(daily.data.parameters.data, "2026-11-17");
+    assert.ok(daily.data.generatedAt);
+    assert.ok(daily.data.generationId);
+    assert.equal(daily.data.templateVersion, "resumo-diario-v1");
+
+    const weeklyResponse = await request(
+      "/v1/relatorios/semanal?semana=2026-W47&cicloId=ciclo-2026-6&aceId=u-4",
+    );
+    assert.equal(weeklyResponse.status, 200);
+    const weekly = (await weeklyResponse.json()) as {
+      data: {
+        dataInicio: string;
+        dataFim: string;
+        visitas: number;
+        dias: Array<{ data: string; visitas: number }>;
+        parameters: { aceId: string };
+        totals: { inspectedDeposits: number; samples: number; treated: number };
+      };
+    };
+    assert.equal(weekly.data.dataInicio, "2026-11-16");
+    assert.equal(weekly.data.dataFim, "2026-11-22");
+    assert.ok(weekly.data.visitas > 0);
+    assert.ok(weekly.data.totals.inspectedDeposits >= 0);
+    assert.ok(weekly.data.totals.samples >= 0);
+    assert.ok(
+      weekly.data.dias.every(
+        (day) => day.data >= "2026-11-16" && day.data <= "2026-11-22",
+      ),
+    );
+    assert.equal(weekly.data.parameters.aceId, "u-4");
+
+    const cycleResponse = await request(
+      "/v1/relatorios/ciclo?cicloId=ciclo-2026-6&aceId=u-4",
+    );
+    assert.equal(cycleResponse.status, 200);
+    const cycle = (await cycleResponse.json()) as {
+      data: { visitas: number; aceId: string; templateVersion: string };
+    };
+    assert.ok(cycle.data.visitas > 0);
+    assert.equal(cycle.data.aceId, "u-4");
+    assert.equal(cycle.data.templateVersion, "resumo-ciclo-v1");
+
+    const invalidPeriod = await request(
+      "/v1/relatorios/semanal?semana=semana-qualquer",
+    );
+    assert.equal(invalidPeriod.status, 400);
+    const invalidDate = await request("/v1/relatorios/diario?data=2026-99-99");
+    assert.equal(invalidDate.status, 400);
+  });
 });
