@@ -24,39 +24,39 @@ As consultas devem ser iniciadas na página/ação correspondente, quando a rota
 
 ## Estado por rota
 
-| Rota | GET executado pelo front | Escrita executada pelo front | Estado real no código |
-|---|---|---|---|
-| `/painel` | cobertura, territórios, ACEs, quarteirões, imóveis, relatório diário, visitas, sincronizações, atribuições, ciclos, retornos e histórico de cada ACE | — | Leitura integrada à API mockada. Há agregações/normalizações na página. |
-| `/visitas` | imóveis (`limit=1000`) | — | Lista integrada; consulta de ciclos/status pode não estar completa. |
-| `/visitas/[idImovel]` | estoque e imóvel por ID | `POST /visitas` via Server Action | Ficha principal gravada na API em memória. Ocorrência, anexo e retorno têm métodos catalogados, mas esta tela não os chama por `apiServices`. |
-| `/visitas/historico` | histórico do usuário e ciclos | — | Consulta integrada; filtro é enviado na query string. |
-| `/usuarios` | usuários e territórios | — | Leitura integrada; ações de cadastro/edição permanecem locais ou não estão ligadas a mutações da API. |
-| `/usuarios/ace/[id]` | lista de ACEs, histórico do ACE e imóveis atribuídos | — | Leitura integrada. |
-| `/territorio-conferencia` | ACEs, territórios, quarteirões, atribuições e imóveis | — | Leitura integrada; a troca de atribuição não chama a Server Action/método de criação atualmente catalogado. |
-| `/laboratorio` | amostras | — | Fila consultada pela API. Recebimento/análise/resultado não estão conectados ao front; há endpoint de resultado no backend. |
-| `/estoque` | saldo, movimentações e consumo | — | Consultas integradas; entrada, baixa e ajuste ainda não são enviados pelo front. |
-| `/planejamento` | ciclos | — | Leitura integrada; criação, edição, publicação e ações ainda não são gravadas pelo front. |
-| `/digitacao-relatorios` | fichas de papel, relatórios diário/semanal/ciclo e imóveis | — | Leituras integradas; transcrição de ficha e filtros/geração não são enviados como mutações. |
-| `/mapas` | mapas, hotspots, posições de ACE e imóveis | — | Leituras integradas; posições e limites ainda são demonstrativos. |
-| `/hotspots` | — | — | Redireciona para `/mapas`. |
-| `/saneamento` | saneamento | — | Leitura integrada; alterações de ocorrência/tratativa não são enviadas pelo front. |
-| `/priorizacao-territorial` | priorização | — | Leitura integrada; decisões permanecem demonstrativas. |
-| `/diagnostico` | diagnóstico | — | Leitura integrada; indicadores são mockados. |
-| `/ingestao` | status de ingestão | — | Consulta integrada; processamento/importação continua fora do fluxo de gravação da API. |
-| `/simulacao` | territórios e cobertura | — | Leituras integradas; simulação é local/demonstrativa. |
-| `/configuracao-municipal` | configuração e permissões | — | Leituras integradas; alterações não estão conectadas a mutações. |
+| Rota                       | GET executado pelo front                                                                                                                             | Escrita executada pelo front      | Estado real no código                                                                                                                         |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/painel`                  | cobertura, territórios, ACEs, quarteirões, imóveis, relatório diário, visitas, sincronizações, atribuições, ciclos, retornos e histórico de cada ACE | —                                 | Leitura integrada à API mockada. Há agregações/normalizações na página.                                                                       |
+| `/visitas`                 | imóveis (`limit=1000`)                                                                                                                               | —                                 | Lista integrada; consulta de ciclos/status pode não estar completa.                                                                           |
+| `/visitas/[idImovel]`      | estoque e imóvel por ID                                                                                                                              | `POST /visitas` via Server Action | Ficha principal gravada na API em memória. Ocorrência, anexo e retorno têm métodos catalogados, mas esta tela não os chama por `apiServices`. |
+| `/visitas/historico`       | histórico do usuário e ciclos                                                                                                                        | —                                 | Consulta integrada; filtro é enviado na query string.                                                                                         |
+| `/usuarios`                | usuários e territórios                                                                                                                               | —                                 | Leitura integrada; ações de cadastro/edição permanecem locais ou não estão ligadas a mutações da API.                                         |
+| `/usuarios/ace/[id]`       | lista de ACEs, histórico do ACE e imóveis atribuídos                                                                                                 | —                                 | Leitura integrada.                                                                                                                            |
+| `/territorio-conferencia`  | ACEs, territórios, quarteirões, atribuições e imóveis                                                                                                | —                                 | Leitura integrada; a troca de atribuição não chama a Server Action/método de criação atualmente catalogado.                                   |
+| `/laboratorio`             | amostras                                                                                                                                             | —                                 | Fila consultada pela API. A API agora oferece recebimento, início de análise e resultado; a interface ainda não envia essas mutações.         |
+| `/estoque`                 | saldo, movimentações e consumo                                                                                                                       | —                                 | Consultas integradas. A API agora oferece entrada, saída e ajuste mockados; a interface ainda não envia essas mutações.                       |
+| `/planejamento`            | ciclos                                                                                                                                               | —                                 | Leitura integrada. A API agora oferece criação, edição, publicação e ações; a interface ainda não envia essas mutações.                       |
+| `/digitacao-relatorios`    | fichas de papel, relatórios diário/semanal/ciclo e imóveis                                                                                           | —                                 | Leituras integradas. A API agora oferece transcrição manual; a interface ainda não chama esse POST.                                           |
+| `/mapas`                   | mapas, hotspots, posições de ACE e imóveis                                                                                                           | —                                 | Leituras integradas; posições e limites ainda são demonstrativos.                                                                             |
+| `/hotspots`                | —                                                                                                                                                    | —                                 | Redireciona para `/mapas`.                                                                                                                    |
+| `/saneamento`              | saneamento                                                                                                                                           | —                                 | Leitura integrada. A API agora oferece abertura e atualização de status/histórico; a interface ainda não envia essas mutações.                |
+| `/priorizacao-territorial` | priorização                                                                                                                                          | —                                 | Leitura integrada; decisões permanecem demonstrativas.                                                                                        |
+| `/diagnostico`             | diagnóstico                                                                                                                                          | —                                 | Leitura integrada; indicadores são mockados.                                                                                                  |
+| `/ingestao`                | status de ingestão                                                                                                                                   | —                                 | Consulta integrada; processamento/importação continua fora do fluxo de gravação da API.                                                       |
+| `/simulacao`               | territórios e cobertura                                                                                                                              | —                                 | Leituras integradas; simulação é local/demonstrativa.                                                                                         |
+| `/configuracao-municipal`  | configuração e permissões                                                                                                                            | —                                 | Leituras integradas; alterações não estão conectadas a mutações.                                                                              |
 
 ## Métodos existentes no catálogo que não são chamados pelas páginas
 
 Os métodos abaixo existem em `app/api/services.ts`, mas a busca de referências no front encontrou apenas suas declarações, sem chamada em página ou Server Action:
 
-| Método do serviço | Endpoint | Próxima ligação esperada |
-|---|---|---|
-| `createAssignment` | `POST /v1/:municipalityId/atribuicoes` | salvar a atribuição selecionada na conferência territorial |
-| `visitOccurrences` / `createOccurrence` | `GET/POST /v1/:municipalityId/visitas/:id/ocorrencias` | carregar e salvar ocorrência vinculada à ficha |
-| `visitAttachments` / `createAttachment` | `GET/POST /v1/:municipalityId/visitas/:id/anexos` | listar e enviar metadados/arquivo de anexo |
-| `createReturn` | `POST /v1/:municipalityId/retornos` | registrar retorno, recusa ou imóvel fechado conforme contrato |
-| `synchronize` / `synchronizations` / `synchronization` | `POST/GET /v1/:municipalityId/sincronizacao...` | exibir e atualizar estado de sincronização |
+| Método do serviço                                      | Endpoint                                               | Próxima ligação esperada                                      |
+| ------------------------------------------------------ | ------------------------------------------------------ | ------------------------------------------------------------- |
+| `createAssignment`                                     | `POST /v1/:municipalityId/atribuicoes`                 | salvar a atribuição selecionada na conferência territorial    |
+| `visitOccurrences` / `createOccurrence`                | `GET/POST /v1/:municipalityId/visitas/:id/ocorrencias` | carregar e salvar ocorrência vinculada à ficha                |
+| `visitAttachments` / `createAttachment`                | `GET/POST /v1/:municipalityId/visitas/:id/anexos`      | listar e enviar metadados/arquivo de anexo                    |
+| `createReturn`                                         | `POST /v1/:municipalityId/retornos`                    | registrar retorno, recusa ou imóvel fechado conforme contrato |
+| `synchronize` / `synchronizations` / `synchronization` | `POST/GET /v1/:municipalityId/sincronizacao...`        | exibir e atualizar estado de sincronização                    |
 
 Outros GETs disponíveis, como `GET /amostras/:id`, `GET /estoque/consumo`, relatórios e ações de ciclo, podem estar sendo chamados por uma página como leitura inicial; isso não implica que as operações de gravação correspondentes estejam implementadas.
 
@@ -64,18 +64,18 @@ Outros GETs disponíveis, como `GET /amostras/:id`, `GET /estoque/consumo`, rela
 
 As rotas executáveis são declaradas em `app/api/server/app.ts`. Após autenticação, o caminho contém o identificador da prefeitura e o cliente BFF o acrescenta a partir do token. Rotas de login e `/health` não usam esse segmento.
 
-| Grupo | Contratos principais | Situação do armazenamento |
-|---|---|---|
-| identidade | login web/mobile, client credentials, `auth/me`, logout | provedor demonstrativo e estado local em memória |
-| usuários e configuração | usuários, ACEs, permissões, configuração municipal | fixtures mockadas |
-| território | territórios, quarteirões, imóveis, atribuições e cobertura | fixtures/repositório mockado; atribuições gravadas em memória |
-| campo | visitas, ocorrências, anexos, retornos, histórico e sincronização | visitas e operações gravadas em memória |
-| laboratório | fila e consulta de amostras, resultado | amostras mockadas; resultado atualizado na fixture em memória |
-| estoque | saldo, movimentações e consumo derivado das visitas | dados demonstrativos; ainda sem ciclo completo de movimentação |
-| planejamento | ciclos e ações | fixtures; sem CRUD completo |
-| relatórios | diário, semanal e ciclo | calculados sobre dados mockados, sem geração documental persistida |
-| mapas e análise | mapas, hotspots, ACEs, saneamento, ingestão, priorização e diagnóstico | respostas mockadas/demonstrativas |
-| fichas em papel | listagem de visitas cuja origem é `PAPEL` | leitura derivada das visitas em memória |
+| Grupo                   | Contratos principais                                                   | Situação do armazenamento                                          |
+| ----------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| identidade              | login web/mobile, client credentials, `auth/me`, logout                | provedor demonstrativo e estado local em memória                   |
+| usuários e configuração | usuários, ACEs, permissões, configuração municipal                     | fixtures mockadas                                                  |
+| território              | territórios, quarteirões, imóveis, atribuições e cobertura             | fixtures/repositório mockado; atribuições gravadas em memória      |
+| campo                   | visitas, ocorrências, anexos, retornos, histórico e sincronização      | visitas e operações gravadas em memória                            |
+| laboratório             | fila e consulta de amostras, resultado                                 | amostras mockadas; resultado atualizado na fixture em memória      |
+| estoque                 | saldo, movimentações e consumo derivado das visitas                    | dados demonstrativos; ainda sem ciclo completo de movimentação     |
+| planejamento            | ciclos e ações                                                         | fixtures; sem CRUD completo                                        |
+| relatórios              | diário, semanal e ciclo                                                | calculados sobre dados mockados, sem geração documental persistida |
+| mapas e análise         | mapas, hotspots, ACEs, saneamento, ingestão, priorização e diagnóstico | respostas mockadas/demonstrativas                                  |
+| fichas em papel         | listagem de visitas cuja origem é `PAPEL`                              | leitura derivada das visitas em memória                            |
 
 ## Pendências reais de integração
 

@@ -133,3 +133,72 @@ export const sampleResultBodySchema = z
     observacao: z.string().max(2000).optional(),
   })
   .strict();
+
+export const cycleBodySchema = z
+  .object({
+    nome: z.string().trim().min(1).max(120),
+    inicio: z.string().date(),
+    fim: z.string().date(),
+    modalidades: z.array(z.string().trim().min(1).max(40)).max(12).optional(),
+    observacao: z.string().trim().max(1000).optional(),
+  })
+  .strict();
+
+export const cycleActionBodySchema = z
+  .object({
+    titulo: z.string().trim().min(1).max(160),
+    descricao: z.string().trim().max(2000).optional(),
+    bairroId: z.string().min(1).max(120).optional(),
+    territorioId: z.string().min(1).max(120).optional(),
+    aceId: z.string().min(1).max(120).optional(),
+    tipo: z.string().trim().min(1).max(60),
+    dataInicio: z.string().date().optional(),
+    dataFim: z.string().date().optional(),
+  })
+  .strict();
+
+export const sampleReceiptBodySchema = z
+  .object({
+    recebidaEm: z.string().datetime().optional(),
+    observacao: z.string().trim().max(1000).optional(),
+  })
+  .strict();
+
+export const sampleAnalysisBodySchema = z
+  .object({
+    observacao: z.string().trim().max(1000).optional(),
+  })
+  .strict();
+
+export const stockMovementBodySchema = z
+  .object({
+    produtoId: z.string().min(1).max(120),
+    tipo: z.enum(["ENTRADA", "SAIDA", "AJUSTE"]),
+    quantidade: z.number().finite().positive(),
+    data: z.string().date().optional(),
+    observacao: z.string().trim().max(1000).optional(),
+  })
+  .strict();
+
+export const sanitationBodySchema = z
+  .object({
+    tipo: z.string().trim().min(1).max(120),
+    endereco: z.string().trim().min(1).max(500),
+    territorioId: z.string().min(1).max(120),
+    responsavel: z.string().trim().min(1).max(160),
+    prazo: z.string().date(),
+    observacoes: z.string().trim().max(2000).optional(),
+    risco: z.enum(["BAIXO", "MEDIO", "ALTO"]).optional(),
+  })
+  .strict();
+
+export const sanitationStatusBodySchema = z
+  .object({
+    status: z.enum(["ABERTO", "EM_TRATATIVA", "RESOLVIDO"]),
+    observacao: z.string().trim().max(1000).optional(),
+  })
+  .strict();
+
+export const manualFormBodySchema = visitBodySchema.extend({
+  aceId: z.string().min(1).max(120),
+});

@@ -13,11 +13,8 @@ import {
   secretaryForUnit,
   unitScopeForTerritory,
 } from "../../../backend/infrastructure/mock-data/organization";
-import {
-  mockRecifeSanitation,
-  mockSanitation,
-} from "../../../backend/infrastructure/mock-data/sanitation";
 import { aceMemoryStore } from "../../../backend/infrastructure/stores/ace-memory-store";
+import { workflowMemoryStore } from "../../../backend/infrastructure/stores/workflow-memory-store";
 import { authenticate, requirePermission } from "./security";
 import type { IdentityProvider } from "../../../backend/application/ports/identity-provider";
 import type { LoginAttemptStore } from "../../../backend/application/ports/login-attempt-store";
@@ -30,10 +27,18 @@ import {
 import {
   assignmentBodySchema,
   attachmentBodySchema,
+  cycleActionBodySchema,
+  cycleBodySchema,
+  manualFormBodySchema,
   occurrenceBodySchema,
   returnBodySchema,
+  sampleAnalysisBodySchema,
+  sampleReceiptBodySchema,
   sampleResultBodySchema,
+  sanitationBodySchema,
+  sanitationStatusBodySchema,
   synchronizationBodySchema,
+  stockMovementBodySchema,
   visitBodySchema,
 } from "./request-schemas";
 import {
@@ -1179,26 +1184,126 @@ export function createApi(
         ),
       );
       return response.json({
-        data: [...mockSanitation, ...mockRecifeSanitation].filter(
-          (item) =>
-            item.municipalityId === request.user!.municipalityId &&
-            (request.user?.role !== "AGENTE_CAMPO" ||
-              ownedNeighborhoods.has(item.bairro)) &&
-            mockApiData.territorios.some(
-              (territory) =>
-                territory.municipalityId === item.municipalityId &&
-                territory.nome === item.bairro &&
-                territoryInScope(request, territory),
-            ),
-        ),
+        data: workflowMemoryStore
+          .sanitationRows(request.user!.municipalityId)
+          .filter((item) => {
+            const territory = mockApiData.territorios.find(
+              (candidate) =>
+                candidate.municipalityId === item.municipalityId &&
+                candidate.nome === item.bairro,
+            );
+            return Boolean(
+              territory &&
+                territoryInScope(request, territory) &&
+                (request.user?.role !== "AGENTE_CAMPO" ||
+                  ownedNeighborhoods.has(String(item.bairro))),
+            );
+          }),
       });
+    },
+  );
+  app.post(
+    "/v1/:municipalityId/saneamento",
+    requirePermission("territory:manage"),
+    validateBody(sanitationBodySchema, "Ocorrência ambiental inválida."),
+    (request, response) => {
+      const input = request.body as z.infer<typeof sanitationBodySchema>;
+      const territory = mockApiData.territorios.find(
+        (item) =>
+          item.id === input.territorioId &&
+          item.municipalityId === request.user!.municipalityId,
+      );
+      if (!territory || !territoryInScope(request, territory))
+        return response
+          .status(404)
+          .json({ error: "Território não encontrado." });
+      const occurrence = workflowMemoryStore.createSanitationOccurrence(
+        { ...input, bairro: territory.nome },
+        request.user!.municipalityId,
+        request.user!.id,
+        territory,
+      );
+      return response.status(201).json({ data: occurrence });
+    },
+  );
+  app.patch(
+    "/v1/:municipalityId/saneamento/:id/status",
+    requirePermission("territory:manage"),
+    validateBody(
+      sanitationStatusBodySchema,
+      "Atualização de ocorrência inválida.",
+    ),
+    (request, response) => {
+      const occurrence = workflowMemoryStore
+        .sanitationRows(request.user!.municipalityId)
+        .find((item) => item.id === request.params.id);
+      const territory = occurrence
+        ? mockApiData.territorios.find(
+            (item) =>
+              item.municipalityId === occurrence.municipalityId &&
+              item.nome === occurrence.bairro,
+          )
+        : undefined;
+      if (!occurrence || !territory || !territoryInScope(request, territory))
+        return response
+          .status(404)
+          .json({ error: "Ocorrência não encontrada." });
+      const input = request.body as z.infer<typeof sanitationStatusBodySchema>;
+      const updated = workflowMemoryStore.updateSanitationStatus(
+        String(request.params.id),
+        request.user!.municipalityId,
+        input.status,
+        request.user!.id,
+        input.observacao,
+      );
+      return response.json({ data: updated });
     },
   );
   app.get(
     "/v1/:municipalityId/estoque/movimentacoes",
     requirePermission("stock:read"),
     (request, response) =>
-      response.json({ data: [], municipalityId: request.user!.municipalityId }),
+      response.json({
+        data: workflowMemoryStore
+          .stockMovements(request.user!.municipalityId)
+          .filter((row) =>
+            resourceInScope(request, {
+              secretariaId: String(row.secretariaId ?? ""),
+              unidadeId: String(row.unidadeId ?? ""),
+            }),
+          ),
+        municipalityId: request.user!.municipalityId,
+      }),
+  );
+  app.post(
+    "/v1/:municipalityId/estoque/movimentacoes",
+    requirePermission("stock:manage"),
+    validateBody(stockMovementBodySchema, "Movimentação de estoque inválida."),
+    (request, response) => {
+      const input = request.body as z.infer<typeof stockMovementBodySchema>;
+      const product = mockApiData.estoque.find(
+        (item) =>
+          item.id === input.produtoId &&
+          item.municipalityId === request.user!.municipalityId &&
+          resourceInScope(request, item),
+      );
+      if (!product)
+        return response.status(404).json({ error: "Produto não encontrado." });
+      const movement = workflowMemoryStore.recordStockMovement(
+        product,
+        input,
+        request.user!.municipalityId,
+        request.user!.id,
+      );
+      if (!movement)
+        return response.status(409).json({
+          error: {
+            code: "INSUFFICIENT_STOCK",
+            message: "A movimentação deixaria o saldo abaixo de zero.",
+          },
+        });
+      return response.status(201).json({ data: movement });
+    },
   );
   app.get(
     "/v1/:municipalityId/planejamento/ciclos",
@@ -1218,10 +1323,108 @@ export function createApi(
       if (!cycleBelongsToMunicipality(cycleId, request.user!.municipalityId))
         return response.status(404).json({ error: "Ciclo não encontrado" });
       return response.json({
-        data: [],
+        data: workflowMemoryStore.cycleActions(
+          cycleId,
+          request.user!.municipalityId,
+        ),
         cicloId: cycleId,
         municipalityId: request.user!.municipalityId,
       });
+    },
+  );
+  app.post(
+    "/v1/:municipalityId/planejamento/ciclos",
+    requirePermission("planning:manage"),
+    validateBody(cycleBodySchema, "Ciclo inválido."),
+    (request, response) => {
+      const input = request.body as z.infer<typeof cycleBodySchema>;
+      if (input.fim < input.inicio)
+        return response.status(400).json({
+          error: {
+            code: "INVALID_DATE_RANGE",
+            message: "O fim deve ser posterior ao início.",
+          },
+        });
+      const cycle = workflowMemoryStore.createCycle(
+        input,
+        request.user!.municipalityId,
+        request.user!.id,
+      );
+      return response.status(201).json({ data: cycle });
+    },
+  );
+  app.patch(
+    "/v1/:municipalityId/planejamento/ciclos/:id",
+    requirePermission("planning:manage"),
+    validateBody(cycleBodySchema.partial(), "Atualização de ciclo inválida."),
+    (request, response) => {
+      const cycle = workflowMemoryStore.updateCycle(
+        String(request.params.id),
+        request.body as Record<string, unknown>,
+        request.user!.municipalityId,
+      );
+      if (!cycle)
+        return response
+          .status(404)
+          .json({ error: "Ciclo não encontrado ou encerrado." });
+      return response.json({ data: cycle });
+    },
+  );
+  app.post(
+    "/v1/:municipalityId/planejamento/ciclos/:id/publicar",
+    requirePermission("planning:manage"),
+    (request, response) => {
+      const cycle = workflowMemoryStore.publishCycle(
+        String(request.params.id),
+        request.user!.municipalityId,
+      );
+      if (!cycle)
+        return response
+          .status(404)
+          .json({ error: "Ciclo não encontrado ou encerrado." });
+      return response.json({ data: cycle });
+    },
+  );
+  app.post(
+    "/v1/:municipalityId/planejamento/ciclos/:id/acoes",
+    requirePermission("planning:manage"),
+    validateBody(cycleActionBodySchema, "Ação de ciclo inválida."),
+    (request, response) => {
+      const cycleId = String(request.params.id);
+      const municipalityId = request.user!.municipalityId;
+      if (!cycleBelongsToMunicipality(cycleId, municipalityId))
+        return response.status(404).json({ error: "Ciclo não encontrado." });
+      const input = request.body as z.infer<typeof cycleActionBodySchema>;
+      const territoryId = input.territorioId ?? input.bairroId;
+      const territory = territoryId
+        ? mockApiData.territorios.find(
+            (item) =>
+              item.id === territoryId && item.municipalityId === municipalityId,
+          )
+        : undefined;
+      const ace = input.aceId
+        ? mockApiData.usuarios.find(
+            (item) =>
+              item.id === input.aceId &&
+              item.funcao === "CAMPO" &&
+              userInScope(request, item),
+          )
+        : undefined;
+      if (
+        (territoryId &&
+          (!territory || !territoryInScope(request, territory))) ||
+        (input.aceId && !ace)
+      )
+        return response
+          .status(404)
+          .json({ error: "Território ou ACE não encontrado." });
+      const action = workflowMemoryStore.addCycleAction(
+        cycleId,
+        input,
+        municipalityId,
+        request.user!.id,
+      );
+      return response.status(201).json({ data: action });
     },
   );
   app.get(
@@ -1958,6 +2161,54 @@ export function createApi(
       });
     },
   );
+  app.post(
+    "/v1/:municipalityId/fichas-manuais",
+    requirePermission("visits:write"),
+    validateBody(manualFormBodySchema, "Ficha manual inválida."),
+    async (request, response) => {
+      const input = request.body as z.infer<typeof manualFormBodySchema>;
+      const ace = mockApiData.usuarios.find(
+        (user) =>
+          user.id === input.aceId &&
+          user.funcao === "CAMPO" &&
+          userInScope(request, user),
+      );
+      if (!ace)
+        return response.status(404).json({ error: "ACE não encontrado." });
+      const property = await propertyBelongsToRequest(input.imovelId, request);
+      if (!property)
+        return response.status(404).json({ error: "Imóvel não encontrado." });
+      if (
+        !cycleBelongsToMunicipality(input.cicloId, request.user!.municipalityId)
+      )
+        return response.status(404).json({ error: "Ciclo não encontrado." });
+      const operationUuid = input.operationUuid ?? crypto.randomUUID();
+      const result = aceMemoryStore.createVisit(
+        {
+          ...input,
+          imovelId: property.id,
+          aceId: ace.id,
+          registradoPorId: request.user!.id,
+          origemRegistro: "PAPEL",
+          operationUuid,
+        },
+        ace.id,
+        request.user!.municipalityId,
+        operationUuid,
+      );
+      if (result.outcome === "conflict")
+        return response.status(409).json({
+          error: {
+            code: "IDEMPOTENCY_CONFLICT",
+            message: "A operação já foi registrada com outro conteúdo.",
+          },
+        });
+      return response.status(result.outcome === "created" ? 201 : 200).json({
+        data: result.record,
+        idempotentReplay: result.outcome === "replayed",
+      });
+    },
+  );
   app.get(
     "/v1/:municipalityId/estoque/consumo",
     requirePermission("stock:read"),
@@ -2021,6 +2272,66 @@ export function createApi(
     },
   );
   app.post(
+    "/v1/:municipalityId/amostras/:id/recebimento",
+    requirePermission("laboratory:write"),
+    validateBody(sampleReceiptBodySchema, "Recebimento de amostra inválido."),
+    async (request, response) => {
+      const propertyIds = await scopedPropertyIds(request);
+      const sample = mockApiData.amostras.find(
+        (item) =>
+          item.id === request.params.id &&
+          item.municipalityId === request.user!.municipalityId &&
+          propertyIds.has(item.imovelId),
+      );
+      if (!sample)
+        return response.status(404).json({ error: "Amostra não encontrada." });
+      const input = request.body as z.infer<typeof sampleReceiptBodySchema>;
+      const result = workflowMemoryStore.receiveSample(
+        sample.id,
+        request.user!.municipalityId,
+        request.user!.id,
+        input,
+      );
+      if (!result)
+        return response.status(409).json({
+          error: {
+            code: "INVALID_SAMPLE_STATE",
+            message: "A amostra não pode ser recebida neste estado.",
+          },
+        });
+      return response.json({ data: result });
+    },
+  );
+  app.post(
+    "/v1/:municipalityId/amostras/:id/analise",
+    requirePermission("laboratory:write"),
+    validateBody(sampleAnalysisBodySchema, "Início da análise inválido."),
+    async (request, response) => {
+      const propertyIds = await scopedPropertyIds(request);
+      const sample = mockApiData.amostras.find(
+        (item) =>
+          item.id === request.params.id &&
+          item.municipalityId === request.user!.municipalityId &&
+          propertyIds.has(item.imovelId),
+      );
+      if (!sample)
+        return response.status(404).json({ error: "Amostra não encontrada." });
+      const result = workflowMemoryStore.startSampleAnalysis(
+        sample.id,
+        request.user!.municipalityId,
+        request.user!.id,
+      );
+      if (!result)
+        return response.status(409).json({
+          error: {
+            code: "INVALID_SAMPLE_STATE",
+            message: "A amostra precisa ser recebida antes da análise.",
+          },
+        });
+      return response.json({ data: result });
+    },
+  );
+  app.post(
     "/v1/:municipalityId/amostras/:id/resultado",
     requirePermission("laboratory:write"),
     validateBody(sampleResultBodySchema, "Resultado laboratorial inválido."),
@@ -2035,13 +2346,21 @@ export function createApi(
       );
       if (!sample)
         return response.status(404).json({ error: "Amostra não encontrada" });
-      Object.assign(sample, {
-        resultado: input.resultado,
-        observacaoResultado: input.observacao,
-        status: "ANALISADA",
-      });
+      const result = workflowMemoryStore.completeSampleAnalysis(
+        sample.id,
+        request.user!.municipalityId,
+        request.user!.id,
+        { resultado: input.resultado, observacaoResultado: input.observacao },
+      );
+      if (!result)
+        return response.status(409).json({
+          error: {
+            code: "INVALID_SAMPLE_STATE",
+            message: "A amostra não pode ser finalizada neste estado.",
+          },
+        });
       return response.status(201).json({
-        data: { amostraId: sample.id, ...sample, origem: "MOCK" },
+        data: { amostraId: sample.id, ...result, origem: "MOCK" },
       });
     },
   );

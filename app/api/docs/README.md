@@ -233,59 +233,69 @@ Todas as respostas, salvo `204`, usam o envelope `{ "data": ... }`. Erros usam `
 
 ### Território, atribuições e cobertura
 
-| Método | Rota                        | Permissão        | Situação                                 |
-| ------ | --------------------------- | ---------------- | ---------------------------------------- |
-| `GET`  | `/v1/territorios`           | `territory:read` | bairros mockados de Lagoa de Itaenga     |
-| `GET`  | `/v1/quarteiroes`           | `territory:read` | 30 quarteirões demonstrativos            |
+| Método | Rota                        | Permissão        | Situação                                                 |
+| ------ | --------------------------- | ---------------- | -------------------------------------------------------- |
+| `GET`  | `/v1/territorios`           | `territory:read` | bairros mockados de Lagoa de Itaenga                     |
+| `GET`  | `/v1/quarteiroes`           | `territory:read` | 30 quarteirões demonstrativos                            |
 | `GET`  | `/v1/atribuicoes`           | `territory:read` | atribuições mockadas, com alterações em memória via POST |
-| `GET`  | `/v1/cobertura`             | `reports:read`   | cobertura geral do ciclo                 |
-| `GET`  | `/v1/cobertura/aces`        | `reports:read`   | cobertura por ACE demonstrativa          |
-| `GET`  | `/v1/cobertura/territorios` | `reports:read`   | cobertura por território demonstrativa   |
-| `GET`  | `/v1/imoveis`               | `visits:read`    | filtros `busca`, `quarteirao` e `aceId`  |
-| `GET`  | `/v1/imoveis/:id`           | `visits:read`    | imóvel individual com escopo do ACE      |
+| `GET`  | `/v1/cobertura`             | `reports:read`   | cobertura geral do ciclo                                 |
+| `GET`  | `/v1/cobertura/aces`        | `reports:read`   | cobertura por ACE demonstrativa                          |
+| `GET`  | `/v1/cobertura/territorios` | `reports:read`   | cobertura por território demonstrativa                   |
+| `GET`  | `/v1/imoveis`               | `visits:read`    | filtros `busca`, `quarteirao` e `aceId`                  |
+| `GET`  | `/v1/imoveis/:id`           | `visits:read`    | imóvel individual com escopo do ACE                      |
 
 ### Operação de campo
 
-| Método | Rota                          | Permissão      | Situação                                          |
-| ------ | ----------------------------- | -------------- | ------------------------------------------------- |
+| Método | Rota                          | Permissão      | Situação                                                             |
+| ------ | ----------------------------- | -------------- | -------------------------------------------------------------------- |
 | `POST` | `/v1/visitas`                 | `visits:write` | cria visita em memória; suporta `Idempotency-Key` ou `operationUuid` |
-| `GET`  | `/v1/visitas/:id`             | `visits:read`  | consulta mock                                     |
-| `GET`  | `/v1/visitas`                  | `visits:read`  | lista visitas com filtros mockados               |
-| `GET`  | `/v1/visitas/:id/ocorrencias` | `visits:read`  | lista ocorrências em memória                     |
-| `POST` | `/v1/visitas/:id/ocorrencias` | `visits:write` | cria ocorrência em memória                       |
-| `GET`  | `/v1/visitas/:id/anexos`      | `visits:read`  | lista metadados de anexos em memória              |
-| `POST` | `/v1/visitas/:id/anexos`      | `visits:write` | cria metadado mock; não armazena arquivo durável  |
-| `GET`  | `/v1/retornos`                | `visits:read`  | lista retornos mockados                          |
-| `POST` | `/v1/retornos`                | `visits:write` | grava retorno em memória                         |
-| `POST` | `/v1/sincronizacao`           | `visits:write` | grava operação mock; repetição idempotente e conflito `409` |
+| `GET`  | `/v1/visitas/:id`             | `visits:read`  | consulta mock                                                        |
+| `GET`  | `/v1/visitas`                 | `visits:read`  | lista visitas com filtros mockados                                   |
+| `GET`  | `/v1/visitas/:id/ocorrencias` | `visits:read`  | lista ocorrências em memória                                         |
+| `POST` | `/v1/visitas/:id/ocorrencias` | `visits:write` | cria ocorrência em memória                                           |
+| `GET`  | `/v1/visitas/:id/anexos`      | `visits:read`  | lista metadados de anexos em memória                                 |
+| `POST` | `/v1/visitas/:id/anexos`      | `visits:write` | cria metadado mock; não armazena arquivo durável                     |
+| `GET`  | `/v1/retornos`                | `visits:read`  | lista retornos mockados                                              |
+| `POST` | `/v1/retornos`                | `visits:write` | grava retorno em memória                                             |
+| `POST` | `/v1/sincronizacao`           | `visits:write` | grava operação mock; repetição idempotente e conflito `409`          |
 
 ### Laboratório, estoque e relatórios
 
-| Método | Rota                         | Permissão          | Situação                      |
-| ------ | ---------------------------- | ------------------ | ----------------------------- |
-| `GET`  | `/v1/amostras`               | `laboratory:read`  | fila mockada                  |
-| `GET`  | `/v1/amostras/:id`           | `laboratory:read`  | consulta amostra              |
-| `POST` | `/v1/amostras/:id/resultado` | `laboratory:write` | registra resultado mock       |
-| `GET`  | `/v1/estoque`                | `stock:read`       | saldo de larvicidas e tubitos |
-| `GET`  | `/v1/estoque/movimentacoes`  | `stock:read`       | movimentações demonstrativas  |
-| `GET`  | `/v1/estoque/consumo`       | `stock:read`       | consumo derivado das visitas  |
-| `GET`  | `/v1/relatorios/diario`      | `reports:read`     | resumo diário                 |
-| `GET`  | `/v1/relatorios/semanal`     | `reports:read`     | consolidado semanal           |
-| `GET`  | `/v1/relatorios/ciclo`       | `reports:read`     | consolidado por ciclo         |
+| Método | Rota                           | Permissão          | Situação                                             |
+| ------ | ------------------------------ | ------------------ | ---------------------------------------------------- |
+| `GET`  | `/v1/amostras`                 | `laboratory:read`  | fila mockada                                         |
+| `GET`  | `/v1/amostras/:id`             | `laboratory:read`  | consulta amostra                                     |
+| `POST` | `/v1/amostras/:id/recebimento` | `laboratory:write` | registra recebimento em memória                      |
+| `POST` | `/v1/amostras/:id/analise`     | `laboratory:write` | inicia análise em memória                            |
+| `POST` | `/v1/amostras/:id/resultado`   | `laboratory:write` | conclui análise em memória                           |
+| `GET`  | `/v1/estoque`                  | `stock:read`       | saldo de larvicidas e tubitos                        |
+| `GET`  | `/v1/estoque/movimentacoes`    | `stock:read`       | movimentações demonstrativas                         |
+| `POST` | `/v1/estoque/movimentacoes`    | `stock:manage`     | entrada, saída e ajuste mock; rejeita saldo negativo |
+| `GET`  | `/v1/estoque/consumo`          | `stock:read`       | consumo derivado das visitas                         |
+| `GET`  | `/v1/relatorios/diario`        | `reports:read`     | resumo diário                                        |
+| `GET`  | `/v1/relatorios/semanal`       | `reports:read`     | consolidado semanal                                  |
+| `GET`  | `/v1/relatorios/ciclo`         | `reports:read`     | consolidado por ciclo                                |
 
 ### Planejamento, mapas e análise
 
-| Método | Rota                                | Permissão             | Situação                       |
-| ------ | ----------------------------------- | --------------------- | ------------------------------ |
-| `GET`  | `/v1/planejamento/ciclos`           | `planning:read`       | ciclos mockados                |
-| `GET`  | `/v1/planejamento/ciclos/:id/acoes` | `planning:read`       | ações mockadas                 |
-| `GET`  | `/v1/mapas`                         | `maps:read`           | referência municipal mockada   |
-| `GET`  | `/v1/hotspots`                      | `maps:read`           | contrato mock                  |
-| `GET`  | `/v1/ocorrencias`                   | `visits:read`         | ocorrências mock               |
-| `GET`  | `/v1/saneamento`                    | `territory:read`      | ocorrências de saneamento mock |
-| `GET`  | `/v1/ingestao`                      | `territory:manage`    | status da ingestão mock        |
-| `GET`  | `/v1/priorizacao`                   | `prioritization:read` | contrato mock                  |
-| `GET`  | `/v1/diagnostico`                   | `diagnosis:read`      | contrato mock                  |
+| Método  | Rota                                   | Permissão             | Situação                                    |
+| ------- | -------------------------------------- | --------------------- | ------------------------------------------- |
+| `GET`   | `/v1/planejamento/ciclos`              | `planning:read`       | ciclos mockados                             |
+| `GET`   | `/v1/planejamento/ciclos/:id/acoes`    | `planning:read`       | ações mockadas                              |
+| `POST`  | `/v1/planejamento/ciclos`              | `planning:manage`     | cria ciclo em memória                       |
+| `PATCH` | `/v1/planejamento/ciclos/:id`          | `planning:manage`     | edita ciclo não encerrado                   |
+| `POST`  | `/v1/planejamento/ciclos/:id/publicar` | `planning:manage`     | publica ciclo mockado                       |
+| `POST`  | `/v1/planejamento/ciclos/:id/acoes`    | `planning:manage`     | registra ação no ciclo                      |
+| `GET`   | `/v1/mapas`                            | `maps:read`           | referência municipal mockada                |
+| `GET`   | `/v1/hotspots`                         | `maps:read`           | contrato mock                               |
+| `GET`   | `/v1/ocorrencias`                      | `visits:read`         | ocorrências mock                            |
+| `GET`   | `/v1/saneamento`                       | `territory:read`      | ocorrências de saneamento mock              |
+| `POST`  | `/v1/saneamento`                       | `territory:manage`    | abre ocorrência ambiental                   |
+| `PATCH` | `/v1/saneamento/:id/status`            | `territory:manage`    | atualiza status e histórico                 |
+| `POST`  | `/v1/fichas-manuais`                   | `visits:write`        | transcreve ficha em papel e atribui autoria |
+| `GET`   | `/v1/ingestao`                         | `territory:manage`    | status da ingestão mock                     |
+| `GET`   | `/v1/priorizacao`                      | `prioritization:read` | contrato mock                               |
+| `GET`   | `/v1/diagnostico`                      | `diagnosis:read`      | contrato mock                               |
 
 ## 7. Filtros e exemplo de consulta
 

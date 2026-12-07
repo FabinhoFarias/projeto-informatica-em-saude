@@ -1658,4 +1658,123 @@ describe("VIGIA+ API — segurança e contratos", () => {
     );
     assert.equal(sampleResult.status, 201);
   });
+
+  test("fluxos mockados de planejamento, laboratório, estoque, saneamento e papel", async () => {
+    const cycleResponse = await request("/v1/planejamento/ciclos", {
+      method: "POST",
+      body: JSON.stringify({
+        nome: "Ciclo de demonstração da API",
+        inicio: "2026-11-01",
+        fim: "2026-12-31",
+        modalidades: ["LI", "T"],
+      }),
+    });
+    assert.equal(cycleResponse.status, 201);
+    const cycleBody = (await cycleResponse.json()) as {
+      data: { id: string };
+    };
+    const actionResponse = await request(
+      `/v1/planejamento/ciclos/${cycleBody.data.id}/acoes`,
+      {
+        method: "POST",
+        body: JSON.stringify({
+          titulo: "Revisitar setor prioritário",
+          tipo: "RETORNO",
+          territorioId: "centro",
+          aceId: "u-4",
+        }),
+      },
+    );
+    assert.equal(actionResponse.status, 201);
+    const actionsResponse = await request(
+      `/v1/planejamento/ciclos/${cycleBody.data.id}/acoes`,
+    );
+    assert.equal(
+      ((await actionsResponse.json()) as { data: unknown[] }).data.length,
+      1,
+    );
+
+    const laboratoryToken = tokens.get("LABORATORISTA");
+    assert.ok(laboratoryToken);
+    const receipt = await requestWithToken(
+      "/v1/amostras/amostra-002/recebimento",
+      laboratoryToken,
+      { method: "POST", body: JSON.stringify({ observacao: "Recebida" }) },
+    );
+    assert.equal(receipt.status, 200);
+    const analysis = await requestWithToken(
+      "/v1/amostras/amostra-002/analise",
+      laboratoryToken,
+      {
+        method: "POST",
+        body: JSON.stringify({ observacao: "Triagem iniciada" }),
+      },
+    );
+    assert.equal(analysis.status, 200);
+    const sampleResult = await requestWithToken(
+      "/v1/amostras/amostra-002/resultado",
+      laboratoryToken,
+      { method: "POST", body: JSON.stringify({ resultado: "NEGATIVO" }) },
+    );
+    assert.equal(sampleResult.status, 201);
+
+    const stockMovement = await request("/v1/estoque/movimentacoes", {
+      method: "POST",
+      body: JSON.stringify({
+        produtoId: "bti-granulado",
+        tipo: "ENTRADA",
+        quantidade: 5,
+        observacao: "Conferência física de teste",
+      }),
+    });
+    assert.equal(stockMovement.status, 201);
+    const movementList = await request("/v1/estoque/movimentacoes");
+    assert.ok(
+      ((await movementList.json()) as { data: unknown[] }).data.length > 0,
+    );
+
+    const sanitation = await request("/v1/saneamento", {
+      method: "POST",
+      body: JSON.stringify({
+        tipo: "Água parada em recipiente",
+        endereco: "Rua de teste, 10",
+        territorioId: "centro",
+        responsavel: "Vigilância Ambiental",
+        prazo: "2026-12-20",
+      }),
+    });
+    assert.equal(sanitation.status, 201);
+    const sanitationBody = (await sanitation.json()) as {
+      data: { id: string };
+    };
+    const sanitationUpdate = await request(
+      `/v1/saneamento/${sanitationBody.data.id}/status`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ status: "EM_TRATATIVA" }),
+      },
+    );
+    assert.equal(sanitationUpdate.status, 200);
+
+    const paperForm = await request(
+      "/v1/fichas-manuais",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          imovelId: "property-1",
+          cicloId: "ciclo-2026-6",
+          aceId: "u-4",
+          dataAtividade: "2026-11-20",
+          acesso: "REALIZADO",
+        }),
+      },
+      "DIGITADOR",
+    );
+    assert.equal(paperForm.status, 201);
+    const paperList = await request("/v1/fichas-manuais", {}, "DIGITADOR");
+    const paperData = (await paperList.json()) as {
+      data: Array<{ origemRegistro?: string }>;
+    };
+    assert.ok(paperData.data.some((item) => item.origemRegistro === "PAPEL"));
+  });
 });
