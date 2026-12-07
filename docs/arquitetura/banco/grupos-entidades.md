@@ -99,4 +99,4 @@ Permite registrar risco ambiental, encaminhar para a secretaria responsável e a
 
 Para a primeira migration, o núcleo recomendado é composto pelos grupos 1 a 5: contratação, acesso, território, planejamento e visitas. Os grupos 6 e 7 entram quando os fluxos de tratamento e laboratório forem persistidos. Relatórios são consultas parametrizadas sobre esses registros e impressos sem persistência documental. O grupo 8 apoia a operação administrativa.
 
-O arquivo completo continua em [modelo_completo.puml](modelo_completo.puml). O dicionário é a fonte das entidades e atributos; este documento é apenas uma visão agrupada para planejamento de migrations.
+O [modelo_completo.puml](modelo_completo.puml) é a fonte das entidades, atributos e relações. Este documento oferece apenas uma visão agrupada para planejar migrations; o editor HTML lê diretamente o PUML.

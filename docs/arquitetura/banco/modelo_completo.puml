@@ -1,7 +1,7 @@
 @startchen Denguinhos_Modelo_Completo
 left to right direction
 ' ARQUIVO CONSOLIDADO DE REVISÃO DO BANCO — requisitos v2.2.
-' Preserva entidades, atributos e relações de DER/01..07 e seu dicionário.
+' Arquivo único e fonte editável do modelo; o editor HTML lê este PUML diretamente.
 ' Não executar SQL a partir deste arquivo sem refinamento físico e revisão.
 ' A_DEFINIR = tipo ainda não estabelecido na origem; não é tipo PostgreSQL.
 ' As relações usam a razão de cardinalidade diretamente: 1 ou N em cada vértice.

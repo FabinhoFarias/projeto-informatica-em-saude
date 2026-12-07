@@ -62,7 +62,7 @@ Teste o estado da API:
 curl http://localhost:4000/health
 ```
 
-O front-end continua sendo iniciado separadamente com `npm run dev`.
+`npm run dev` inicia o front-end e a API Express juntos; `npm run api:dev` inicia somente a API.
 
 ## 3. Variáveis de ambiente
 
@@ -79,8 +79,8 @@ Em produção:
 
 - `API_JWT_SECRET` é obrigatório e deve possuir pelo menos 32 caracteres;
 - `API_ALLOWED_ORIGINS` deve conter somente origens reais autorizadas, separadas por vírgula;
-- o login mockado fica desabilitado;
-- a API exige HTTPS, considerando `x-forwarded-proto` quando executada atrás de proxy;
+- o login mockado fica desabilitado por padrão; `API_DEMO_MODE=true` o habilita temporariamente para demonstração, inclusive no ambiente publicado, e não deve ser usado com dados reais;
+- sem `API_DEMO_MODE=true`, a API exige HTTPS em produção, considerando `x-forwarded-proto` quando executada atrás de proxy;
 - `SENHA_DEMO` serve apenas para o ambiente de demonstração e não substitui o provedor de identidade real.
 
 ## 4. Autenticação e autorização
