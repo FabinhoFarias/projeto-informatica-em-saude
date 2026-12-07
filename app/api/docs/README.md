@@ -2,6 +2,8 @@
 
 **Status:** primeira versão mockada, executável localmente e preparada para receber persistência real.
 
+> **Estado revisto em 07/12/2026:** consulte também [`integracao-front-pendencias.md`](./integracao-front-pendencias.md), que lista por rota as chamadas efetivamente feitas pelo front. A existência de um método em `services.ts` ou de uma rota Express não significa que a tela a consuma. Leituras usam fixtures/repositórios mockados; algumas gravações alteram memória do processo e não sobrevivem a reinícios. O envelope de erro ainda é `{ "error": string }`; `X-Request-Id` é emitido pelo middleware de auditoria nas requisições autenticadas, mas ainda não é aplicado uniformemente a respostas públicas e erros.
+
 Este documento descreve o que já está implementado na API, como executar e quais decisões do planejamento anterior foram preservadas. A API é uma porta de acesso independente do front-end: futuramente outros aplicativos (web, celular ou integrações municipais) poderão consumir os mesmos contratos.
 
 ## 1. Visão arquitetural
@@ -235,7 +237,7 @@ Todas as respostas, salvo `204`, usam o envelope `{ "data": ... }`. Erros usam `
 | ------ | --------------------------- | ---------------- | ---------------------------------------- |
 | `GET`  | `/v1/territorios`           | `territory:read` | bairros mockados de Lagoa de Itaenga     |
 | `GET`  | `/v1/quarteiroes`           | `territory:read` | 30 quarteirões demonstrativos            |
-| `GET`  | `/v1/atribuicoes`           | `territory:read` | contrato disponível; ainda sem registros |
+| `GET`  | `/v1/atribuicoes`           | `territory:read` | atribuições mockadas, com alterações em memória via POST |
 | `GET`  | `/v1/cobertura`             | `reports:read`   | cobertura geral do ciclo                 |
 | `GET`  | `/v1/cobertura/aces`        | `reports:read`   | cobertura por ACE demonstrativa          |
 | `GET`  | `/v1/cobertura/territorios` | `reports:read`   | cobertura por território demonstrativa   |
@@ -248,10 +250,14 @@ Todas as respostas, salvo `204`, usam o envelope `{ "data": ... }`. Erros usam `
 | ------ | ----------------------------- | -------------- | ------------------------------------------------- |
 | `POST` | `/v1/visitas`                 | `visits:write` | cria registro mock com pendência de sincronização |
 | `GET`  | `/v1/visitas/:id`             | `visits:read`  | consulta mock                                     |
-| `GET`  | `/v1/visitas/:id/ocorrencias` | `visits:read`  | mock                                              |
-| `POST` | `/v1/visitas/:id/ocorrencias` | `visits:write` | cria ocorrência mock                              |
-| `POST` | `/v1/visitas/:id/anexos`      | `visits:write` | cria anexo mock                                   |
-| `GET`  | `/v1/retornos`                | `visits:read`  | mock                                              |
+| `GET`  | `/v1/visitas`                  | `visits:read`  | lista visitas com filtros mockados               |
+| `GET`  | `/v1/visitas/:id/ocorrencias` | `visits:read`  | lista ocorrências em memória                     |
+| `POST` | `/v1/visitas/:id/ocorrencias` | `visits:write` | cria ocorrência em memória                       |
+| `GET`  | `/v1/visitas/:id/anexos`      | `visits:read`  | lista metadados de anexos em memória              |
+| `POST` | `/v1/visitas/:id/anexos`      | `visits:write` | cria metadado mock; não armazena arquivo durável  |
+| `GET`  | `/v1/retornos`                | `visits:read`  | lista retornos mockados                          |
+| `POST` | `/v1/retornos`                | `visits:write` | grava retorno em memória                         |
+| `POST` | `/v1/sincronizacao`           | `visits:write` | grava operação mock em memória                   |
 
 ### Laboratório, estoque e relatórios
 
@@ -261,7 +267,8 @@ Todas as respostas, salvo `204`, usam o envelope `{ "data": ... }`. Erros usam `
 | `GET`  | `/v1/amostras/:id`           | `laboratory:read`  | consulta amostra              |
 | `POST` | `/v1/amostras/:id/resultado` | `laboratory:write` | registra resultado mock       |
 | `GET`  | `/v1/estoque`                | `stock:read`       | saldo de larvicidas e tubitos |
-| `GET`  | `/v1/estoque/movimentacoes`  | `stock:read`       | mock vazio                    |
+| `GET`  | `/v1/estoque/movimentacoes`  | `stock:read`       | movimentações demonstrativas  |
+| `GET`  | `/v1/estoque/consumo`       | `stock:read`       | consumo derivado das visitas  |
 | `GET`  | `/v1/relatorios/diario`      | `reports:read`     | resumo diário                 |
 | `GET`  | `/v1/relatorios/semanal`     | `reports:read`     | consolidado semanal           |
 | `GET`  | `/v1/relatorios/ciclo`       | `reports:read`     | consolidado por ciclo         |
@@ -296,18 +303,19 @@ Os diagramas em `docs/arquitetura/preview/` continuam sendo a referência para a
 
 O modelo lógico em `docs/arquitetura/banco/` permanece uma especificação, não uma migration executável. A futura persistência deve preservar `cliente_id`, vigência de atribuições, histórico de visitas, versões documentais, auditoria, identidade offline e relações com laboratório/estoque.
 
-## 9. O que ainda não está implementado
+## 9. Lacunas verificadas nesta revisão
 
 - persistência Prisma/PostgreSQL/PostGIS;
 - dados reais de prefeitura, CNES, SisPNCD, mapas e imóveis;
-- criação/edição persistente de ciclos, atribuições, visitas, amostras, estoque e ocorrências;
-- OpenAPI/Swagger publicado e geração automática de clientes;
-- validação Zod individual dos corpos de mutação;
-- paginação/cursor, ETags e `request_id`;
-- refresh/revogação de tokens, MFA, auditoria e RLS;
-- upload real e armazenamento seguro de fotos/anexos;
+- operações não ligadas ao front (entre elas mutações de planejamento, estoque, laboratório e saneamento); veja a matriz por rota;
+- OpenAPI publicado e testes automatizados de conformidade do contrato;
+- validação uniforme dos corpos de mutação; algumas rotas já usam Zod, outras ainda não têm schema dedicado;
+- envelope padronizado de erro e propagação uniforme de `request_id`;
+- paginação/cursor consistente e documentada nos endpoints de coleção;
+- rate limit distribuído, revogação compartilhada entre instâncias, MFA e auditoria durável;
+- upload com armazenamento privado durável de fotos/anexos;
 - fila, workers e endpoints de jobs para simulações/exportações;
-- provedor de identidade real, sessão revogável e limitador de autenticação distribuído;
+- provedor de identidade real e sessão revogável compartilhada entre instâncias;
 - proteção CSRF para todas as futuras mutações via BFF e políticas CSP compatíveis com Google Maps;
 - login integrado ao provedor de identidade da prefeitura.
 

@@ -28,21 +28,21 @@ O front consulta parte desses contratos, mas algumas telas mantêm regras ou dad
 
 **Limite:** essa matriz é uma implementação de demonstração em memória. A fonte das concessões ainda precisa vir do cadastro persistente e de uma identidade administrativa confiável; também devem ser adicionadas FKs compostas e RLS na camada PostgreSQL antes de dados reais.
 
-### 3. Isolamento de cache e token
+### 3. Isolamento de cache e token — mitigado no BFF atual
 
-**Problema:** `app/api/client.ts` conserva um cache de tokens por papel e permite login do renderizador quando não encontra cookie. GETs pequenos usam revalidação de 20 segundos. Dados sensíveis não podem ser compartilhados entre sessões por uma chave de cache que não represente usuário, prefeitura e autorização.
+**Estado:** `app/api/client.ts` lê o JWT da sessão HttpOnly e não cria login implícito por papel. As chamadas server-side usam `cache: no-store`, portanto não compartilham respostas autenticadas no Data Cache do Next. Não há cache de token por papel. Isso evita misturar respostas entre usuário, prefeitura e escopo, ao custo de consultar a API em cada requisição.
 
-**Alteração:** usar exclusivamente a sessão autenticada para chamadas do usuário; separar cache por prefeitura, unidade, usuário/escopo e filtros, ou desativar cache compartilhado nas rotas sensíveis até haver chave segura e invalidação. Remover o login implícito por papel do fluxo protegido quando a autenticação real for conectada.
+**Critério validado:** chamadas sem cookie não autenticam; o segmento municipal é derivado da identidade assinada; resposta autenticada não entra no cache compartilhado do Next.
 
-**Critério de aceite:** alternar usuários, papéis e prefeituras em requisições consecutivas não expõe resposta armazenada para outro contexto; logout/expiração não reutiliza credencial anterior.
+**Limite:** otimização de cache por identidade pode ser avaliada depois com chave que inclua usuário, prefeitura, secretaria/unidade, permissões e filtros, mais invalidação. Não se deve reintroduzir cache compartilhado genérico.
 
-### 4. Validação e auditoria das mutações
+### 4. Validação e auditoria das mutações — parcial
 
-**Problema:** o login usa Zod, mas vários POSTs passam `request.body` diretamente a `aceMemoryStore`. Não há auditoria persistente das alterações e a implementação mock pode retornar sucesso sem representar uma gravação durável, como em `POST /v1/amostras/:id/resultado`.
+**Estado:** login e algumas mutações (por exemplo, atribuição e resultado de amostra) validam com Zod. Visita, ocorrência, anexo, retorno e sincronização ainda precisam de schemas completos e de erros uniformes. `X-Request-Id` e logs JSON existem no middleware de auditoria das requisições autenticadas, mas não há envelope `request_id` uniforme em todo erro nem trilha durável.
 
-**Alteração:** esquemas de entrada por endpoint; rejeitar campos inesperados/IDs incompatíveis e quantidades negativas; derivar autor e prefeitura do token; registrar ator, prefeitura, recurso, ação, resultado e ID de requisição sem incluir payload sensível no log. Definir idempotência para visita e sincronização.
+**Próxima alteração:** esquemas dedicados por endpoint; rejeitar campos inesperados, IDs incompatíveis e quantidades negativas; derivar autoria e prefeitura do token. Propagar um request ID em toda resposta e erro; registrar ação/resultado sem payload sensível. Definir idempotência para visita e sincronização.
 
-**Critério de aceite:** payload inválido retorna erro estruturado; tentativa entre prefeituras não altera memória; operação repetida não duplica visita; auditoria registra sucesso e rejeição sem vazar dados clínicos.
+**Critério de aceite:** payload inválido retorna erro estruturado com request ID; tentativa entre prefeituras não altera memória; operação repetida não duplica visita; logs não vazam dados clínicos.
 
 ## P1 — concluir fluxos da primeira versão
 
@@ -69,8 +69,8 @@ O front consulta parte desses contratos, mas algumas telas mantêm regras ou dad
 
 ## Documentos a reconciliar
 
-1. `app/api/docs/README.md`: a execução conjunta e o efeito de `API_DEMO_MODE=true` foram corrigidos; atualizar a lista de endpoints e os exemplos restantes conforme os contratos vigentes.
-2. `app/api/docs/integracao-front-pendencias.md`: confrontar cada página com chamadas atuais; há textos antigos sobre paginação, sessão e fluxos de visita.
+1. `app/api/docs/README.md`: a lista de rotas deve permanecer alinhada com `app/api/server/app.ts`; o inventário front-end contém a matriz de chamadas por tela.
+2. `app/api/docs/integracao-front-pendencias.md`: revisado em 07/12/2026 para separar GET/POST efetivamente chamados do catálogo de serviços e da persistência em memória.
 3. `docs/arquitetura/preview/Denguinhos_03_Consulta_Web_API.puml`: marcar como arquitetura futura. Mostra FastAPI, Redis, BFF de risco e endpoint `/v1/risk`, enquanto a API executável usa Express.
 4. `docs/documento_de_requisitos_mock.md`: rever evidências que ainda mencionam `sessionStorage` para fichas, pois a API já recebe visitas em memória. Manter separado do status do sistema integrado.
 5. `docs/arquitetura/banco/modelo_completo.puml` é a fonte única do diagrama; o editor HTML lê este arquivo diretamente. O consolidator antigo foi removido após a eliminação dos recortes `DER/`.
