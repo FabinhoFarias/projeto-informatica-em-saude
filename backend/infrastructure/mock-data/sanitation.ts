@@ -1,6 +1,7 @@
 export const mockSanitation = [
   {
     id: "san-001",
+    municipalityId: "lagoa-de-itaenga",
     tipo: "Depósito de lixo a céu aberto",
     endereco: "Rua das Palmeiras, s/n",
     bairro: "Centro",
@@ -11,6 +12,7 @@ export const mockSanitation = [
   },
   {
     id: "san-002",
+    municipalityId: "lagoa-de-itaenga",
     tipo: "Água parada em terreno baldio",
     endereco: "Travessa do Sol, 145",
     bairro: "Nova Itaenga",
@@ -21,6 +23,7 @@ export const mockSanitation = [
   },
   {
     id: "san-003",
+    municipalityId: "lagoa-de-itaenga",
     tipo: "Caixa d'água sem vedação",
     endereco: "Rua do Açude, 62",
     bairro: "Salinas",
@@ -31,6 +34,7 @@ export const mockSanitation = [
   },
   {
     id: "san-004",
+    municipalityId: "lagoa-de-itaenga",
     tipo: "Pneus acumulando água",
     endereco: "Sítio Camboa, km 2",
     bairro: "Sítio Camboa",
@@ -41,6 +45,7 @@ export const mockSanitation = [
   },
   {
     id: "san-005",
+    municipalityId: "lagoa-de-itaenga",
     tipo: "Canaleta obstruída",
     endereco: "Rua São Sebastião, 310",
     bairro: "São Sebastião",
@@ -50,3 +55,10 @@ export const mockSanitation = [
     observacoes: "Ordem de serviço registrada.",
   },
 ];
+const recifeNeighborhoods = ["Boa Viagem", "Casa Amarela", "Várzea", "Ibura"];
+export const mockRecifeSanitation = mockSanitation.map((item, index) => ({
+  ...item,
+  id: `recife-san-${String(index + 1).padStart(3, "0")}`,
+  municipalityId: "recife",
+  bairro: recifeNeighborhoods[index % recifeNeighborhoods.length],
+}));

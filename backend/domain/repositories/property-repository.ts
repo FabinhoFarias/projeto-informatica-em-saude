@@ -1,10 +1,11 @@
 import type { Property } from "../entities/property";
 
 export interface PropertyRepository {
-  list(filters?: {
+  list(filters: {
     search?: string;
     block?: number;
     assignedAceId?: string;
+    municipalityId: string;
   }): Promise<Property[]>;
-  findById(id: string): Promise<Property | null>;
+  findById(id: string, municipalityId: string): Promise<Property | null>;
 }

@@ -9,22 +9,35 @@ import { ListPropertiesUseCase } from "../../../backend/application/use-cases/li
 import type { PropertyRepository } from "../../../backend/domain/repositories/property-repository";
 import { MockPropertyRepository } from "../../../backend/infrastructure/repositories/mock-property-repository";
 import { mockApiData } from "../../../backend/infrastructure/mock-data";
-import { mockSanitation } from "../../../backend/infrastructure/mock-data/sanitation";
-import { aceMemoryStore } from "../../../backend/infrastructure/stores/ace-memory-store";
 import {
-  authenticate,
-  hasPermission,
-  MOCK_MUNICIPALITY_ID,
-  requireMockMunicipality,
-  requirePermission,
-  signToken,
-  type ApiRole,
-} from "./security";
+  secretaryForUnit,
+  unitScopeForTerritory,
+} from "../../../backend/infrastructure/mock-data/organization";
+import {
+  mockRecifeSanitation,
+  mockSanitation,
+} from "../../../backend/infrastructure/mock-data/sanitation";
+import { aceMemoryStore } from "../../../backend/infrastructure/stores/ace-memory-store";
+import { authenticate, requirePermission } from "./security";
+import type { IdentityProvider } from "../../../backend/application/ports/identity-provider";
+import type { LoginAttemptStore } from "../../../backend/application/ports/login-attempt-store";
+import { mockIdentityProvider } from "./mock-identity-provider";
+import { auditAuthenticatedRequest, auditIdentityEvent } from "./request-audit";
+import {
+  loginClientKeyFromAddress,
+  memoryLoginAttemptStore,
+} from "./login-rate-limit";
 
 export function createApi(
   repository: PropertyRepository = new MockPropertyRepository(),
+  identityProvider: IdentityProvider = mockIdentityProvider,
+  loginAttempts: LoginAttemptStore = memoryLoginAttemptStore,
 ) {
   const app = express();
+  const trustedProxyHops = Number(
+    process.env.TRUST_PROXY_HOPS ?? (process.env.VERCEL ? 1 : 0),
+  );
+  app.set("trust proxy", trustedProxyHops > 0 ? trustedProxyHops : false);
   const listProperties = new ListPropertiesUseCase(repository);
   const getProperty = new GetPropertyUseCase(repository);
 
@@ -48,16 +61,15 @@ export function createApi(
   app.use(
     rateLimit({
       windowMs: 60_000,
-      limit: 120,
+      // Testes exercitam em sequência todas as rotas protegidas; mantém o
+      // limite de produção sem interromper essa suíte de regressão.
+      limit: process.env.NODE_ENV === "test" ? 10_000 : 120,
       standardHeaders: "draft-8",
       legacyHeaders: false,
     }),
   );
   app.use((request, response, next) => {
-    if (
-      process.env.NODE_ENV === "production" &&
-      process.env.API_DEMO_MODE !== "true"
-    ) {
+    if (process.env.NODE_ENV === "production") {
       const protocol =
         request.header("x-forwarded-proto") ??
         (request.secure ? "https" : "http");
@@ -66,9 +78,48 @@ export function createApi(
     }
     return next();
   });
+  const loginRateLimit = (
+    request: Request,
+    response: Response,
+    next: (error?: unknown) => void,
+  ) => {
+    if (process.env.NODE_ENV === "test") return next();
+    const key = loginClientKeyFromAddress(request.ip);
+    void Promise.resolve(loginAttempts.status(key))
+      .then((result) => {
+        if (!result.allowed) {
+          auditIdentityEvent(request, "identity_rate_limited", {
+            outcome: "limited",
+            httpStatus: 429,
+          });
+          response.setHeader("Retry-After", String(result.retryAfterSeconds));
+          response.status(429).json({
+            error: "Muitas tentativas. Aguarde antes de tentar novamente.",
+          });
+          return;
+        }
+        next();
+      })
+      .catch(() => {
+        response
+          .status(503)
+          .json({ error: "Proteção de autenticação indisponível" });
+      });
+  };
+  app.use("/v1/auth/login", loginRateLimit);
+  app.use("/v1/auth/mobile/login", loginRateLimit);
+  app.use("/v1/auth/token", loginRateLimit);
   app.use(express.json({ limit: "1mb" }));
+  app.use("/v1", (_request, response, next) => {
+    response.setHeader("Cache-Control", "private, no-store, max-age=0");
+    return next();
+  });
   app.get("/health", (_request, response) => response.json({ status: "ok" }));
-  app.post("/v1/auth/login", (request, response) => {
+  const demoUserLogin = async (
+    request: Request,
+    response: Response,
+    clientType: "WEB" | "MOBILE",
+  ) => {
     const input = z
       .object({
         email: z.string().email(),
@@ -76,71 +127,313 @@ export function createApi(
         role: z.string(),
       })
       .safeParse(request.body);
-    if (!input.success)
+    const clientKey = loginClientKeyFromAddress(request.ip);
+    if (!input.success) {
+      await loginAttempts.recordFailure(clientKey);
+      auditIdentityEvent(request, "identity_login_failed", {
+        outcome: "denied",
+        clientType,
+        reason: "invalid_request",
+        httpStatus: 400,
+      });
       return response.status(400).json({ error: "Credenciais inválidas" });
-    if (
-      process.env.NODE_ENV === "production" &&
-      process.env.API_DEMO_MODE !== "true"
-    ) {
-      return response
-        .status(503)
-        .json({ error: "Login mockado desabilitado em produção" });
     }
-    const role = input.data.role as ApiRole;
-    const password = process.env.SENHA_DEMO ?? "vigia-demo-local";
-    if (
-      !hasPermission(role, "territory:read") ||
-      input.data.password !== password
-    ) {
+    let session;
+    try {
+      session = await identityProvider.authenticateDemoUser({
+        ...input.data,
+        clientType,
+      });
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Provedor de identidade indisponível";
+      auditIdentityEvent(request, "identity_login_failed", {
+        outcome: "denied",
+        clientType,
+        reason: "provider_unavailable",
+        httpStatus: 503,
+      });
+      return response.status(503).json({ error: message });
+    }
+    if (!session) {
+      await loginAttempts.recordFailure(clientKey);
+      auditIdentityEvent(request, "identity_login_failed", {
+        outcome: "denied",
+        clientType,
+        reason: "invalid_credentials",
+      });
       return response.status(401).json({ error: "Credenciais inválidas" });
     }
-    const demoIds: Record<ApiRole, string> = {
-      ADMIN: "u-1",
-      GESTOR: "u-2",
-      AGENTE_CAMPO: "u-4",
-      LABORATORISTA: "u-6",
-      DIGITADOR: "u-7",
-      EPIDEMIOLOGISTA: "u-3",
-    };
-    const user = {
-      id: demoIds[role],
-      email: input.data.email,
-      role,
-      municipalityId: MOCK_MUNICIPALITY_ID,
-    };
-    response.cookie("vigia_access_token", signToken(user), {
+    await loginAttempts.clear(clientKey);
+    auditIdentityEvent(request, "identity_login_succeeded", {
+      outcome: "success",
+      clientType,
+      municipalityId: session.principal.municipalityId,
+      actorId: session.principal.id,
+    });
+    if (clientType === "MOBILE") {
+      response.setHeader("Cache-Control", "no-store");
+      return response.json({
+        access_token: session.accessToken,
+        token_type: session.tokenType,
+        expires_in: session.expiresIn,
+        scope: session.principal.scopes.join(" "),
+        municipality_id: session.principal.municipalityId,
+      });
+    }
+    response.cookie("vigia_access_token", session.accessToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
-      maxAge: 30 * 60 * 1000,
+      maxAge: session.expiresIn * 1000,
       path: "/",
     });
+    response.setHeader("Cache-Control", "no-store");
     return response.json({
-      data: { user, accessToken: signToken(user), expiresIn: 1800 },
+      data: { user: session.principal, expiresIn: session.expiresIn },
+    });
+  };
+  app.post("/v1/auth/login", (request, response) =>
+    demoUserLogin(request, response, "WEB"),
+  );
+  app.post("/v1/auth/mobile/login", (request, response) =>
+    demoUserLogin(request, response, "MOBILE"),
+  );
+  app.post("/v1/auth/token", async (request, response) => {
+    const input = z
+      .object({
+        grant_type: z.literal("client_credentials"),
+        client_id: z.string().min(3).max(100),
+        client_secret: z.string().min(1).max(256),
+      })
+      .safeParse(request.body);
+    if (!input.success) {
+      await loginAttempts.recordFailure(loginClientKeyFromAddress(request.ip));
+      auditIdentityEvent(request, "identity_login_failed", {
+        outcome: "denied",
+        clientType: "INTEGRATION",
+        reason: "invalid_request",
+        httpStatus: 400,
+      });
+      return response
+        .status(400)
+        .json({ error: "Credenciais de integração inválidas" });
+    }
+    let session;
+    try {
+      session = await identityProvider.authenticateIntegrationClient({
+        clientId: input.data.client_id,
+        clientSecret: input.data.client_secret,
+      });
+    } catch {
+      auditIdentityEvent(request, "identity_login_failed", {
+        outcome: "denied",
+        clientType: "INTEGRATION",
+        reason: "provider_unavailable",
+        httpStatus: 503,
+      });
+      return response
+        .status(503)
+        .json({ error: "Provedor de identidade indisponível" });
+    }
+    if (!session) {
+      await loginAttempts.recordFailure(loginClientKeyFromAddress(request.ip));
+      auditIdentityEvent(request, "identity_login_failed", {
+        outcome: "denied",
+        clientType: "INTEGRATION",
+        reason: "invalid_credentials",
+      });
+      return response
+        .status(401)
+        .json({ error: "Credenciais de integração inválidas" });
+    }
+    await loginAttempts.clear(loginClientKeyFromAddress(request.ip));
+    auditIdentityEvent(request, "identity_token_issued", {
+      outcome: "success",
+      clientType: "INTEGRATION",
+      clientId: session.principal.clientId,
+      municipalityId: session.principal.municipalityId,
+      actorId: session.principal.id,
+    });
+    response.setHeader("Cache-Control", "no-store");
+    return response.json({
+      access_token: session.accessToken,
+      token_type: session.tokenType,
+      expires_in: session.expiresIn,
+      scope: session.principal.scopes.join(" "),
+      municipality_id: session.principal.municipalityId,
     });
   });
-  app.use("/v1", authenticate, requireMockMunicipality);
-  app.get("/v1/auth/me", (request, response) =>
+  app.use(
+    "/v1",
+    authenticate(identityProvider.verifyAccessToken.bind(identityProvider)),
+  );
+  app.use("/v1", auditAuthenticatedRequest);
+  app.use("/v1/:municipalityId", (request, response, next) => {
+    if (request.params.municipalityId !== request.user?.municipalityId) {
+      return response.status(404).json({ error: "Rota não encontrada" });
+    }
+    return next();
+  });
+  app.get("/v1/:municipalityId/auth/me", (request, response) =>
     response.json({ data: request.user }),
   );
-  app.post("/v1/auth/logout", (_request, response) => {
+  app.post("/v1/:municipalityId/auth/logout", async (request, response) => {
+    if (request.accessToken) {
+      await identityProvider.revokeAccessToken(request.accessToken);
+    }
     response.clearCookie("vigia_access_token", { path: "/" });
     return response.status(204).send();
   });
 
-  async function operationalSnapshot(cicloId?: string) {
-    const properties = await repository.list();
+  function resourceInScope(
+    request: Request,
+    resource: { secretariaId?: string; unidadeId?: string },
+  ) {
+    const { secretariaIds, unidadeIds } = request.user!;
+    return Boolean(
+      resource.secretariaId &&
+        resource.unidadeId &&
+        secretariaIds.includes(resource.secretariaId) &&
+        unidadeIds.includes(resource.unidadeId) &&
+        secretaryForUnit(resource.unidadeId) === resource.secretariaId,
+    );
+  }
+
+  function userInScope(
+    request: Request,
+    target: {
+      id: string;
+      municipalityId: string;
+      secretariaId?: string;
+      unidadeIds?: string[];
+    },
+  ) {
+    return (
+      target.municipalityId === request.user!.municipalityId &&
+      (request.user!.role !== "AGENTE_CAMPO" ||
+        target.id === request.user!.id) &&
+      Boolean(
+        target.secretariaId &&
+          request.user!.secretariaIds.includes(target.secretariaId) &&
+          target.unidadeIds?.some(
+            (unitId) =>
+              request.user!.unidadeIds.includes(unitId) &&
+              secretaryForUnit(unitId) === target.secretariaId,
+          ),
+      )
+    );
+  }
+
+  function territoryInScope(
+    request: Request,
+    territory: (typeof mockApiData.territorios)[number],
+  ) {
+    return resourceInScope(request, territory);
+  }
+
+  function synchronizationInScope(
+    request: Request,
+    record: Record<string, unknown> | null,
+  ) {
+    if (!record || record.municipalityId !== request.user!.municipalityId)
+      return false;
+    if (
+      request.user?.role === "AGENTE_CAMPO" &&
+      record.userId !== request.user.id
+    )
+      return false;
+    const secretariaIds = Array.isArray(record.secretariaIds)
+      ? (record.secretariaIds as string[])
+      : [];
+    const unidadeIds = Array.isArray(record.unidadeIds)
+      ? (record.unidadeIds as string[])
+      : [];
+    return (
+      secretariaIds.length > 0 &&
+      unidadeIds.length > 0 &&
+      secretariaIds.every((id) => request.user!.secretariaIds.includes(id)) &&
+      unidadeIds.every((id) => request.user!.unidadeIds.includes(id))
+    );
+  }
+
+  async function operationalSnapshot(
+    municipalityId: string,
+    cicloId?: string,
+    request?: Request,
+  ) {
+    const municipalityProperties = await repository.list({
+      municipalityId,
+      ...(request?.user?.role === "AGENTE_CAMPO"
+        ? { assignedAceId: request.user.id }
+        : {}),
+    });
+    const properties = municipalityProperties.filter(
+      (property) =>
+        property.municipalityId === municipalityId &&
+        (!request || resourceInScope(request, property)),
+    );
     const assignedProperties = properties.filter(
       (property) => property.assignedAceId,
     );
-    const visits = aceMemoryStore.allVisits.filter(
-      (visit) =>
-        !cicloId || String(visit.cicloId ?? "ciclo-2026-6") === cicloId,
-    );
+    const propertyIds = new Set(properties.map((property) => property.id));
+    const visits = aceMemoryStore
+      .visits({ municipalityId })
+      .filter(
+        (visit) =>
+          propertyIds.has(String(visit.imovelId ?? "")) &&
+          (request?.user?.role !== "AGENTE_CAMPO" ||
+            visit.aceId === request.user.id) &&
+          (!cicloId ||
+            String(visit.cicloId ?? defaultCycleId(municipalityId)) ===
+              cicloId),
+      );
     const visitedPropertyIds = new Set(
       visits.map((visit) => String(visit.imovelId ?? "")),
     );
     return { properties, assignedProperties, visits, visitedPropertyIds };
+  }
+
+  async function scopedPropertyIds(request: Request) {
+    const properties = await getScopedProperties(request);
+    return new Set(
+      properties
+        .filter((property) => resourceInScope(request, property))
+        .map((property) => property.id),
+    );
+  }
+
+  async function getScopedProperties(request: Request) {
+    const properties = await repository.list({
+      municipalityId: request.user!.municipalityId,
+      ...(request.user?.role === "AGENTE_CAMPO"
+        ? { assignedAceId: request.user.id }
+        : {}),
+    });
+    return properties.filter(
+      (property) =>
+        property.municipalityId === request.user!.municipalityId &&
+        resourceInScope(request, property),
+    );
+  }
+
+  async function scopedTerritories(request: Request) {
+    const territories = mockApiData.territorios.filter(
+      (territory) =>
+        territory.municipalityId === request.user!.municipalityId &&
+        territoryInScope(request, territory),
+    );
+    if (request.user?.role !== "AGENTE_CAMPO") return territories;
+    const ownedNeighborhoods = new Set(
+      (await getScopedProperties(request)).map(
+        (property) => property.neighborhood,
+      ),
+    );
+    return territories.filter((territory) =>
+      ownedNeighborhoods.has(territory.nome),
+    );
   }
 
   function normalizeVisit(visit: Record<string, unknown> | null) {
@@ -157,121 +450,303 @@ export function createApi(
       },
     };
   }
+
+  function municipalityName(municipalityId: string) {
+    const names: Record<string, string> = {
+      "lagoa-de-itaenga": "Lagoa de Itaenga",
+      recife: "Recife",
+    };
+    return names[municipalityId] ?? municipalityId;
+  }
+
+  function defaultCycleId(municipalityId: string) {
+    return (
+      mockApiData.ciclos.find(
+        (cycle) =>
+          cycle.municipalityId === municipalityId && cycle.status === "ATIVO",
+      )?.id ?? ""
+    );
+  }
+
+  function cycleBelongsToMunicipality(cycleId: string, municipalityId: string) {
+    return mockApiData.ciclos.some(
+      (cycle) =>
+        cycle.id === cycleId && cycle.municipalityId === municipalityId,
+    );
+  }
+
+  async function propertyBelongsToRequest(
+    propertyId: unknown,
+    request: Request,
+  ) {
+    if (typeof propertyId !== "string" || !propertyId) return null;
+    const property = await repository.findById(
+      propertyId,
+      request.user!.municipalityId,
+    );
+    if (!property || property.municipalityId !== request.user!.municipalityId)
+      return null;
+    if (!resourceInScope(request, property)) return null;
+    if (
+      request.user?.role === "AGENTE_CAMPO" &&
+      property.assignedAceId !== request.user.id
+    )
+      return null;
+    return property;
+  }
+
+  async function visitBelongsToRequest(visitId: string, request: Request) {
+    const visit = aceMemoryStore.visit(visitId, request.user!.municipalityId);
+    if (
+      !visit ||
+      (request.user?.role === "AGENTE_CAMPO" && visit.aceId !== request.user.id)
+    )
+      return null;
+    const property = await repository.findById(
+      String(visit.imovelId ?? ""),
+      request.user!.municipalityId,
+    );
+    if (!property || !resourceInScope(request, property)) return null;
+    return visit;
+  }
   app.get(
-    "/v1/usuarios",
-    requirePermission("users:read"),
-    (_request, response) => response.json({ data: mockApiData.usuarios }),
-  );
-  app.get(
-    "/v1/usuarios/aces",
-    requirePermission("users:read"),
-    (_request, response) => response.json({ data: mockApiData.usuarios }),
-  );
-  app.get(
-    "/v1/usuarios/:id",
+    "/v1/:municipalityId/usuarios",
     requirePermission("users:read"),
     (request, response) =>
       response.json({
-        data:
-          mockApiData.usuarios.find(
-            (user) => user.id === String(request.params.id),
-          ) ?? null,
+        data: mockApiData.usuarios.filter((user) => userInScope(request, user)),
       }),
   );
   app.get(
-    "/v1/permissoes",
+    "/v1/:municipalityId/usuarios/aces",
     requirePermission("users:read"),
     (request, response) =>
       response.json({
-        data: { role: request.user?.role, permissions: "perfil" },
+        data: mockApiData.usuarios.filter((user) => userInScope(request, user)),
       }),
   );
   app.get(
-    "/v1/configuracao-municipal",
-    requirePermission("territory:read"),
-    (_request, response) =>
+    "/v1/:municipalityId/usuarios/:id",
+    requirePermission("users:read"),
+    (request, response) => {
+      const user = mockApiData.usuarios.find(
+        (item) =>
+          item.id === String(request.params.id) && userInScope(request, item),
+      );
+      if (!user)
+        return response.status(404).json({ error: "Usuário não encontrado" });
+      return response.json({ data: user });
+    },
+  );
+  app.get(
+    "/v1/:municipalityId/permissoes",
+    requirePermission("users:read"),
+    (request, response) =>
       response.json({
         data: {
-          municipalityId: "lagoa-de-itaenga",
+          municipalityId: request.user!.municipalityId,
+          role: request.user?.role,
+          permissions: "perfil",
+        },
+      }),
+  );
+  app.get(
+    "/v1/:municipalityId/configuracao-municipal",
+    requirePermission("territory:read"),
+    (request, response) =>
+      response.json({
+        data: {
+          municipalityId: request.user!.municipalityId,
+          municipio: municipalityName(request.user!.municipalityId),
           modules: "MOCK",
           origem: "MOCK",
         },
       }),
   );
   app.get(
-    "/v1/territorios",
+    "/v1/:municipalityId/territorios",
     requirePermission("territory:read"),
-    (_request, response) =>
+    async (request, response) =>
       response.json({
-        data: mockApiData.territorios.map((territory) => ({
+        data: (await scopedTerritories(request)).map((territory) => ({
           ...territory,
           name: territory.nome,
-          city: "Lagoa de Itaenga",
+          city: municipalityName(request.user!.municipalityId),
           district: "Área Urbana",
           density: territory.population ? territory.population : 0,
         })),
       }),
   );
   app.get(
-    "/v1/quarteiroes",
+    "/v1/:municipalityId/quarteiroes",
     requirePermission("territory:read"),
-    (_request, response) =>
-      response.json({
-        data: Array.from({ length: 60 }, (_, index) => {
-          const id = `quarteirao-${index + 1}`;
+    async (request, response) => {
+      const municipalityId = request.user!.municipalityId;
+      const [properties, territories] = await Promise.all([
+        getScopedProperties(request),
+        scopedTerritories(request),
+      ]);
+      const blocks = [...new Set(properties.map((property) => property.block))]
+        .sort((left, right) => left - right)
+        .map((numero) => {
           const assignment = aceMemoryStore
-            .assignments()
-            .find((item) => item.quarteiraoId === id);
+            .assignments(undefined, municipalityId)
+            .find(
+              (item) =>
+                String(item.quarteiraoId).endsWith(`-${numero}`) &&
+                (request.user?.role !== "AGENTE_CAMPO" ||
+                  item.aceId === request.user.id),
+            );
+          const property = properties.find((item) => item.block === numero);
+          const territory = territories.find(
+            (item) => item.nome === property?.neighborhood,
+          );
           return {
-            id,
-            numero: index + 1,
-            bairro:
-              mockApiData.territorios[index % mockApiData.territorios.length]
-                .nome,
+            id:
+              assignment?.quarteiraoId ??
+              (municipalityId === "lagoa-de-itaenga"
+                ? `quarteirao-${numero}`
+                : `${municipalityId}-quarteirao-${numero}`),
+            numero,
+            bairro: territory?.nome ?? property?.neighborhood ?? "",
             aceId: assignment?.aceId ?? null,
             cicloId: assignment?.cicloId ?? null,
+            municipalityId,
+            secretariaId: property?.secretariaId ?? null,
+            unidadeId: property?.unidadeId ?? null,
           };
-        }),
-      }),
+        });
+      return response.json({ data: blocks });
+    },
   );
   app.get(
-    "/v1/atribuicoes",
+    "/v1/:municipalityId/atribuicoes",
     requirePermission("territory:read"),
     (request, response) =>
       response.json({
-        data: aceMemoryStore.assignments(
-          request.query.aceId ? String(request.query.aceId) : undefined,
-        ),
+        data: aceMemoryStore
+          .assignments(
+            request.query.aceId ? String(request.query.aceId) : undefined,
+            request.user!.municipalityId,
+          )
+          .filter((assignment) => {
+            const block = Number(
+              String(assignment.quarteiraoId).match(/(\d+)$/)?.[1],
+            );
+            const unitId = unitScopeForTerritory(
+              request.user!.municipalityId,
+              block > 30 ? "Rural" : "Urbana",
+            );
+            return Boolean(
+              unitId &&
+                (request.user?.role !== "AGENTE_CAMPO" ||
+                  assignment.aceId === request.user.id) &&
+                resourceInScope(request, {
+                  secretariaId: secretaryForUnit(unitId),
+                  unidadeId: unitId,
+                }),
+            );
+          }),
       }),
   );
   app.post(
-    "/v1/atribuicoes",
+    "/v1/:municipalityId/atribuicoes",
     requirePermission("territory:manage"),
-    (request, response) =>
-      response
-        .status(201)
-        .json({ data: aceMemoryStore.upsertAssignment(request.body) }),
+    async (request, response) => {
+      const municipalityId = request.user!.municipalityId;
+      const input = z
+        .object({
+          quarteiraoId: z.string().min(1),
+          aceId: z.string().nullable(),
+          cicloId: z.string().min(1),
+        })
+        .safeParse(request.body);
+      if (!input.success)
+        return response.status(400).json({ error: "Atribuição inválida" });
+      const blockMatch = input.data.quarteiraoId.match(
+        /^(?:(.+)-)?quarteirao-(\d+)$/,
+      );
+      const blockNumber = Number(blockMatch?.[2]);
+      const scopedBlockId =
+        municipalityId === "lagoa-de-itaenga"
+          ? `quarteirao-${blockNumber}`
+          : `${municipalityId}-quarteirao-${blockNumber}`;
+      const scopedProperties = (
+        await repository.list({ municipalityId })
+      ).filter((property) => resourceInScope(request, property));
+      const blockExists = scopedProperties.some(
+        (property) => property.block === blockNumber,
+      );
+      if (
+        !blockMatch ||
+        !Number.isInteger(blockNumber) ||
+        blockNumber < 1 ||
+        !blockExists ||
+        (input.data.quarteiraoId !== scopedBlockId &&
+          !aceMemoryStore
+            .assignments(undefined, municipalityId)
+            .some((item) => item.quarteiraoId === input.data.quarteiraoId)) ||
+        !cycleBelongsToMunicipality(input.data.cicloId, municipalityId)
+      )
+        return response
+          .status(404)
+          .json({ error: "Território ou ciclo não encontrado" });
+      if (
+        input.data.aceId !== null &&
+        !mockApiData.usuarios.some(
+          (user) =>
+            user.id === input.data.aceId &&
+            user.funcao === "CAMPO" &&
+            userInScope(request, user) &&
+            user.unidadeIds?.includes(
+              unitScopeForTerritory(
+                municipalityId,
+                blockNumber > 30 ? "Rural" : "Urbana",
+              ) ?? "",
+            ),
+        )
+      )
+        return response.status(404).json({ error: "ACE não encontrado" });
+      return response.status(201).json({
+        data: aceMemoryStore.upsertAssignment(input.data, municipalityId),
+      });
+    },
   );
   app.get(
-    "/v1/ciclos",
+    "/v1/:municipalityId/ciclos",
     requirePermission("planning:read"),
-    (_request, response) => response.json({ data: mockApiData.ciclos }),
+    (request, response) =>
+      response.json({
+        data: mockApiData.ciclos.filter(
+          (cycle) => cycle.municipalityId === request.user!.municipalityId,
+        ),
+      }),
   );
   app.get(
-    "/v1/cobertura",
+    "/v1/:municipalityId/cobertura",
     requirePermission("reports:read"),
     async (request, response) => {
       const cicloId = request.query.cicloId
         ? String(request.query.cicloId)
         : undefined;
-      const snapshot = await operationalSnapshot(cicloId);
+      if (
+        cicloId &&
+        !cycleBelongsToMunicipality(cicloId, request.user!.municipalityId)
+      )
+        return response.status(404).json({ error: "Ciclo não encontrado" });
+      const snapshot = await operationalSnapshot(
+        request.user!.municipalityId,
+        cicloId,
+        request,
+      );
       const atribuidos = snapshot.assignedProperties.length;
       const visitados = snapshot.assignedProperties.filter((property) =>
         snapshot.visitedPropertyIds.has(property.id),
       ).length;
       return response.json({
         data: {
-          cicloId: cicloId ?? "ciclo-2026-6",
+          municipalityId: request.user!.municipalityId,
+          cicloId: cicloId ?? defaultCycleId(request.user!.municipalityId),
           atribuidos,
           visitados,
           pendentes: Math.max(0, atribuidos - visitados),
@@ -283,46 +758,66 @@ export function createApi(
     },
   );
   app.get(
-    "/v1/cobertura/aces",
+    "/v1/:municipalityId/cobertura/aces",
     requirePermission("reports:read"),
     async (request, response) => {
       const cicloId = request.query.cicloId
         ? String(request.query.cicloId)
         : undefined;
-      const snapshot = await operationalSnapshot(cicloId);
+      if (
+        cicloId &&
+        !cycleBelongsToMunicipality(cicloId, request.user!.municipalityId)
+      )
+        return response.status(404).json({ error: "Ciclo não encontrado" });
+      const snapshot = await operationalSnapshot(
+        request.user!.municipalityId,
+        cicloId,
+        request,
+      );
       return response.json({
-        data: mockApiData.usuarios.map((user) => {
-          const assigned = snapshot.assignedProperties.filter(
-            (property) => property.assignedAceId === user.id,
-          );
-          const visited = new Set(
-            snapshot.visits
-              .filter((visit) => visit.aceId === user.id)
-              .map((visit) => String(visit.imovelId)),
-          ).size;
-          return {
-            ...user,
-            atribuidos: assigned.length,
-            visitados: visited,
-            pendentes: Math.max(0, assigned.length - visited),
-            cobertura: assigned.length
-              ? Math.round((visited / assigned.length) * 100)
-              : 0,
-          };
-        }),
+        data: mockApiData.usuarios
+          .filter((user) => userInScope(request, user))
+          .map((user) => {
+            const assigned = snapshot.assignedProperties.filter(
+              (property) => property.assignedAceId === user.id,
+            );
+            const visited = new Set(
+              snapshot.visits
+                .filter((visit) => visit.aceId === user.id)
+                .map((visit) => String(visit.imovelId)),
+            ).size;
+            return {
+              ...user,
+              atribuidos: assigned.length,
+              visitados: visited,
+              pendentes: Math.max(0, assigned.length - visited),
+              cobertura: assigned.length
+                ? Math.round((visited / assigned.length) * 100)
+                : 0,
+            };
+          }),
       });
     },
   );
   app.get(
-    "/v1/cobertura/territorios",
+    "/v1/:municipalityId/cobertura/territorios",
     requirePermission("reports:read"),
     async (request, response) => {
       const cicloId = request.query.cicloId
         ? String(request.query.cicloId)
         : undefined;
-      const snapshot = await operationalSnapshot(cicloId);
+      if (
+        cicloId &&
+        !cycleBelongsToMunicipality(cicloId, request.user!.municipalityId)
+      )
+        return response.status(404).json({ error: "Ciclo não encontrado" });
+      const snapshot = await operationalSnapshot(
+        request.user!.municipalityId,
+        cicloId,
+        request,
+      );
       return response.json({
-        data: mockApiData.territorios.map((territory) => {
+        data: (await scopedTerritories(request)).map((territory) => {
           const territoryProperties = snapshot.assignedProperties.filter(
             (property) => property.neighborhood === territory.nome,
           );
@@ -343,33 +838,68 @@ export function createApi(
     },
   );
   app.get(
-    "/v1/amostras",
+    "/v1/:municipalityId/amostras",
     requirePermission("laboratory:read"),
-    (_request, response) => response.json({ data: mockApiData.amostras }),
+    async (request, response) => {
+      const propertyIds = await scopedPropertyIds(request);
+      return response.json({
+        data: mockApiData.amostras.filter(
+          (sample) =>
+            sample.municipalityId === request.user!.municipalityId &&
+            propertyIds.has(sample.imovelId),
+        ),
+      });
+    },
   );
   app.get(
-    "/v1/estoque",
+    "/v1/:municipalityId/estoque",
     requirePermission("stock:read"),
-    (_request, response) => response.json({ data: mockApiData.estoque }),
+    (request, response) =>
+      response.json({
+        data: mockApiData.estoque.filter(
+          (item) =>
+            item.municipalityId === request.user!.municipalityId &&
+            resourceInScope(request, item),
+        ),
+      }),
   );
   app.get(
-    "/v1/relatorios/diario",
+    "/v1/:municipalityId/relatorios/diario",
     requirePermission("reports:read"),
     async (request, response) => {
       const cicloId = request.query.cicloId
         ? String(request.query.cicloId)
         : undefined;
+      if (
+        cicloId &&
+        !cycleBelongsToMunicipality(cicloId, request.user!.municipalityId)
+      )
+        return response.status(404).json({ error: "Ciclo não encontrado" });
       const data = request.query.data ? String(request.query.data) : undefined;
       const requestedAceId = request.query.aceId
         ? String(request.query.aceId)
         : undefined;
+      if (
+        requestedAceId &&
+        !mockApiData.usuarios.some(
+          (user) =>
+            user.id === requestedAceId &&
+            user.funcao === "CAMPO" &&
+            userInScope(request, user),
+        )
+      )
+        return response.status(404).json({ error: "ACE não encontrado" });
       // ACEs consultam somente o próprio relatório; gestores podem informar
       // um ACE específico ou consultar o consolidado municipal.
       const aceId =
         request.user?.role === "AGENTE_CAMPO"
           ? request.user.id
           : requestedAceId;
-      const snapshot = await operationalSnapshot(cicloId);
+      const snapshot = await operationalSnapshot(
+        request.user!.municipalityId,
+        cicloId,
+        request,
+      );
       const aceVisits = aceId
         ? snapshot.visits.filter((visit) => String(visit.aceId ?? "") === aceId)
         : snapshot.visits;
@@ -478,26 +1008,33 @@ export function createApi(
       ).length;
       return response.json({
         data: {
-          cicloId: cicloId ?? "ciclo-2026-6",
+          municipalityId: request.user!.municipalityId,
+          cicloId: cicloId ?? defaultCycleId(request.user!.municipalityId),
           data: data ?? "2026-11-22",
           visitas: visitas.length,
           retornos: aceMemoryStore
-            .returns({ cicloId })
+            .returns({ cicloId, municipalityId: request.user!.municipalityId })
             .filter((item) => !data || String(item.createdAt).startsWith(data))
             .length,
-          amostras: mockApiData.amostras.length,
+          amostras: mockApiData.amostras.filter(
+            (sample) =>
+              sample.municipalityId === request.user!.municipalityId &&
+              snapshot.properties.some(
+                (property) => property.id === sample.imovelId,
+              ),
+          ).length,
           datasDisponiveis,
           aceId: aceId ?? null,
           origem: "MOCK",
           metadata: {
-            municipio: "Lagoa de Itaenga",
-            localidade: "Lagoa de Itaenga",
+            municipio: municipalityName(request.user!.municipalityId),
+            localidade: municipalityName(request.user!.municipalityId),
             categoria: "1–sede",
             zona: "Urbana",
             tipo: "1–sede",
             concluida: visitas.length ? "S–sim" : "N–não",
             dataAtividade: data ?? "",
-            cicloAno: `${cicloId ?? "ciclo-2026-6"}/2026`,
+            cicloAno: `${cicloId ?? defaultCycleId(request.user!.municipalityId)}/2026`,
             agente: aceId ?? "",
             supervisor: "Gestor ACE",
           },
@@ -533,13 +1070,22 @@ export function createApi(
     },
   );
   app.get(
-    "/v1/relatorios/semanal",
+    "/v1/:municipalityId/relatorios/semanal",
     requirePermission("reports:read"),
     async (request, response) => {
       const cicloId = request.query.cicloId
         ? String(request.query.cicloId)
         : undefined;
-      const snapshot = await operationalSnapshot(cicloId);
+      if (
+        cicloId &&
+        !cycleBelongsToMunicipality(cicloId, request.user!.municipalityId)
+      )
+        return response.status(404).json({ error: "Ciclo não encontrado" });
+      const snapshot = await operationalSnapshot(
+        request.user!.municipalityId,
+        cicloId,
+        request,
+      );
       const cobertura = snapshot.assignedProperties.length
         ? Math.round(
             (snapshot.assignedProperties.filter((property) =>
@@ -551,6 +1097,7 @@ export function createApi(
         : 0;
       return response.json({
         data: {
+          municipalityId: request.user!.municipalityId,
           periodo: "semana-47-2026",
           visitas: snapshot.visits.length,
           cobertura,
@@ -560,13 +1107,22 @@ export function createApi(
     },
   );
   app.get(
-    "/v1/relatorios/ciclo",
+    "/v1/:municipalityId/relatorios/ciclo",
     requirePermission("reports:read"),
     async (request, response) => {
       const cicloId = request.query.cicloId
         ? String(request.query.cicloId)
         : undefined;
-      const snapshot = await operationalSnapshot(cicloId);
+      if (
+        cicloId &&
+        !cycleBelongsToMunicipality(cicloId, request.user!.municipalityId)
+      )
+        return response.status(404).json({ error: "Ciclo não encontrado" });
+      const snapshot = await operationalSnapshot(
+        request.user!.municipalityId,
+        cicloId,
+        request,
+      );
       const cobertura = snapshot.assignedProperties.length
         ? Math.round(
             (snapshot.assignedProperties.filter((property) =>
@@ -578,7 +1134,8 @@ export function createApi(
         : 0;
       return response.json({
         data: {
-          cicloId: cicloId ?? "ciclo-2026-6",
+          municipalityId: request.user!.municipalityId,
+          cicloId: cicloId ?? defaultCycleId(request.user!.municipalityId),
           visitas: snapshot.visits.length,
           cobertura,
           origem: "MOCK",
@@ -587,73 +1144,144 @@ export function createApi(
     },
   );
   app.get(
-    "/v1/ocorrencias",
+    "/v1/:municipalityId/ocorrencias",
     requirePermission("visits:read"),
-    (_request, response) =>
-      response.json({ data: aceMemoryStore.occurrences() }),
+    async (request, response) => {
+      const propertyIds = await scopedPropertyIds(request);
+      const visitIds = new Set(
+        aceMemoryStore
+          .visits({ municipalityId: request.user!.municipalityId })
+          .filter((visit) => propertyIds.has(String(visit.imovelId ?? "")))
+          .map((visit) => visit.id),
+      );
+      return response.json({
+        data: aceMemoryStore
+          .occurrences(undefined, request.user!.municipalityId)
+          .filter((occurrence) => visitIds.has(String(occurrence.visitId))),
+      });
+    },
   );
   app.get(
-    "/v1/saneamento",
+    "/v1/:municipalityId/saneamento",
     requirePermission("territory:read"),
-    (_request, response) => response.json({ data: mockSanitation }),
+    async (request, response) => {
+      const ownedNeighborhoods = new Set(
+        (await getScopedProperties(request)).map(
+          (property) => property.neighborhood,
+        ),
+      );
+      return response.json({
+        data: [...mockSanitation, ...mockRecifeSanitation].filter(
+          (item) =>
+            item.municipalityId === request.user!.municipalityId &&
+            (request.user?.role !== "AGENTE_CAMPO" ||
+              ownedNeighborhoods.has(item.bairro)) &&
+            mockApiData.territorios.some(
+              (territory) =>
+                territory.municipalityId === item.municipalityId &&
+                territory.nome === item.bairro &&
+                territoryInScope(request, territory),
+            ),
+        ),
+      });
+    },
   );
   app.get(
-    "/v1/estoque/movimentacoes",
+    "/v1/:municipalityId/estoque/movimentacoes",
     requirePermission("stock:read"),
-    (_request, response) => response.json({ data: [] }),
+    (request, response) =>
+      response.json({ data: [], municipalityId: request.user!.municipalityId }),
   );
   app.get(
-    "/v1/planejamento/ciclos",
-    requirePermission("planning:read"),
-    (_request, response) => response.json({ data: mockApiData.ciclos }),
-  );
-  app.get(
-    "/v1/planejamento/ciclos/:id/acoes",
+    "/v1/:municipalityId/planejamento/ciclos",
     requirePermission("planning:read"),
     (request, response) =>
-      response.json({ data: [], cicloId: request.params.id }),
-  );
-  app.get("/v1/mapas", requirePermission("maps:read"), (_request, response) =>
-    response.json({ data: { municipio: "Lagoa de Itaenga", origem: "MOCK" } }),
+      response.json({
+        data: mockApiData.ciclos.filter(
+          (cycle) => cycle.municipalityId === request.user!.municipalityId,
+        ),
+      }),
   );
   app.get(
-    "/v1/hotspots",
+    "/v1/:municipalityId/planejamento/ciclos/:id/acoes",
+    requirePermission("planning:read"),
+    (request, response) => {
+      const cycleId = String(request.params.id);
+      if (!cycleBelongsToMunicipality(cycleId, request.user!.municipalityId))
+        return response.status(404).json({ error: "Ciclo não encontrado" });
+      return response.json({
+        data: [],
+        cicloId: cycleId,
+        municipalityId: request.user!.municipalityId,
+      });
+    },
+  );
+  app.get(
+    "/v1/:municipalityId/mapas",
     requirePermission("maps:read"),
-    (_request, response) => response.json({ data: [] }),
+    (request, response) =>
+      response.json({
+        data: {
+          municipalityId: request.user!.municipalityId,
+          municipio: municipalityName(request.user!.municipalityId),
+          origem: "MOCK",
+        },
+      }),
   );
   app.get(
-    "/v1/ingestao",
+    "/v1/:municipalityId/hotspots",
+    requirePermission("maps:read"),
+    (request, response) =>
+      response.json({ data: [], municipalityId: request.user!.municipalityId }),
+  );
+  app.get(
+    "/v1/:municipalityId/ingestao",
     requirePermission("territory:manage"),
-    (_request, response) =>
-      response.json({ data: { status: "PRONTO", origem: "MOCK" } }),
+    (request, response) =>
+      response.json({
+        data: {
+          municipalityId: request.user!.municipalityId,
+          status: "PRONTO",
+          origem: "MOCK",
+        },
+      }),
   );
   app.get(
-    "/v1/priorizacao",
+    "/v1/:municipalityId/priorizacao",
     requirePermission("prioritization:read"),
-    (_request, response) => response.json({ data: [] }),
+    (request, response) =>
+      response.json({ data: [], municipalityId: request.user!.municipalityId }),
   );
   app.get(
-    "/v1/diagnostico",
+    "/v1/:municipalityId/diagnostico",
     requirePermission("diagnosis:read"),
-    (_request, response) => response.json({ data: [] }),
+    (request, response) =>
+      response.json({ data: [], municipalityId: request.user!.municipalityId }),
   );
   app.get(
-    "/v1/imoveis",
+    "/v1/:municipalityId/imoveis",
     requirePermission("visits:read"),
     async (request: Request, response: Response) => {
       const block = request.query.quarteirao
         ? Number(request.query.quarteirao)
         : undefined;
-      const result = await listProperties.execute({
-        search: String(request.query.busca ?? ""),
-        block: Number.isFinite(block) ? block : undefined,
-        assignedAceId:
-          request.user?.role === "AGENTE_CAMPO"
-            ? request.user.id
-            : request.query.aceId
-              ? String(request.query.aceId)
-              : undefined,
-      });
+      const result = (
+        await listProperties.execute({
+          search: String(request.query.busca ?? ""),
+          block: Number.isFinite(block) ? block : undefined,
+          municipalityId: request.user!.municipalityId,
+          assignedAceId:
+            request.user?.role === "AGENTE_CAMPO"
+              ? request.user.id
+              : request.query.aceId
+                ? String(request.query.aceId)
+                : undefined,
+        })
+      ).filter(
+        (property) =>
+          property.municipalityId === request.user!.municipalityId &&
+          resourceInScope(request, property),
+      );
       const hasPagination =
         request.query.page !== undefined || request.query.limit !== undefined;
       const requestedPage = Number(request.query.page ?? 1);
@@ -684,7 +1312,9 @@ export function createApi(
           situacaoCadastral: "ATIVO",
           zona:
             mockApiData.territorios.find(
-              (territory) => territory.nome === property.neighborhood,
+              (territory) =>
+                territory.nome === property.neighborhood &&
+                territory.municipalityId === request.user!.municipalityId,
             )?.zona === "Rural"
               ? "RURAL"
               : "URBANA",
@@ -696,17 +1326,29 @@ export function createApi(
             origem: "CADASTRO_DEMO",
           },
           pontoMapa: { x: 0, y: 0 },
-          ultimaVisita: normalizeVisit(aceMemoryStore.latestVisit(property.id)),
+          ultimaVisita: normalizeVisit(
+            aceMemoryStore.latestVisit(
+              property.id,
+              request.user!.municipalityId,
+            ),
+          ),
         })),
       });
     },
   );
   app.get(
-    "/v1/imoveis/:id",
+    "/v1/:municipalityId/imoveis/:id",
     requirePermission("visits:read"),
     async (request, response) => {
-      const property = await getProperty.execute(String(request.params.id));
-      if (!property)
+      const property = await getProperty.execute(
+        String(request.params.id),
+        request.user!.municipalityId,
+      );
+      if (
+        !property ||
+        property.municipalityId !== request.user!.municipalityId ||
+        !resourceInScope(request, property)
+      )
         return response.status(404).json({ error: "Imóvel não encontrado" });
       if (
         request.user?.role === "AGENTE_CAMPO" &&
@@ -735,168 +1377,351 @@ export function createApi(
             origem: "CADASTRO_DEMO",
           },
           pontoMapa: { x: 0, y: 0 },
-          ultimaVisita: normalizeVisit(aceMemoryStore.latestVisit(property.id)),
+          ultimaVisita: normalizeVisit(
+            aceMemoryStore.latestVisit(
+              property.id,
+              request.user!.municipalityId,
+            ),
+          ),
         },
       });
     },
   );
   app.post(
-    "/v1/visitas",
+    "/v1/:municipalityId/visitas",
     requirePermission("visits:write"),
-    (request, response) =>
-      response.status(201).json({
-        data: aceMemoryStore.createVisit(request.body, request.user!.id),
-      }),
+    async (request, response) => {
+      const property = await propertyBelongsToRequest(
+        request.body?.imovelId,
+        request,
+      );
+      if (!property)
+        return response.status(404).json({ error: "Imóvel não encontrado" });
+      const cycleId = String(request.body?.cicloId ?? "");
+      if (!cycleBelongsToMunicipality(cycleId, request.user!.municipalityId))
+        return response.status(404).json({ error: "Ciclo não encontrado" });
+      return response.status(201).json({
+        data: aceMemoryStore.createVisit(
+          { ...request.body, imovelId: property.id },
+          request.user!.id,
+          request.user!.municipalityId,
+        ),
+      });
+    },
   );
   app.get(
-    "/v1/visitas",
+    "/v1/:municipalityId/visitas",
     requirePermission("visits:read"),
-    (request, response) =>
-      response.json({
+    async (request, response) => {
+      const cicloId = request.query.cicloId
+        ? String(request.query.cicloId)
+        : undefined;
+      if (
+        cicloId &&
+        !cycleBelongsToMunicipality(cicloId, request.user!.municipalityId)
+      )
+        return response.status(404).json({ error: "Ciclo não encontrado" });
+      const requestedAceId = request.query.aceId
+        ? String(request.query.aceId)
+        : undefined;
+      if (
+        request.user?.role !== "AGENTE_CAMPO" &&
+        requestedAceId &&
+        !mockApiData.usuarios.some(
+          (user) =>
+            user.id === requestedAceId &&
+            user.funcao === "CAMPO" &&
+            userInScope(request, user),
+        )
+      )
+        return response.status(404).json({ error: "ACE não encontrado" });
+      const propertyIds = await scopedPropertyIds(request);
+      return response.json({
         data: aceMemoryStore
           .visits({
-            aceId: request.query.aceId
-              ? String(request.query.aceId)
-              : undefined,
+            aceId:
+              request.user?.role === "AGENTE_CAMPO"
+                ? request.user.id
+                : requestedAceId,
             propertyId: request.query.imovelId
               ? String(request.query.imovelId)
               : undefined,
+            municipalityId: request.user!.municipalityId,
           })
           .filter(
             (visit) =>
-              !request.query.cicloId ||
-              String(visit.cicloId ?? "ciclo-2026-6") ===
-                String(request.query.cicloId),
+              propertyIds.has(String(visit.imovelId ?? "")) &&
+              (request.user?.role !== "AGENTE_CAMPO" ||
+                visit.aceId === request.user.id) &&
+              (!cicloId ||
+                String(
+                  visit.cicloId ?? defaultCycleId(request.user!.municipalityId),
+                ) === cicloId),
           )
           .map((visit) => normalizeVisit(visit)),
-      }),
+      });
+    },
   );
   app.get(
-    "/v1/visitas/:id",
+    "/v1/:municipalityId/visitas/:id",
     requirePermission("visits:read"),
-    (request, response) =>
-      response.json({
-        data: normalizeVisit(aceMemoryStore.visit(String(request.params.id))),
-      }),
+    async (request, response) => {
+      const visit = await visitBelongsToRequest(
+        String(request.params.id),
+        request,
+      );
+      if (!visit)
+        return response.status(404).json({ error: "Visita não encontrada" });
+      return response.json({ data: normalizeVisit(visit) });
+    },
   );
   app.get(
-    "/v1/visitas/:id/ocorrencias",
+    "/v1/:municipalityId/visitas/:id/ocorrencias",
     requirePermission("visits:read"),
-    (request, response) =>
-      response.json({
-        data: aceMemoryStore.occurrences(String(request.params.id)),
-      }),
+    async (request, response) => {
+      const visit = await visitBelongsToRequest(
+        String(request.params.id),
+        request,
+      );
+      if (!visit)
+        return response.status(404).json({ error: "Visita não encontrada" });
+      return response.json({
+        data: aceMemoryStore.occurrences(
+          String(request.params.id),
+          request.user!.municipalityId,
+        ),
+      });
+    },
   );
   app.post(
-    "/v1/visitas/:id/ocorrencias",
+    "/v1/:municipalityId/visitas/:id/ocorrencias",
     requirePermission("visits:write"),
-    (request, response) =>
-      response.status(201).json({
+    async (request, response) => {
+      const visit = await visitBelongsToRequest(
+        String(request.params.id),
+        request,
+      );
+      if (!visit)
+        return response.status(404).json({ error: "Visita não encontrada" });
+      return response.status(201).json({
         data: aceMemoryStore.createOccurrence(
           String(request.params.id),
           request.body,
+          request.user!.municipalityId,
         ),
-      }),
+      });
+    },
   );
   app.post(
-    "/v1/visitas/:id/anexos",
+    "/v1/:municipalityId/visitas/:id/anexos",
     requirePermission("visits:write"),
-    (request, response) =>
-      response.status(201).json({
+    async (request, response) => {
+      const visit = await visitBelongsToRequest(
+        String(request.params.id),
+        request,
+      );
+      if (!visit)
+        return response.status(404).json({ error: "Visita não encontrada" });
+      return response.status(201).json({
         data: aceMemoryStore.createAttachment(
           String(request.params.id),
           request.body,
+          request.user!.municipalityId,
         ),
-      }),
+      });
+    },
   );
   app.get(
-    "/v1/visitas/:id/anexos",
+    "/v1/:municipalityId/visitas/:id/anexos",
     requirePermission("visits:read"),
-    (request, response) =>
-      response.json({
-        data: aceMemoryStore.attachments(String(request.params.id)),
-      }),
+    async (request, response) => {
+      const visit = await visitBelongsToRequest(
+        String(request.params.id),
+        request,
+      );
+      if (!visit)
+        return response.status(404).json({ error: "Visita não encontrada" });
+      return response.json({
+        data: aceMemoryStore.attachments(
+          String(request.params.id),
+          request.user!.municipalityId,
+        ),
+      });
+    },
   );
   app.get(
-    "/v1/retornos",
+    "/v1/:municipalityId/retornos",
     requirePermission("visits:read"),
-    (request, response) =>
-      response.json({
-        data: aceMemoryStore.returns({
-          aceId: request.query.aceId ? String(request.query.aceId) : undefined,
-          propertyId: request.query.imovelId
-            ? String(request.query.imovelId)
-            : undefined,
-          cicloId: request.query.cicloId
-            ? String(request.query.cicloId)
-            : undefined,
-        }),
-      }),
+    async (request, response) => {
+      const cicloId = request.query.cicloId
+        ? String(request.query.cicloId)
+        : undefined;
+      if (
+        cicloId &&
+        !cycleBelongsToMunicipality(cicloId, request.user!.municipalityId)
+      )
+        return response.status(404).json({ error: "Ciclo não encontrado" });
+      const propertyIds = await scopedPropertyIds(request);
+      const aceId =
+        request.user?.role === "AGENTE_CAMPO"
+          ? request.user.id
+          : request.query.aceId
+            ? String(request.query.aceId)
+            : undefined;
+      if (
+        aceId &&
+        !mockApiData.usuarios.some(
+          (user) => user.id === aceId && userInScope(request, user),
+        )
+      )
+        return response.status(404).json({ error: "ACE não encontrado" });
+      return response.json({
+        data: aceMemoryStore
+          .returns({
+            aceId,
+            propertyId: request.query.imovelId
+              ? String(request.query.imovelId)
+              : undefined,
+            cicloId,
+            municipalityId: request.user!.municipalityId,
+          })
+          .filter((item) => propertyIds.has(String(item.imovelId))),
+      });
+    },
   );
   app.post(
-    "/v1/retornos",
+    "/v1/:municipalityId/retornos",
     requirePermission("visits:write"),
-    (request, response) =>
-      response.status(201).json({
-        data: aceMemoryStore.createReturn(request.body, request.user!.id),
-      }),
+    async (request, response) => {
+      const property = await propertyBelongsToRequest(
+        request.body?.imovelId,
+        request,
+      );
+      if (!property)
+        return response.status(404).json({ error: "Imóvel não encontrado" });
+      const cycleId = String(request.body?.cicloId ?? "");
+      if (!cycleBelongsToMunicipality(cycleId, request.user!.municipalityId))
+        return response.status(404).json({ error: "Ciclo não encontrado" });
+      return response.status(201).json({
+        data: aceMemoryStore.createReturn(
+          { ...request.body, imovelId: property.id, cicloId: cycleId },
+          request.user!.id,
+          request.user!.municipalityId,
+        ),
+      });
+    },
   );
   app.get(
-    "/v1/imoveis/:id/visitas",
+    "/v1/:municipalityId/imoveis/:id/visitas",
     requirePermission("visits:read"),
-    (request, response) =>
-      response.json({
+    async (request, response) => {
+      const property = await propertyBelongsToRequest(
+        request.params.id,
+        request,
+      );
+      if (!property)
+        return response.status(404).json({ error: "Imóvel não encontrado" });
+      return response.json({
         data: aceMemoryStore
-          .visitsByProperty(String(request.params.id))
+          .visitsByProperty(property.id, request.user!.municipalityId)
           .map((visit) => normalizeVisit(visit)),
-      }),
+      });
+    },
   );
   app.get(
-    "/v1/imoveis/:id/retornos",
+    "/v1/:municipalityId/imoveis/:id/retornos",
     requirePermission("visits:read"),
-    (request, response) =>
-      response.json({
-        data: aceMemoryStore.returns({ propertyId: String(request.params.id) }),
-      }),
+    async (request, response) => {
+      const property = await propertyBelongsToRequest(
+        request.params.id,
+        request,
+      );
+      if (!property)
+        return response.status(404).json({ error: "Imóvel não encontrado" });
+      return response.json({
+        data: aceMemoryStore.returns({
+          propertyId: property.id,
+          municipalityId: request.user!.municipalityId,
+        }),
+      });
+    },
   );
   app.get(
-    "/v1/usuarios/aces/:id/historico",
+    "/v1/:municipalityId/usuarios/aces/:id/historico",
     requirePermission("reports:read"),
     async (request, response) => {
       const aceId = String(request.params.id);
       const cicloId = request.query.cicloId
         ? String(request.query.cicloId)
         : undefined;
+      if (
+        cicloId &&
+        !cycleBelongsToMunicipality(cicloId, request.user!.municipalityId)
+      )
+        return response.status(404).json({ error: "Ciclo não encontrado" });
+      if (
+        !mockApiData.usuarios.some(
+          (user) =>
+            user.id === aceId &&
+            user.funcao === "CAMPO" &&
+            userInScope(request, user),
+        )
+      )
+        return response.status(404).json({ error: "ACE não encontrado" });
+      if (request.user?.role === "AGENTE_CAMPO" && aceId !== request.user.id)
+        return response.status(404).json({ error: "ACE não encontrado" });
       const visits = aceMemoryStore
-        .visitsByAce(aceId)
+        .visitsByAce(aceId, request.user!.municipalityId)
         .filter(
           (visit) =>
-            !cicloId || String(visit.cicloId ?? "ciclo-2026-6") === cicloId,
+            !cicloId ||
+            String(
+              visit.cicloId ?? defaultCycleId(request.user!.municipalityId),
+            ) === cicloId,
         );
       const visited = new Set(visits.map((item) => item.imovelId)).size;
-      const properties = await repository.list({ assignedAceId: aceId });
+      const properties = (
+        await repository.list({
+          assignedAceId: aceId,
+          municipalityId: request.user!.municipalityId,
+        })
+      ).filter(
+        (property) =>
+          property.municipalityId === request.user!.municipalityId &&
+          resourceInScope(request, property),
+      );
       const atribuidos = properties.length;
       return response.json({
         data: {
+          municipalityId: request.user!.municipalityId,
           aceId,
           visitas: visits,
           visitados: visited,
           atribuidos,
           pendentes: Math.max(0, atribuidos - visited),
           cobertura: atribuidos ? Math.round((visited / atribuidos) * 100) : 0,
-          retornos: aceMemoryStore.returns({ aceId, cicloId }),
+          retornos: aceMemoryStore.returns({
+            aceId,
+            cicloId,
+            municipalityId: request.user!.municipalityId,
+          }),
         },
       });
     },
   );
   app.get(
-    "/v1/me/historico",
+    "/v1/:municipalityId/me/historico",
     requirePermission("visits:read"),
     async (request, response) => {
       const aceId = request.user?.id ?? "";
       const cicloId = request.query.cicloId
         ? String(request.query.cicloId)
         : undefined;
+      if (
+        cicloId &&
+        !cycleBelongsToMunicipality(cicloId, request.user!.municipalityId)
+      )
+        return response.status(404).json({ error: "Ciclo não encontrado" });
       const data = request.query.data ? String(request.query.data) : undefined;
       const semana = request.query.semana
         ? String(request.query.semana)
@@ -912,19 +1737,36 @@ export function createApi(
         );
         return `${thursday.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
       };
-      const visits = aceMemoryStore.visitsByAce(aceId).filter((visit) => {
-        if (cicloId && String(visit.cicloId ?? "") !== cicloId) return false;
-        const date = String(visit.dataAtividade ?? visit.createdAt ?? "");
-        if (data && !date.startsWith(data)) return false;
-        if (semana && isoWeek(date) !== semana) return false;
-        return true;
-      });
-      const properties = await repository.list({ assignedAceId: aceId });
+      const visits = aceMemoryStore
+        .visitsByAce(aceId, request.user!.municipalityId)
+        .filter((visit) => {
+          if (visit.aceId !== request.user!.id) return false;
+          if (cicloId && String(visit.cicloId ?? "") !== cicloId) return false;
+          const date = String(visit.dataAtividade ?? visit.createdAt ?? "");
+          if (data && !date.startsWith(data)) return false;
+          if (semana && isoWeek(date) !== semana) return false;
+          return true;
+        });
+      const properties = (
+        await repository.list({
+          assignedAceId: aceId,
+          municipalityId: request.user!.municipalityId,
+        })
+      ).filter(
+        (property) =>
+          property.municipalityId === request.user!.municipalityId &&
+          resourceInScope(request, property),
+      );
       return response.json({
         data: {
+          municipalityId: request.user!.municipalityId,
           aceId,
           visitas: visits,
-          retornos: aceMemoryStore.returns({ aceId, cicloId }),
+          retornos: aceMemoryStore.returns({
+            aceId,
+            cicloId,
+            municipalityId: request.user!.municipalityId,
+          }),
           atribuidos: properties.length,
           visitados: new Set(visits.map((visit) => visit.imovelId)).size,
         },
@@ -932,12 +1774,30 @@ export function createApi(
     },
   );
   app.get(
-    "/v1/usuarios/aces/:id/imoveis",
+    "/v1/:municipalityId/usuarios/aces/:id/imoveis",
     requirePermission("visits:read"),
     async (request, response) => {
-      const properties = await listProperties.execute({
-        assignedAceId: String(request.params.id),
-      });
+      const aceId = String(request.params.id);
+      const ace = mockApiData.usuarios.find(
+        (user) =>
+          user.id === aceId &&
+          user.funcao === "CAMPO" &&
+          userInScope(request, user),
+      );
+      if (!ace)
+        return response.status(404).json({ error: "ACE não encontrado" });
+      if (request.user?.role === "AGENTE_CAMPO" && aceId !== request.user.id)
+        return response.status(404).json({ error: "ACE não encontrado" });
+      const properties = (
+        await listProperties.execute({
+          assignedAceId: aceId,
+          municipalityId: request.user!.municipalityId,
+        })
+      ).filter(
+        (property) =>
+          property.municipalityId === request.user!.municipalityId &&
+          resourceInScope(request, property),
+      );
       return response.json({
         data: properties.map((property) => ({
           ...property,
@@ -958,61 +1818,95 @@ export function createApi(
             origem: "CADASTRO_DEMO",
           },
           pontoMapa: { x: 0, y: 0 },
-          ultimaVisita: normalizeVisit(aceMemoryStore.latestVisit(property.id)),
+          ultimaVisita: normalizeVisit(
+            aceMemoryStore.latestVisit(
+              property.id,
+              request.user!.municipalityId,
+            ),
+          ),
         })),
       });
     },
   );
   app.post(
-    "/v1/sincronizacao",
+    "/v1/:municipalityId/sincronizacao",
     requirePermission("visits:write"),
     (request, response) => {
       const operationUuid = String(
         request.body.operationUuid ?? crypto.randomUUID(),
       );
       return response.status(201).json({
-        data: aceMemoryStore.synchronize(operationUuid, request.body),
+        data: aceMemoryStore.synchronize(
+          operationUuid,
+          {
+            ...request.body,
+            userId: request.user!.id,
+            secretariaIds: request.user!.secretariaIds,
+            unidadeIds: request.user!.unidadeIds,
+          },
+          request.user!.municipalityId,
+        ),
       });
     },
   );
   app.get(
-    "/v1/sincronizacao/:operationUuid",
+    "/v1/:municipalityId/sincronizacao/:operationUuid",
+    requirePermission("visits:read"),
+    (request, response) => {
+      const record = aceMemoryStore.synchronization(
+        String(request.params.operationUuid),
+        request.user!.municipalityId,
+      );
+      if (!synchronizationInScope(request, record))
+        return response.status(404).json({ error: "Operação não encontrada" });
+      return response.json({ data: record });
+    },
+  );
+  app.get(
+    "/v1/:municipalityId/sincronizacao",
     requirePermission("visits:read"),
     (request, response) =>
       response.json({
-        data: aceMemoryStore.synchronization(
-          String(request.params.operationUuid),
-        ),
+        data: aceMemoryStore
+          .synchronizations(request.user!.municipalityId)
+          .filter((record) => synchronizationInScope(request, record)),
+        municipalityId: request.user!.municipalityId,
       }),
   );
   app.get(
-    "/v1/sincronizacao",
+    "/v1/:municipalityId/fichas-manuais",
     requirePermission("visits:read"),
-    (_request, response) =>
-      response.json({ data: aceMemoryStore.synchronizations() }),
-  );
-  app.get(
-    "/v1/fichas-manuais",
-    requirePermission("visits:read"),
-    (_request, response) =>
-      response.json({
-        data: aceMemoryStore.allVisits.filter(
-          (visit) => visit.origemRegistro === "PAPEL",
-        ),
-      }),
-  );
-  app.get(
-    "/v1/estoque/consumo",
-    requirePermission("stock:read"),
-    (_request, response) =>
-      response.json({
-        data: aceMemoryStore.allVisits
+    async (request, response) => {
+      const propertyIds = await scopedPropertyIds(request);
+      return response.json({
+        data: aceMemoryStore
+          .visits({ municipalityId: request.user!.municipalityId })
           .filter(
             (visit) =>
-              Number(visit.larvicida1Quantidade ?? 0) > 0 ||
-              Number(visit.larvicida2Quantidade ?? 0) > 0,
+              visit.origemRegistro === "PAPEL" &&
+              propertyIds.has(String(visit.imovelId ?? "")),
+          ),
+        municipalityId: request.user!.municipalityId,
+      });
+    },
+  );
+  app.get(
+    "/v1/:municipalityId/estoque/consumo",
+    requirePermission("stock:read"),
+    async (request, response) => {
+      const propertyIds = await scopedPropertyIds(request);
+      return response.json({
+        data: aceMemoryStore
+          .visits({ municipalityId: request.user!.municipalityId })
+          .filter(
+            (visit) =>
+              (propertyIds.has(String(visit.imovelId ?? "")) &&
+                Number(visit.larvicida1Quantidade ?? 0) > 0) ||
+              (propertyIds.has(String(visit.imovelId ?? "")) &&
+                Number(visit.larvicida2Quantidade ?? 0) > 0),
           )
           .map((visit) => ({
+            municipalityId: request.user!.municipalityId,
             visitaId: visit.id,
             imovelId: visit.imovelId,
             aceId: visit.aceId,
@@ -1021,45 +1915,75 @@ export function createApi(
             larvicida2Tipo: visit.larvicida2Tipo ?? "",
             larvicida2Quantidade: Number(visit.larvicida2Quantidade ?? 0),
           })),
-      }),
+      });
+    },
   );
   app.get(
-    "/v1/mapas/aces",
+    "/v1/:municipalityId/mapas/aces",
     requirePermission("maps:read"),
-    (_request, response) =>
-      response.json({
-        data: mockApiData.usuarios.map((user, index) => ({
-          aceId: user.id,
-          nome: user.nome,
-          latitude: -7.94 + index * 0.002,
-          longitude: -35.29 + index * 0.002,
-          atualizadoEm: "2026-11-22T09:00:00-03:00",
-          origem: "MOCK",
-        })),
-      }),
-  );
-  app.get(
-    "/v1/amostras/:id",
-    requirePermission("laboratory:read"),
     (request, response) =>
       response.json({
-        data:
-          mockApiData.amostras.find(
-            (sample) => sample.id === request.params.id,
-          ) ?? null,
+        data: mockApiData.usuarios
+          .filter((user) => userInScope(request, user))
+          .map((user, index) => ({
+            municipalityId: user.municipalityId,
+            aceId: user.id,
+            nome: user.nome,
+            latitude: -7.94 + index * 0.002,
+            longitude: -35.29 + index * 0.002,
+            atualizadoEm: "2026-11-22T09:00:00-03:00",
+            origem: "MOCK",
+          })),
       }),
+  );
+  app.get(
+    "/v1/:municipalityId/amostras/:id",
+    requirePermission("laboratory:read"),
+    async (request, response) => {
+      const propertyIds = await scopedPropertyIds(request);
+      const sample = mockApiData.amostras.find(
+        (item) =>
+          item.id === request.params.id &&
+          item.municipalityId === request.user!.municipalityId &&
+          propertyIds.has(item.imovelId),
+      );
+      if (!sample)
+        return response.status(404).json({ error: "Amostra não encontrada" });
+      return response.json({ data: sample });
+    },
   );
   app.post(
-    "/v1/amostras/:id/resultado",
+    "/v1/:municipalityId/amostras/:id/resultado",
     requirePermission("laboratory:write"),
-    (request, response) =>
-      response.status(201).json({
-        data: {
-          amostraId: request.params.id,
-          ...request.body,
-          origem: "MOCK",
-        },
-      }),
+    async (request, response) => {
+      const input = z
+        .object({
+          resultado: z.enum(["POSITIVO", "NEGATIVO", "INCONCLUSIVO"]),
+          observacao: z.string().max(2000).optional(),
+        })
+        .safeParse(request.body);
+      if (!input.success)
+        return response
+          .status(400)
+          .json({ error: "Resultado laboratorial inválido" });
+      const propertyIds = await scopedPropertyIds(request);
+      const sample = mockApiData.amostras.find(
+        (item) =>
+          item.id === request.params.id &&
+          item.municipalityId === request.user!.municipalityId &&
+          propertyIds.has(item.imovelId),
+      );
+      if (!sample)
+        return response.status(404).json({ error: "Amostra não encontrada" });
+      Object.assign(sample, {
+        resultado: input.data.resultado,
+        observacaoResultado: input.data.observacao,
+        status: "ANALISADA",
+      });
+      return response.status(201).json({
+        data: { amostraId: sample.id, ...sample, origem: "MOCK" },
+      });
+    },
   );
   return app;
 }

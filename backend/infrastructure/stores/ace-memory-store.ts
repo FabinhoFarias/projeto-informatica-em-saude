@@ -2,65 +2,82 @@ import crypto from "node:crypto";
 import { properties } from "../mock-data/properties";
 
 export type StoredRecord = Record<string, unknown> & { id: string };
+const MOCK_SEED_MUNICIPALITIES = ["lagoa-de-itaenga", "recife"] as const;
 
 const demoAceIds = ["u-4", "u-5", "u-8", "u-10"];
+const recifeAceIds = ["recife-u-4", "recife-u-5"];
 const assignedProperties = properties.filter(
   (property) => property.assignedAceId,
 );
-const territoryNames = [
-  ...new Set(assignedProperties.map((property) => property.neighborhood)),
-];
-const seededVisitProperties = territoryNames.flatMap(
-  (territory, territoryIndex) => {
-    const territoryProperties = assignedProperties.filter(
-      (property) => property.neighborhood === territory,
+const seededVisitProperties = MOCK_SEED_MUNICIPALITIES.flatMap(
+  (municipalityId) => {
+    const municipalityProperties = assignedProperties.filter(
+      (property) => property.municipalityId === municipalityId,
     );
-    const targetCoverage =
-      30 + (territoryIndex * 40) / Math.max(1, territoryNames.length - 1);
-    return territoryProperties.slice(
-      0,
-      Math.round((territoryProperties.length * targetCoverage) / 100),
-    );
+    const neighborhoods = [
+      ...new Set(municipalityProperties.map((p) => p.neighborhood)),
+    ];
+    return neighborhoods.flatMap((neighborhood, index) => {
+      const group = municipalityProperties.filter(
+        (p) => p.neighborhood === neighborhood,
+      );
+      const coverage =
+        30 + (index * 40) / Math.max(1, neighborhoods.length - 1);
+      return group
+        .slice(0, Math.round((group.length * coverage) / 100))
+        .map((property) => ({ property, municipalityId }));
+    });
   },
 );
-const visits: StoredRecord[] = seededVisitProperties.map((property, index) => {
-  const aceId = property.assignedAceId ?? demoAceIds[index % demoAceIds.length];
-  const dataAtividade = `2026-11-${String(17 + (index % 6)).padStart(2, "0")}`;
-  const concluida = index % 19 !== 0 && index % 17 !== 0;
-  return {
-    id: `visita-seed-${index + 1}`,
-    imovelId: property.id,
-    aceId,
-    cicloId: "ciclo-2026-6",
-    acesso: index % 19 === 0 ? "RECUSA" : index % 17 === 0 ? "FECHADO" : "REALIZADO",
-    dataAtividade,
-    formulario: {
-      depositos: {
-        A1: concluida ? index % 3 : 0,
-        A2: concluida ? index % 2 : 0,
-        B: concluida ? (index + 1) % 4 : 0,
-        C: concluida ? index % 2 : 0,
-        D1: concluida ? index % 3 : 0,
-        D2: concluida ? (index + 1) % 3 : 0,
-        E: concluida ? index % 2 : 0,
+const visits: StoredRecord[] = seededVisitProperties.map(
+  ({ property, municipalityId }, index) => {
+    const aceIds = municipalityId === "recife" ? recifeAceIds : demoAceIds;
+    const aceId = property.assignedAceId ?? aceIds[index % aceIds.length];
+    const dataAtividade = `2026-11-${String(17 + (index % 6)).padStart(2, "0")}`;
+    const concluida = index % 19 !== 0 && index % 17 !== 0;
+    return {
+      id: `visita-seed-${index + 1}`,
+      municipalityId,
+      imovelId: property.id,
+      aceId,
+      cicloId:
+        municipalityId === "recife" ? "recife-ciclo-2026-6" : "ciclo-2026-6",
+      acesso:
+        index % 19 === 0
+          ? "RECUSA"
+          : index % 17 === 0
+            ? "FECHADO"
+            : "REALIZADO",
+      dataAtividade,
+      formulario: {
+        depositos: {
+          A1: concluida ? index % 3 : 0,
+          A2: concluida ? index % 2 : 0,
+          B: concluida ? (index + 1) % 4 : 0,
+          C: concluida ? index % 2 : 0,
+          D1: concluida ? index % 3 : 0,
+          D2: concluida ? (index + 1) % 3 : 0,
+          E: concluida ? index % 2 : 0,
+        },
+        imovelInspecionado: concluida,
+        quantidadeTubitos: concluida && index % 5 === 0 ? 2 : 0,
+        depositosEliminados: concluida ? index % 3 : 0,
+        imovelTratado: concluida && index % 4 === 0,
       },
-      imovelInspecionado: concluida,
-      quantidadeTubitos: concluida && index % 5 === 0 ? 2 : 0,
-      depositosEliminados: concluida ? index % 3 : 0,
-      imovelTratado: concluida && index % 4 === 0,
-    },
-    statusConteudo: "CONCLUIDO",
-    status: "SINCRONIZADO",
-    origem: "MOCK_SEED",
-    createdAt: `${dataAtividade}T08:00:00-03:00`,
-  };
-});
+      statusConteudo: "CONCLUIDO",
+      status: "SINCRONIZADO",
+      origem: "MOCK_SEED",
+      createdAt: `${dataAtividade}T08:00:00-03:00`,
+    };
+  },
+);
 const occurrences: StoredRecord[] = [];
 const attachments: StoredRecord[] = [];
 const returns: StoredRecord[] = visits
   .filter((visit) => visit.acesso === "RECUSA" || visit.acesso === "FECHADO")
   .map((visit, index) => ({
     id: `retorno-seed-${index + 1}`,
+    municipalityId: String(visit.municipalityId),
     imovelId: visit.imovelId,
     aceId: visit.aceId,
     cicloId: visit.cicloId,
@@ -70,6 +87,7 @@ const returns: StoredRecord[] = visits
   }));
 const assignments: StoredRecord[] = Array.from({ length: 60 }, (_, index) => ({
   id: `atribuicao-${index + 1}`,
+  municipalityId: "lagoa-de-itaenga",
   quarteiraoId: `quarteirao-${index + 1}`,
   aceId:
     index < 12
@@ -82,22 +100,38 @@ const assignments: StoredRecord[] = Array.from({ length: 60 }, (_, index) => ({
   cicloId: "ciclo-2026-6",
   origem: "MOCK",
   createdAt: "2026-11-01T08:00:00-03:00",
-}));
-const syncOperations = new Map<string, StoredRecord>();
+})).concat(
+  Array.from({ length: 91 }, (_, index) => ({
+    id: `recife-atribuicao-${index + 1}`,
+    municipalityId: "recife",
+    quarteiraoId: `recife-quarteirao-${index + 1}`,
+    aceId: recifeAceIds[index < 46 ? 0 : 1],
+    cicloId: "recife-ciclo-2026-6",
+    origem: "MOCK",
+    createdAt: "2026-11-01T08:00:00-03:00",
+  })),
+);
+const syncOperations = new Map<string, StoredRecord[]>();
 
 function record(
   prefix: string,
   payload: Record<string, unknown>,
 ): StoredRecord {
-  return { id: `${prefix}-${crypto.randomUUID()}`, ...payload };
+  return { ...payload, id: `${prefix}-${crypto.randomUUID()}` };
 }
 
 export const aceMemoryStore = {
-  createVisit(payload: Record<string, unknown>, userId: string) {
+  createVisit(
+    payload: Record<string, unknown>,
+    userId: string,
+    municipalityId: string,
+  ) {
     const operationUuid = crypto.randomUUID();
     const item = record("visita", {
       ...payload,
-      aceId: payload.aceId ?? userId,
+      operationUuid,
+      municipalityId,
+      aceId: userId,
       formulario: payload,
       statusConteudo: "CONCLUIDO",
       operacaoSync: {
@@ -112,108 +146,177 @@ export const aceMemoryStore = {
     visits.push(item);
     return item;
   },
-  visit(id: string) {
-    return visits.find((item) => item.id === id) ?? null;
+  visit(id: string, municipalityId: string) {
+    return (
+      visits.find(
+        (item) => item.id === id && item.municipalityId === municipalityId,
+      ) ?? null
+    );
   },
-  visitsByProperty(propertyId: string) {
-    return visits.filter((item) => item.imovelId === propertyId);
+  visitsByProperty(propertyId: string, municipalityId: string) {
+    return visits.filter(
+      (item) =>
+        item.imovelId === propertyId && item.municipalityId === municipalityId,
+    );
   },
-  visitsByAce(aceId: string) {
-    return visits.filter((item) => item.aceId === aceId);
+  visitsByAce(aceId: string, municipalityId: string) {
+    return visits.filter(
+      (item) => item.aceId === aceId && item.municipalityId === municipalityId,
+    );
   },
-  visits(filters: { aceId?: string; propertyId?: string } = {}) {
+  visits(filters: {
+    aceId?: string;
+    propertyId?: string;
+    municipalityId: string;
+  }) {
     return visits.filter(
       (item) =>
         (!filters.aceId || item.aceId === filters.aceId) &&
-        (!filters.propertyId || item.imovelId === filters.propertyId),
+        (!filters.propertyId || item.imovelId === filters.propertyId) &&
+        item.municipalityId === filters.municipalityId,
     );
   },
-  latestVisit(propertyId: string) {
-    return this.visitsByProperty(propertyId).at(-1) ?? null;
+  latestVisit(propertyId: string, municipalityId: string) {
+    return this.visitsByProperty(propertyId, municipalityId).at(-1) ?? null;
   },
-  createOccurrence(visitId: string, payload: Record<string, unknown>) {
+  createOccurrence(
+    visitId: string,
+    payload: Record<string, unknown>,
+    municipalityId: string,
+  ) {
+    const visit = this.visit(visitId, municipalityId);
+    if (!visit) return null;
     const item = record("ocorrencia", {
-      visitId,
       ...payload,
+      municipalityId: visit.municipalityId,
+      visitId,
       createdAt: new Date().toISOString(),
     });
     occurrences.push(item);
     return item;
   },
-  occurrences(visitId?: string) {
+  occurrences(visitId: string | undefined, municipalityId: string) {
     return visitId
-      ? occurrences.filter((item) => item.visitId === visitId)
-      : occurrences;
+      ? occurrences.filter(
+          (item) =>
+            item.visitId === visitId && item.municipalityId === municipalityId,
+        )
+      : occurrences.filter((item) => item.municipalityId === municipalityId);
   },
-  createAttachment(visitId: string, payload: Record<string, unknown>) {
+  createAttachment(
+    visitId: string,
+    payload: Record<string, unknown>,
+    municipalityId: string,
+  ) {
+    const visit = this.visit(visitId, municipalityId);
+    if (!visit) return null;
     const item = record("anexo", {
-      visitId,
       ...payload,
+      municipalityId: visit.municipalityId,
+      visitId,
       createdAt: new Date().toISOString(),
       status: "SINCRONIZADO",
     });
     attachments.push(item);
     return item;
   },
-  attachments(visitId: string) {
-    return attachments.filter((item) => item.visitId === visitId);
+  attachments(visitId: string, municipalityId: string) {
+    return attachments.filter(
+      (item) =>
+        item.visitId === visitId && item.municipalityId === municipalityId,
+    );
   },
-  createReturn(payload: Record<string, unknown>, userId: string) {
+  createReturn(
+    payload: Record<string, unknown>,
+    userId: string,
+    municipalityId: string,
+  ) {
     const item = record("retorno", {
       ...payload,
-      aceId: payload.aceId ?? userId,
+      municipalityId,
+      aceId: userId,
       createdAt: new Date().toISOString(),
     });
     returns.push(item);
     return item;
   },
-  returns(
-    filters: { aceId?: string; propertyId?: string; cicloId?: string } = {},
-  ) {
+  returns(filters: {
+    aceId?: string;
+    propertyId?: string;
+    cicloId?: string;
+    municipalityId: string;
+  }) {
     return returns.filter(
       (item) =>
         (!filters.aceId || item.aceId === filters.aceId) &&
         (!filters.propertyId || item.imovelId === filters.propertyId) &&
-        (!filters.cicloId || item.cicloId === filters.cicloId),
+        (!filters.cicloId || item.cicloId === filters.cicloId) &&
+        item.municipalityId === filters.municipalityId,
     );
   },
-  upsertAssignment(payload: Record<string, unknown>) {
+  upsertAssignment(payload: Record<string, unknown>, municipalityId: string) {
     const current = assignments.find(
-      (item) => item.quarteiraoId === payload.quarteiraoId,
+      (item) =>
+        item.quarteiraoId === payload.quarteiraoId &&
+        item.municipalityId === municipalityId,
     );
     if (current)
-      return Object.assign(current, payload, {
-        updatedAt: new Date().toISOString(),
-      });
+      return Object.assign(
+        current,
+        {
+          quarteiraoId: payload.quarteiraoId,
+          aceId: payload.aceId,
+          cicloId: payload.cicloId,
+          municipalityId,
+        },
+        {
+          updatedAt: new Date().toISOString(),
+        },
+      );
     const item = record("atribuicao", {
       ...payload,
+      municipalityId,
       createdAt: new Date().toISOString(),
     });
     assignments.push(item);
     return item;
   },
-  assignments(aceId?: string) {
-    return aceId
-      ? assignments.filter((item) => item.aceId === aceId)
-      : assignments;
+  assignments(aceId: string | undefined, municipalityId: string) {
+    return assignments.filter(
+      (item) =>
+        (!aceId || item.aceId === aceId) &&
+        item.municipalityId === municipalityId,
+    );
   },
-  synchronize(operationUuid: string, payload: Record<string, unknown>) {
-    const existing = syncOperations.get(operationUuid);
+  synchronize(
+    operationUuid: string,
+    payload: Record<string, unknown>,
+    municipalityId: string,
+  ) {
+    const records = syncOperations.get(operationUuid) ?? [];
+    const existing = records.find(
+      (item) => item.municipalityId === municipalityId,
+    );
     if (existing) return existing;
     const item = record("sync", {
-      operationUuid,
       ...payload,
+      operationUuid,
+      municipalityId,
       status: "SINCRONIZADO",
       synchronizedAt: new Date().toISOString(),
     });
-    syncOperations.set(operationUuid, item);
+    syncOperations.set(operationUuid, [...records, item]);
     return item;
   },
-  synchronization(operationUuid: string) {
-    return syncOperations.get(operationUuid) ?? null;
+  synchronization(operationUuid: string, municipalityId: string) {
+    const records = syncOperations.get(operationUuid) ?? [];
+    return (
+      records.find((item) => item.municipalityId === municipalityId) ?? null
+    );
   },
-  synchronizations() {
-    return [...syncOperations.values()];
+  synchronizations(municipalityId: string) {
+    return [...syncOperations.values()]
+      .flat()
+      .filter((item) => item.municipalityId === municipalityId);
   },
-  allVisits: visits,
 };

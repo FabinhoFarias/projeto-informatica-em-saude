@@ -1,6 +1,6 @@
 # Plano de correção da API mockada
 
-**Revisão:** 07/12/2026. **Base:** 65 requisitos do sistema integrado, 65 requisitos do protótipo, rotas de `app/api/server/app.ts`, segurança em `security.ts`, repositórios em `backend/`, testes em `tests/api.test.ts` e documentação da API. Este documento registra lacunas, não declara implementação.
+**Revisão:** 07/12/2026. **Base:** requisitos do sistema e do protótipo, rotas de `app/api/server/app.ts`, segurança em `security.ts`, repositórios em `backend/`, testes em `tests/api.test.ts` e documentação da API. Este documento separa o que foi implementado no mock do que ainda falta para produção.
 
 ## Estado verificado
 
@@ -10,21 +10,23 @@ O front consulta parte desses contratos, mas algumas telas mantêm regras ou dad
 
 ## P0 — isolamento de dados e autorização por recurso
 
-### 1. Contexto de prefeitura obrigatório
+### 1. Contexto municipal obrigatório — implementado nos mocks
 
-**Problema:** `municipalityId` é incluído no JWT, mas diversas rotas leem diretamente `mockApiData` ou `aceMemoryStore` sem filtrar os registros pelo município autenticado. Como os mocks se concentram em uma prefeitura, um teste simples de navegação não revela o vazamento que surgirá quando outra prefeitura entrar.
+**Estado:** rotas protegidas recebem `/v1/:municipalityId`; o valor precisa corresponder ao município assinado no JWT. Repositórios e handlers usam o município autenticado, e IDs de outra prefeitura não retornam os dados do recurso. Lagoa de Itaenga, Recife e um terceiro tenant vazio são exercitados na suíte.
 
-**Alteração:** criar um contexto de requisição validado com plataforma, prefeitura, secretaria/unidade, usuário, papel e escopos. Não aceitar `prefeituraId` do corpo ou da query como fonte de autorização. Toda consulta e mutação deve receber o contexto; registros sem prefeitura conhecida devem falhar fechados. A API deve rejeitar tokens sem prefeitura válida.
+**Limite:** a prova usa armazenamento em memória. Ao migrar para PostgreSQL, as FKs compostas, os filtros obrigatórios dos repositórios e uma política RLS precisam preservar o mesmo contrato.
 
-**Critério de aceite:** duas prefeituras com IDs distintos e dados de mesma forma; cada token só lista, consulta e altera dados da própria prefeitura. IDs conhecidos de outra prefeitura retornam `404` ou `403` conforme contrato, sem revelar conteúdo. Cobertura, relatórios, histórico, mapas, anexos e buscas obedecem à mesma regra.
+**Critério validado:** GETs, consultas por ID e mutações não atravessam prefeituras nos cenários cobertos pelos testes.
 
 ### 2. Autorização por registro e atribuição
 
-**Problema:** `requirePermission` valida o perfil, mas `GET /v1/visitas/:id`, ocorrências, anexos, retornos e várias mutações precisam conferir o dono e a atribuição do recurso. `POST /v1/visitas` registra o autor do token, porém não valida em todas as camadas que o imóvel pertence à prefeitura, ao setor e ao ACE autorizado naquele ciclo. `POST /v1/atribuicoes` encaminha o corpo ao armazenamento em memória.
+**Estado:** implementado para os recursos mockados. A autenticação inclui no JWT as secretarias e unidades concedidas à identidade. A API valida perfil e escopo em usuários, imóveis, quarteirões, atribuições, visitas, cobertura, relatórios, saneamento, estoque, amostras, mapas de ACEs, sincronização e recursos filhos de visita. Um ACE fica restrito às próprias atribuições e registros; um gestor só alcança unidades incluídas no token. A associação de um imóvel e de seu quarteirão a uma unidade/secretaria está representada nos mocks.
 
-**Alteração:** resolver o recurso no escopo da prefeitura antes de agir. Para ACE, conferir atribuição vigente do quarteirão/imóvel e ciclo. Para gestor, limitar ao conjunto de unidades sob sua gestão; consulta ao histórico de outro ACE exige vínculo hierárquico comprovado. Reaplicar a checagem nos recursos filhos: ocorrência, anexo, retorno, amostra e resultado.
+**Comportamento de negação:** recurso fora do escopo responde `404`; perfil sem permissão para a operação responde `403`. A atribuição de quarteirão valida unidade do destino e unidade do ACE. Valores de município, secretaria, unidade e autoria usados para persistir sincronização são derivados do JWT, não aceitos como autoridade do corpo.
 
-**Critério de aceite:** matriz de testes com ADMIN, GESTOR, ACE, LABORATORISTA, DIGITADOR e EPIDEMIOLOGISTA; acesso próprio, acesso de colega da mesma prefeitura sem permissão, de outra unidade e de outra prefeitura. Negar tanto GET quanto POST indevidos.
+**Critério validado:** testes percorrem os seis perfis e verificam acesso a uma unidade rural, bloqueio de imóvel e histórico de ACE urbanos, bloqueio de atribuição entre unidades e isolamento de uma secretaria de Obras em relação aos dados da Saúde.
+
+**Limite:** essa matriz é uma implementação de demonstração em memória. A fonte das concessões ainda precisa vir do cadastro persistente e de uma identidade administrativa confiável; também devem ser adicionadas FKs compostas e RLS na camada PostgreSQL antes de dados reais.
 
 ### 3. Isolamento de cache e token
 
@@ -44,17 +46,17 @@ O front consulta parte desses contratos, mas algumas telas mantêm regras ou dad
 
 ## P1 — concluir fluxos da primeira versão
 
-| Requisitos | Lacuna encontrada | Contrato e aceite necessários |
-|---|---|---|
-| RF-018, RF-019, RF-012 | Leituras de território, atribuições e ciclos existem; publicação e revisão de planejamento são incompletas. | Criar/editar/publicar ciclo, ações e atribuições por quarteirão; ACE vê somente a atribuição vigente. |
-| RF-013, RF-020, RF-021, RF-022, RNF-016 | Visita/retorno/sincronização funcionam em memória; falta persistência, validação completa e resolução segura de conflito. | Salvar ficha e tentativas por ciclo, preservar autoria e histórico, reenvio idempotente e resposta de conflito explícita. |
-| RF-023 | A fila de amostras é mockada e o POST de resultado apenas espelha o corpo enviado. | Registrar recebimento, responsável, análise, resultado e vínculo com visita/imóvel; histórico consultável. |
-| RF-029, RF-025, RF-027, RF-039, RNF-018 | Há relatórios de leitura, mas transcrição manual e reprodutibilidade documental não estão fechadas. | Origem `PAPEL` registrada por API; filtros por ACE/data/semana/ciclo; versão do template, parâmetros e identificador na resposta de impressão. |
-| RF-030 | GETs de estoque, movimentação e consumo existem; lançamentos e conferência não fecham saldo. | Entrada, saída e ajuste com produto, unidade, responsável e trilha; saldo derivado e nunca negativo sem regra explícita. |
-| RF-037, RF-038, RF-040 | Há leitura demonstrativa de saneamento/ocorrência; falta ciclo completo de tratativa e encaminhamento. | Criar ocorrência, atribuir responsável, prazo, eventos, encerramento e consulta do histórico por escopo. |
-| RF-034 | POST de anexo grava metadados mockados, sem arquivo armazenado. | Upload com tipo/tamanho permitidos, armazenamento privado e autorização na leitura. |
-| RF-002, RF-001, RF-015 | Geocodificação/ingestão são demonstrativas; processamento no navegador não valida origem nem qualidade no servidor. | Importação validada, relatório de divergências, conferência e registro da origem antes de atualizar território. |
-| RF-041, RNF-002, RNF-006, RNF-008, RNF-019, RNF-020 | Há configuração e perfis demonstrativos, sem governança multicliente persistente. | Plataforma/prefeitura/secretaria/unidade no banco, permissões por escopo, compartilhamento aprovado, auditoria e configuração versionada. |
+| Requisitos                                          | Lacuna encontrada                                                                                                         | Contrato e aceite necessários                                                                                                                  |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| RF-018, RF-019, RF-012                              | Leituras de território, atribuições e ciclos existem; publicação e revisão de planejamento são incompletas.               | Criar/editar/publicar ciclo, ações e atribuições por quarteirão; ACE vê somente a atribuição vigente.                                          |
+| RF-013, RF-020, RF-021, RF-022, RNF-016             | Visita/retorno/sincronização funcionam em memória; falta persistência, validação completa e resolução segura de conflito. | Salvar ficha e tentativas por ciclo, preservar autoria e histórico, reenvio idempotente e resposta de conflito explícita.                      |
+| RF-023                                              | A fila de amostras é mockada e o POST de resultado apenas espelha o corpo enviado.                                        | Registrar recebimento, responsável, análise, resultado e vínculo com visita/imóvel; histórico consultável.                                     |
+| RF-029, RF-025, RF-027, RF-039, RNF-018             | Há relatórios de leitura, mas transcrição manual e reprodutibilidade documental não estão fechadas.                       | Origem `PAPEL` registrada por API; filtros por ACE/data/semana/ciclo; versão do template, parâmetros e identificador na resposta de impressão. |
+| RF-030                                              | GETs de estoque, movimentação e consumo existem; lançamentos e conferência não fecham saldo.                              | Entrada, saída e ajuste com produto, unidade, responsável e trilha; saldo derivado e nunca negativo sem regra explícita.                       |
+| RF-037, RF-038, RF-040                              | Há leitura demonstrativa de saneamento/ocorrência; falta ciclo completo de tratativa e encaminhamento.                    | Criar ocorrência, atribuir responsável, prazo, eventos, encerramento e consulta do histórico por escopo.                                       |
+| RF-034                                              | POST de anexo grava metadados mockados, sem arquivo armazenado.                                                           | Upload com tipo/tamanho permitidos, armazenamento privado e autorização na leitura.                                                            |
+| RF-002, RF-001, RF-015                              | Geocodificação/ingestão são demonstrativas; processamento no navegador não valida origem nem qualidade no servidor.       | Importação validada, relatório de divergências, conferência e registro da origem antes de atualizar território.                                |
+| RF-041, RNF-002, RNF-006, RNF-008, RNF-019, RNF-020 | Há configuração e perfis demonstrativos, sem governança multicliente persistente.                                         | Plataforma/prefeitura/secretaria/unidade no banco, permissões por escopo, compartilhamento aprovado, auditoria e configuração versionada.      |
 
 ## P2 — contratos, infraestrutura e capacidades futuras
 
@@ -73,16 +75,22 @@ O front consulta parte desses contratos, mas algumas telas mantêm regras ou dad
 4. `docs/documento_de_requisitos_mock.md`: rever evidências que ainda mencionam `sessionStorage` para fichas, pois a API já recebe visitas em memória. Manter separado do status do sistema integrado.
 5. `docs/arquitetura/banco/modelo_completo.puml` é a fonte única do diagrama; o editor HTML lê este arquivo diretamente. O consolidator antigo foi removido após a eliminação dos recortes `DER/`.
 
-## Sequência sugerida para a branch de isolamento
+## Próxima etapa: transportar as garantias para persistência
 
-**Primeiro bloqueio implementado:** enquanto todos os mocks pertencem apenas a Lagoa de Itaenga, a API rejeita qualquer token com outra prefeitura antes de executar rotas `/v1`. A autenticação também rejeita tokens sem papel ou prefeitura válidos. O teste cobre leituras de imóveis, visitas e usuários e uma tentativa de atribuição. Isso é uma contenção temporária: ainda faltam dados com `prefeitura_id`, autorização por recurso, segundo tenant de teste e filtros em todas as consultas.
+O P0 mockado descrito acima foi concluído e tem testes cobrindo duas
+prefeituras, duas unidades, duas secretarias, os seis perfis, consultas por ID,
+agregações e escritas representativas. Para produção, ainda é necessário:
 
-1. Criar mocks de **duas prefeituras** com unidades, usuários, quarteirões, imóveis, visitas e amostras sem IDs sobrepostos acidentais.
-2. Introduzir contexto autenticado obrigatório e interfaces de repositório que exigem prefeitura no argumento.
-3. Filtrar e autorizar todos os GETs, inclusive agregações, mapas, relatórios e recursos filhos.
-4. Validar prefeitura, atribuição e unidade em todos os POSTs; derivar autoria do token.
-5. Corrigir cache por identidade e remover autenticação implícita de renderização protegida.
-6. Adicionar testes de isolamento por rota, perfil, prefeitura e unidade; conferir também payloads vazios e IDs de outro município.
-7. Atualizar a documentação e só então trocar a memória por persistência, mantendo os testes de isolamento como contrato.
+1. Persistir secretaria, unidade, vínculo de usuário e concessões de gestor no
+   banco revisado.
+2. Adicionar FKs compostas que impeçam associar imóvel, visita, usuário e
+   atribuição a escopos incompatíveis.
+3. Aplicar políticas PostgreSQL RLS como segunda camada de isolamento.
+4. Substituir o login de demonstração por identidade confiável e carregar as
+   concessões atuais/revogáveis no contexto da requisição.
+5. Reexecutar os testes de isolamento sobre os repositórios PostgreSQL, mantendo
+   casos negativos e agregações como contratos de regressão.
 
-**Condição de conclusão da branch:** nenhum endpoint retorna ou altera dados de outra prefeitura; nenhum ACE acessa imóvel de outro agente sem permissão; relatórios e coberturas usam o mesmo contexto; testes automatizados reproduzem essas situações.
+**Condição para dados reais:** nenhuma consulta ou mutação pode depender apenas
+do filtro de um handler; os escopos devem ser impostos pela identidade,
+repositórios e banco, com auditoria persistente.

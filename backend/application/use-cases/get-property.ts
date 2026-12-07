@@ -3,7 +3,7 @@ import type { PropertyRepository } from "../../domain/repositories/property-repo
 export class GetPropertyUseCase {
   constructor(private readonly properties: PropertyRepository) {}
 
-  execute(id: string) {
-    return this.properties.findById(id);
+  execute(id: string, municipalityId: string) {
+    return this.properties.findById(id, municipalityId);
   }
 }

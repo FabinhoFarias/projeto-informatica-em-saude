@@ -12,6 +12,9 @@ export type PropertyType =
 
 export interface Property {
   id: string;
+  municipalityId: string;
+  secretariaId: string;
+  unidadeId: string;
   number: string;
   street: string;
   neighborhood: string;

@@ -14,7 +14,7 @@ export default function LoginPage() {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch("/v1/auth/login", {
+      const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -24,13 +24,12 @@ export default function LoginPage() {
         }),
       });
       const body = (await response.json()) as {
-        data?: { accessToken?: string };
+        data?: { user?: { id: string } };
         error?: string;
       };
-      if (!response.ok || !body.data?.accessToken) {
+      if (!response.ok || !body.data?.user?.id) {
         throw new Error(body.error ?? "Não foi possível entrar na plataforma.");
       }
-      localStorage.setItem("vigia.accessToken", body.data.accessToken);
       const redirect = new URLSearchParams(window.location.search).get(
         "redirect",
       );

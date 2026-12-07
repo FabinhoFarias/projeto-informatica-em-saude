@@ -2,15 +2,15 @@ import type { PropertyRepository } from "../../domain/repositories/property-repo
 import { properties } from "../mock-data/properties";
 
 export class MockPropertyRepository implements PropertyRepository {
-  async list(
-    filters: {
-      search?: string;
-      block?: number;
-      assignedAceId?: string;
-    } = {},
-  ) {
+  async list(filters: {
+    search?: string;
+    block?: number;
+    assignedAceId?: string;
+    municipalityId: string;
+  }) {
     const search = filters.search?.trim().toLocaleLowerCase("pt-BR");
     return properties.filter((property) => {
+      if (property.municipalityId !== filters.municipalityId) return false;
       if (filters.block !== undefined && property.block !== filters.block)
         return false;
       if (
@@ -25,7 +25,12 @@ export class MockPropertyRepository implements PropertyRepository {
     });
   }
 
-  async findById(id: string) {
-    return properties.find((property) => property.id === id) ?? null;
+  async findById(id: string, municipalityId: string) {
+    return (
+      properties.find(
+        (property) =>
+          property.id === id && property.municipalityId === municipalityId,
+      ) ?? null
+    );
   }
 }

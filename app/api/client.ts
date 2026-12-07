@@ -15,73 +15,60 @@ const baseUrl =
     : configuredBaseUrl) ??
   deploymentBaseUrl ??
   "http://localhost:4000";
-const password = process.env.SENHA_DEMO ?? "vigia-demo-local";
-const tokenCache = new Map<string, { value: string; expiresAt: number }>();
-const pendingTokens = new Map<string, Promise<string>>();
-
-async function token(role = "GESTOR") {
+async function token() {
   const cookieToken = (await cookies()).get("vigia_access_token")?.value;
-  if (cookieToken) return cookieToken;
-  const cached = tokenCache.get(role);
-  if (cached && cached.expiresAt > Date.now() + 60_000) return cached.value;
-  const pending = pendingTokens.get(role);
-  if (pending) return pending;
+  if (!cookieToken) throw new Error("Sessão ausente ou expirada");
+  return cookieToken;
+}
 
-  const request = (async () => {
-    const response = await fetch(`${baseUrl}/v1/auth/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      cache: "no-store",
-      body: JSON.stringify({
-        email: "server-renderer@vigia.local",
-        password,
-        role,
-      }),
-    });
-    if (!response.ok) throw new Error("Não foi possível autenticar na API");
-    const body = (await response.json()) as {
-      data: { accessToken: string; expiresIn: number };
-    };
-    tokenCache.set(role, {
-      value: body.data.accessToken,
-      expiresAt: Date.now() + body.data.expiresIn * 1000,
-    });
-    return body.data.accessToken;
-  })();
-  pendingTokens.set(role, request);
-  try {
-    return await request;
-  } finally {
-    pendingTokens.delete(role);
+function municipalityIdFromToken(accessToken: string) {
+  const payload = accessToken.split(".")[1];
+  if (!payload) throw new Error("Token de acesso inválido");
+  const claims = JSON.parse(
+    Buffer.from(payload, "base64url").toString("utf8"),
+  ) as { municipalityId?: unknown };
+  if (typeof claims.municipalityId !== "string" || !claims.municipalityId) {
+    throw new Error("Token sem prefeitura associada");
   }
+  return claims.municipalityId;
+}
+
+function pathForMunicipality(path: string, municipalityId: string) {
+  if (!path.startsWith("/v1/")) {
+    throw new Error("Rotas protegidas da API devem começar com /v1/");
+  }
+  if (path === "/v1/auth/login") return path;
+  return path.replace(
+    /^\/v1(?=\/)/,
+    `/v1/${encodeURIComponent(municipalityId)}`,
+  );
 }
 
 export async function apiServerFetch<T>(
   path: string,
   options: RequestInit = {},
-  role = "GESTOR",
+  _role?: string,
 ): Promise<T> {
+  // Mantido temporariamente para compatibilidade com chamadas antigas;
+  // o papel efetivo sempre vem da sessão assinada, nunca deste argumento.
+  void _role;
   // cacheComponents exige uma marcação explícita antes de dados dependentes
   // de tempo, autenticação ou rede.
   await connection();
-  const method = (options.method ?? "GET").toUpperCase();
-  // Listagens completas de imóveis podem ultrapassar o limite de 2 MB do
-  // Data Cache do Next.js. Elas continuam sendo consultadas pela API, mas
-  // não são persistidas no cache; os demais GETs usam cache curto.
-  const largeCollection = path.startsWith("/v1/imoveis");
-  const cacheOptions =
-    method === "GET" && !largeCollection
-      ? { next: { revalidate: 20 } }
-      : { cache: "no-store" as const };
-  const response = await fetch(`${baseUrl}${path}`, {
+  const accessToken = await token();
+  const municipalityId = municipalityIdFromToken(accessToken);
+  const scopedPath = pathForMunicipality(path, municipalityId);
+  const response = await fetch(`${baseUrl}${scopedPath}`, {
     ...options,
-    ...cacheOptions,
+    // Respostas autorizadas não podem cair no Data Cache compartilhado do Next.
+    cache: "no-store",
     headers: {
       ...options.headers,
-      Authorization: `Bearer ${await token(role)}`,
+      Authorization: `Bearer ${accessToken}`,
     },
   });
   if (!response.ok) throw new Error(`API retornou HTTP ${response.status}`);
+  if (response.status === 204) return undefined as T;
   const body = (await response.json()) as { data: T };
   return body.data;
 }

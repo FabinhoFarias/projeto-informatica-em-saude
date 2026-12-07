@@ -1,7 +1,8 @@
-import { mockSamples } from "./mock-data/laboratory";
-import { mockStock } from "./mock-data/stock";
+import { mockRecifeSamples, mockSamples } from "./mock-data/laboratory";
+import { mockRecifeStock, mockStock } from "./mock-data/stock";
 import {
   mockCycles,
+  mockRecifeTerritories,
   mockTerritories,
 } from "./mock-data/territories";
 import { mockUsers } from "./mock-data/users";
@@ -9,7 +10,7 @@ import { mockUsers } from "./mock-data/users";
 /** Agregador de compatibilidade; os mocks ficam separados por domínio. */
 export const mockApiData = {
   usuarios: mockUsers,
-  territorios: mockTerritories,
+  territorios: [...mockTerritories, ...mockRecifeTerritories],
   ciclos: mockCycles,
   cobertura: {
     cicloId: "ciclo-2026-6",
@@ -18,6 +19,6 @@ export const mockApiData = {
     pendentes: 414,
     percentual: 58,
   },
-  amostras: mockSamples,
-  estoque: mockStock,
+  amostras: [...mockSamples, ...mockRecifeSamples],
+  estoque: [...mockStock, ...mockRecifeStock],
 };
