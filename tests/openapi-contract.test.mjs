@@ -48,6 +48,12 @@ describe("contrato OpenAPI da API mockada", () => {
   test("declara autenticação nas rotas protegidas e exceções explícitas", () => {
     assert.equal(specification.openapi, "3.1.0");
     assert.deepEqual(specification.paths["/health"].get.security, []);
+    assert.equal(
+      specification.paths["/health"].get.responses["200"].content[
+        "application/json"
+      ].schema.$ref,
+      "#/components/schemas/HealthResponse",
+    );
     assert.deepEqual(specification.paths["/v1/auth/login"].post.security, []);
     assert.ok(specification.paths["/v1/{municipalityId}/visitas"].get.security);
     assert.equal(
@@ -107,6 +113,20 @@ describe("contrato OpenAPI da API mockada", () => {
       reportParameters.some(
         (parameter) => parameter.in === "query" && parameter.name === "data",
       ),
+    );
+    assert.ok(
+      specification.paths["/v1/{municipalityId}/auth/logout"].post.responses[
+        "204"
+      ],
+    );
+    assert.equal(
+      "/v1/{municipalityId}/planejamento/ciclos/{id}/publicar" in
+        specification.paths &&
+        "requestBody" in
+          specification.paths[
+            "/v1/{municipalityId}/planejamento/ciclos/{id}/publicar"
+          ].post,
+      false,
     );
   });
 });

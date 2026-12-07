@@ -24,7 +24,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/HealthResponse"
                 }
               }
             }
@@ -85,16 +85,6 @@
           },
           "500": {
             "$ref": "#/components/responses/ApiError"
-          },
-          "201": {
-            "description": "Recurso criado.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
-                }
-              }
-            }
           }
         },
         "security": [],
@@ -144,16 +134,6 @@
           },
           "500": {
             "$ref": "#/components/responses/ApiError"
-          },
-          "201": {
-            "description": "Recurso criado.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
-                }
-              }
-            }
           }
         },
         "security": [],
@@ -162,8 +142,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "additionalProperties": true
+                "$ref": "#/components/schemas/DemoLoginInput"
               }
             }
           }
@@ -204,16 +183,6 @@
           },
           "500": {
             "$ref": "#/components/responses/ApiError"
-          },
-          "201": {
-            "description": "Recurso criado.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
-                }
-              }
-            }
           }
         },
         "security": [],
@@ -222,8 +191,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "additionalProperties": true
+                "$ref": "#/components/schemas/IntegrationTokenInput"
               }
             }
           }
@@ -335,6 +303,9 @@
                 }
               }
             }
+          },
+          "204": {
+            "description": "Sessão revogada e cookie expirado."
           }
         },
         "security": [
@@ -2179,18 +2150,7 @@
           {
             "BearerAuth": []
           }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "additionalProperties": true
-              }
-            }
-          }
-        }
+        ]
       }
     },
     "/v1/{municipalityId}/mapas": {
@@ -5302,6 +5262,37 @@
           }
         },
         "required": ["aceId", "imovelId", "cicloId"]
+      },
+      "HealthResponse": {
+        "type": "object",
+        "required": ["status"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok"
+          }
+        }
+      },
+      "IntegrationTokenInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["grant_type", "client_id", "client_secret"],
+        "properties": {
+          "grant_type": {
+            "type": "string",
+            "const": "client_credentials"
+          },
+          "client_id": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 100
+          },
+          "client_secret": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        }
       }
     },
     "responses": {
