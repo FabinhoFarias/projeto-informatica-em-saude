@@ -85,6 +85,16 @@
           },
           "500": {
             "$ref": "#/components/responses/ApiError"
+          },
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
           }
         },
         "security": [],
@@ -134,6 +144,16 @@
           },
           "500": {
             "$ref": "#/components/responses/ApiError"
+          },
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
           }
         },
         "security": [],
@@ -184,6 +204,16 @@
           },
           "500": {
             "$ref": "#/components/responses/ApiError"
+          },
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
           }
         },
         "security": [],
@@ -295,6 +325,16 @@
           },
           "500": {
             "$ref": "#/components/responses/ApiError"
+          },
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -780,6 +820,16 @@
           },
           "500": {
             "$ref": "#/components/responses/ApiError"
+          },
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -792,8 +842,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "additionalProperties": true
+                "$ref": "#/components/schemas/AssignmentInput"
               }
             }
           }
@@ -1125,6 +1174,33 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "data",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filtro aplicado ao cálculo do relatório."
+          },
+          {
+            "name": "cicloId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filtro aplicado ao cálculo do relatório."
+          },
+          {
+            "name": "aceId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filtro aplicado ao cálculo do relatório."
           }
         ],
         "responses": {
@@ -1177,6 +1253,60 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "dataInicio",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filtro aplicado ao cálculo do relatório."
+          },
+          {
+            "name": "dataFim",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filtro aplicado ao cálculo do relatório."
+          },
+          {
+            "name": "ano",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filtro aplicado ao cálculo do relatório."
+          },
+          {
+            "name": "semana",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filtro aplicado ao cálculo do relatório."
+          },
+          {
+            "name": "cicloId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filtro aplicado ao cálculo do relatório."
+          },
+          {
+            "name": "aceId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filtro aplicado ao cálculo do relatório."
           }
         ],
         "responses": {
@@ -1229,6 +1359,24 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "cicloId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filtro aplicado ao cálculo do relatório."
+          },
+          {
+            "name": "aceId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filtro aplicado ao cálculo do relatório."
           }
         ],
         "responses": {
@@ -1413,6 +1561,16 @@
           },
           "500": {
             "$ref": "#/components/responses/ApiError"
+          },
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1425,8 +1583,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "additionalProperties": true
+                "$ref": "#/components/schemas/SanitationInput"
               }
             }
           }
@@ -1496,8 +1653,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "additionalProperties": true
+                "$ref": "#/components/schemas/SanitationStatusInput"
               }
             }
           }
@@ -1597,6 +1753,16 @@
           },
           "500": {
             "$ref": "#/components/responses/ApiError"
+          },
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1609,8 +1775,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "additionalProperties": true
+                "$ref": "#/components/schemas/StockMovementInput"
               }
             }
           }
@@ -1710,6 +1875,16 @@
           },
           "500": {
             "$ref": "#/components/responses/ApiError"
+          },
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1722,8 +1897,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "additionalProperties": true
+                "$ref": "#/components/schemas/CycleInput"
               }
             }
           }
@@ -1839,6 +2013,16 @@
           },
           "500": {
             "$ref": "#/components/responses/ApiError"
+          },
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1851,8 +2035,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "additionalProperties": true
+                "$ref": "#/components/schemas/CycleActionInput"
               }
             }
           }
@@ -1922,8 +2105,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "additionalProperties": true
+                "$ref": "#/components/schemas/CyclePatchInput"
               }
             }
           }
@@ -1981,6 +2163,16 @@
           },
           "500": {
             "$ref": "#/components/responses/ApiError"
+          },
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -2425,6 +2617,16 @@
           },
           "500": {
             "$ref": "#/components/responses/ApiError"
+          },
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -2437,8 +2639,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "additionalProperties": true
+                "$ref": "#/components/schemas/VisitInput"
               }
             }
           }
@@ -2664,6 +2865,16 @@
           },
           "500": {
             "$ref": "#/components/responses/ApiError"
+          },
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -2676,8 +2887,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "additionalProperties": true
+                "$ref": "#/components/schemas/OccurrenceInput"
               }
             }
           }
@@ -2735,6 +2945,16 @@
           },
           "500": {
             "$ref": "#/components/responses/ApiError"
+          },
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -2906,6 +3126,16 @@
           },
           "500": {
             "$ref": "#/components/responses/ApiError"
+          },
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -2918,8 +3148,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "additionalProperties": true
+                "$ref": "#/components/schemas/ReturnInput"
               }
             }
           }
@@ -3261,6 +3490,16 @@
           },
           "500": {
             "$ref": "#/components/responses/ApiError"
+          },
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -3273,8 +3512,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "additionalProperties": true
+                "$ref": "#/components/schemas/SynchronizationInput"
               }
             }
           }
@@ -3484,6 +3722,16 @@
           },
           "500": {
             "$ref": "#/components/responses/ApiError"
+          },
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -3496,8 +3744,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "additionalProperties": true
+                "$ref": "#/components/schemas/ManualFormInput"
               }
             }
           }
@@ -3719,6 +3966,16 @@
           },
           "500": {
             "$ref": "#/components/responses/ApiError"
+          },
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -3731,8 +3988,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "additionalProperties": true
+                "$ref": "#/components/schemas/SampleReceiptInput"
               }
             }
           }
@@ -3790,6 +4046,16 @@
           },
           "500": {
             "$ref": "#/components/responses/ApiError"
+          },
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -3802,8 +4068,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "additionalProperties": true
+                "$ref": "#/components/schemas/SampleAnalysisInput"
               }
             }
           }
@@ -3861,6 +4126,16 @@
           },
           "500": {
             "$ref": "#/components/responses/ApiError"
+          },
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -3873,8 +4148,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "additionalProperties": true
+                "$ref": "#/components/schemas/SampleResultInput"
               }
             }
           }
@@ -3997,6 +4271,1037 @@
             "type": "string"
           }
         }
+      },
+      "VisitInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "imovelId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "cicloId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "municipalityId": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "aceId": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "operationUuid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,100}$"
+          },
+          "atividade": {
+            "type": "string",
+            "enum": ["LI", "LI_T", "PE", "T", "DF", "PVE"]
+          },
+          "dataAtividade": {
+            "type": "string",
+            "format": "date"
+          },
+          "dataAtividadeBr": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "horaEntrada": {
+            "type": "string",
+            "pattern": "^\\\\d{2}:\\\\d{2}$"
+          },
+          "acesso": {
+            "type": "string",
+            "enum": ["REALIZADO", "RECUSA", "FECHADO"]
+          },
+          "tipoVisita": {
+            "type": "string",
+            "enum": ["N", "R"]
+          },
+          "supervisor": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "quarteirao": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "sequenciaQuarteirao": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "lado": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "logradouro": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "numero": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "sequenciaNumero": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "complemento": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "deposito_A1": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "deposito_A2": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "deposito_B": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "deposito_C": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "deposito_D1": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "deposito_D2": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "deposito_E": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "imovelInspecionado": {
+            "type": "string",
+            "enum": ["S", "N"]
+          },
+          "amostraInicial": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "amostraFinal": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "quantidadeTubitos": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "depositosEliminados": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "imovelTratado": {
+            "type": "string",
+            "enum": ["S", "N"]
+          },
+          "larvicida1Tipo": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "larvicida1Quantidade": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "larvicida1Depositos": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "larvicida2Tipo": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "larvicida2Quantidade": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "larvicida2Depositos": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "perifocalTipo": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "perifocalCargas": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "observacoes": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "versaoFormulario": {
+            "type": "string",
+            "maxLength": 30
+          }
+        },
+        "required": ["imovelId", "cicloId"]
+      },
+      "OccurrenceInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "municipalityId": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "visitId": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "descricao": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "categoria": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "local": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "risco": {
+            "type": "string",
+            "enum": ["BAIXO", "MEDIO", "ALTO"]
+          }
+        },
+        "required": ["tipo"]
+      },
+      "ReturnInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "imovelId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "cicloId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "municipalityId": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "aceId": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "motivo": {
+            "type": "string",
+            "enum": ["RECUSA", "FECHADO", "RETORNO", "OUTRO"]
+          },
+          "observacao": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "dataPrevista": {
+            "type": "string",
+            "format": "date"
+          },
+          "visitaId": {
+            "type": "string",
+            "maxLength": 120
+          }
+        },
+        "required": ["imovelId", "cicloId", "motivo"]
+      },
+      "SynchronizationInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "operationUuid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,100}$"
+          },
+          "tipo": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "entidade": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "registroId": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDENTE",
+              "ENVIANDO",
+              "SINCRONIZADO",
+              "CONFLITO",
+              "REJEITADO"
+            ]
+          }
+        }
+      },
+      "AssignmentInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "quarteiraoId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "aceId": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cicloId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "required": ["quarteiraoId", "aceId", "cicloId"]
+      },
+      "CycleInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "inicio": {
+            "type": "string",
+            "format": "date"
+          },
+          "fim": {
+            "type": "string",
+            "format": "date"
+          },
+          "modalidades": {
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          },
+          "observacao": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": ["nome", "inicio", "fim"]
+      },
+      "CyclePatchInput": {
+        "allOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "nome": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "inicio": {
+                "type": "string",
+                "format": "date"
+              },
+              "fim": {
+                "type": "string",
+                "format": "date"
+              },
+              "modalidades": {
+                "type": "array",
+                "maxItems": 12,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                }
+              },
+              "observacao": {
+                "type": "string",
+                "maxLength": 1000
+              }
+            }
+          }
+        ]
+      },
+      "CycleActionInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "titulo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "descricao": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "bairroId": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "territorioId": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "aceId": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "tipo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "dataInicio": {
+            "type": "string",
+            "format": "date"
+          },
+          "dataFim": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": ["titulo", "tipo"]
+      },
+      "StockMovementInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "produtoId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "tipo": {
+            "type": "string",
+            "enum": ["ENTRADA", "SAIDA", "AJUSTE"]
+          },
+          "quantidade": {
+            "type": "number",
+            "minimum": 0
+          },
+          "data": {
+            "type": "string",
+            "format": "date"
+          },
+          "observacao": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": ["produtoId", "tipo", "quantidade"]
+      },
+      "SanitationInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "endereco": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "territorioId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "responsavel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "prazo": {
+            "type": "string",
+            "format": "date"
+          },
+          "observacoes": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "risco": {
+            "type": "string",
+            "enum": ["BAIXO", "MEDIO", "ALTO"]
+          }
+        },
+        "required": ["tipo", "endereco", "territorioId", "responsavel", "prazo"]
+      },
+      "SanitationStatusInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["ABERTO", "EM_TRATATIVA", "RESOLVIDO"]
+          },
+          "observacao": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": ["status"]
+      },
+      "SampleReceiptInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "recebidaEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "observacao": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        }
+      },
+      "SampleAnalysisInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "observacao": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        }
+      },
+      "SampleResultInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "resultado": {
+            "type": "string",
+            "enum": ["POSITIVO", "NEGATIVO", "INCONCLUSIVO"]
+          },
+          "observacao": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": ["resultado"]
+      },
+      "ManualFormInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "aceId": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "imovelId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "cicloId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "municipalityId": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "operationUuid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,100}$"
+          },
+          "atividade": {
+            "type": "string",
+            "enum": ["LI", "LI_T", "PE", "T", "DF", "PVE"]
+          },
+          "dataAtividade": {
+            "type": "string",
+            "format": "date"
+          },
+          "dataAtividadeBr": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "horaEntrada": {
+            "type": "string",
+            "pattern": "^\\\\d{2}:\\\\d{2}$"
+          },
+          "acesso": {
+            "type": "string",
+            "enum": ["REALIZADO", "RECUSA", "FECHADO"]
+          },
+          "tipoVisita": {
+            "type": "string",
+            "enum": ["N", "R"]
+          },
+          "supervisor": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "quarteirao": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "sequenciaQuarteirao": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "lado": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "logradouro": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "numero": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "sequenciaNumero": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "complemento": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "deposito_A1": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "deposito_A2": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "deposito_B": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "deposito_C": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "deposito_D1": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "deposito_D2": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "deposito_E": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "imovelInspecionado": {
+            "type": "string",
+            "enum": ["S", "N"]
+          },
+          "amostraInicial": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "amostraFinal": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "quantidadeTubitos": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "depositosEliminados": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "imovelTratado": {
+            "type": "string",
+            "enum": ["S", "N"]
+          },
+          "larvicida1Tipo": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "larvicida1Quantidade": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "larvicida1Depositos": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "larvicida2Tipo": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "larvicida2Quantidade": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "larvicida2Depositos": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "perifocalTipo": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "perifocalCargas": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^\\\\d+(?:[.,]\\\\d+)?$"
+              }
+            ]
+          },
+          "observacoes": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "versaoFormulario": {
+            "type": "string",
+            "maxLength": 30
+          }
+        },
+        "required": ["aceId", "imovelId", "cicloId"]
       }
     },
     "responses": {

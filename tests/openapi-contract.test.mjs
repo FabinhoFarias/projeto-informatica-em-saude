@@ -82,4 +82,31 @@ describe("contrato OpenAPI da API mockada", () => {
       ),
     );
   });
+
+  test("relaciona DTOs de escrita e filtros de relatório ao OpenAPI", () => {
+    const visitInput =
+      specification.paths["/v1/{municipalityId}/visitas"].post.requestBody
+        .content["application/json"].schema;
+    assert.equal(visitInput.$ref, "#/components/schemas/VisitInput");
+    const visitSchema = specification.components.schemas.VisitInput;
+    assert.deepEqual(visitSchema.required, ["imovelId", "cicloId"]);
+    assert.deepEqual(visitSchema.properties.acesso.enum, [
+      "REALIZADO",
+      "RECUSA",
+      "FECHADO",
+    ]);
+    assert.equal(
+      specification.paths["/v1/{municipalityId}/amostras/{id}/resultado"].post
+        .requestBody.content["application/json"].schema.$ref,
+      "#/components/schemas/SampleResultInput",
+    );
+    const reportParameters =
+      specification.paths["/v1/{municipalityId}/relatorios/diario"].get
+        .parameters;
+    assert.ok(
+      reportParameters.some(
+        (parameter) => parameter.in === "query" && parameter.name === "data",
+      ),
+    );
+  });
 });
