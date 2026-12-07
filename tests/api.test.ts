@@ -70,6 +70,28 @@ describe("VIGIA+ API — segurança e contratos", () => {
     assert.equal(response.status, 401);
   });
 
+  test("não permite acessar dados mockados com token de outra prefeitura", async () => {
+    const { signToken } = await import("@/app/api/server/security");
+    const foreignToken = signToken({
+      id: "gestor-outra-prefeitura",
+      email: "gestor@outra-prefeitura.local",
+      role: "GESTOR",
+      municipalityId: "outra-prefeitura",
+    });
+    for (const path of ["/v1/imoveis", "/v1/visitas", "/v1/usuarios"]) {
+      const response = await request(path, {
+        headers: { Authorization: `Bearer ${foreignToken}` },
+      });
+      assert.equal(response.status, 403, path);
+    }
+    const response = await request("/v1/atribuicoes", {
+      method: "POST",
+      body: JSON.stringify({ quarteirao: 1, aceId: "u-4" }),
+      headers: { Authorization: `Bearer ${foreignToken}` },
+    });
+    assert.equal(response.status, 403);
+  });
+
   test("rejeita credencial inválida", async () => {
     const response = await request("/v1/auth/login", {
       method: "POST",

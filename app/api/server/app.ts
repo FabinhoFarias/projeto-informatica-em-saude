@@ -14,6 +14,8 @@ import { aceMemoryStore } from "../../../backend/infrastructure/stores/ace-memor
 import {
   authenticate,
   hasPermission,
+  MOCK_MUNICIPALITY_ID,
+  requireMockMunicipality,
   requirePermission,
   signToken,
   type ApiRole,
@@ -104,7 +106,7 @@ export function createApi(
       id: demoIds[role],
       email: input.data.email,
       role,
-      municipalityId: "lagoa-de-itaenga",
+      municipalityId: MOCK_MUNICIPALITY_ID,
     };
     response.cookie("vigia_access_token", signToken(user), {
       httpOnly: true,
@@ -117,7 +119,7 @@ export function createApi(
       data: { user, accessToken: signToken(user), expiresIn: 1800 },
     });
   });
-  app.use("/v1", authenticate);
+  app.use("/v1", authenticate, requireMockMunicipality);
   app.get("/v1/auth/me", (request, response) =>
     response.json({ data: request.user }),
   );

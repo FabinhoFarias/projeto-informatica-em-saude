@@ -75,6 +75,8 @@ O front consulta parte desses contratos, mas algumas telas mantêm regras ou dad
 
 ## Sequência sugerida para a branch de isolamento
 
+**Primeiro bloqueio implementado:** enquanto todos os mocks pertencem apenas a Lagoa de Itaenga, a API rejeita qualquer token com outra prefeitura antes de executar rotas `/v1`. A autenticação também rejeita tokens sem papel ou prefeitura válidos. O teste cobre leituras de imóveis, visitas e usuários e uma tentativa de atribuição. Isso é uma contenção temporária: ainda faltam dados com `prefeitura_id`, autorização por recurso, segundo tenant de teste e filtros em todas as consultas.
+
 1. Criar mocks de **duas prefeituras** com unidades, usuários, quarteirões, imóveis, visitas e amostras sem IDs sobrepostos acidentais.
 2. Introduzir contexto autenticado obrigatório e interfaces de repositório que exigem prefeitura no argumento.
 3. Filtrar e autorizar todos os GETs, inclusive agregações, mapas, relatórios e recursos filhos.

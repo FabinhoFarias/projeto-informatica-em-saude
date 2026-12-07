@@ -17,6 +17,10 @@ export interface AuthenticatedUser {
   municipalityId: string;
 }
 
+// O repositório mock contém dados apenas desta prefeitura. Até que cada
+// entidade tenha prefeitura_id, nenhum outro tenant pode consultar a API.
+export const MOCK_MUNICIPALITY_ID = "lagoa-de-itaenga";
+
 export type ApiPermission =
   | "users:read"
   | "users:manage"
@@ -151,18 +155,36 @@ export function authenticate(
       issuer: "vigia-plus-api",
       audience: "vigia-plus-frontends",
     }) as jwt.JwtPayload;
-    if (!payload.sub || typeof payload.role !== "string")
+    if (
+      typeof payload.sub !== "string" ||
+      typeof payload.email !== "string" ||
+      typeof payload.role !== "string" ||
+      !Object.hasOwn(permissions, payload.role) ||
+      typeof payload.municipalityId !== "string" ||
+      !payload.municipalityId
+    )
       throw new Error("Token inválido");
     request.user = {
       id: payload.sub,
-      email: String(payload.email),
+      email: payload.email,
       role: payload.role as ApiRole,
-      municipalityId: String(payload.municipalityId),
+      municipalityId: payload.municipalityId,
     };
     return next();
   } catch {
     return response.status(401).json({ error: "Token inválido ou expirado" });
   }
+}
+
+export function requireMockMunicipality(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+) {
+  if (request.user?.municipalityId !== MOCK_MUNICIPALITY_ID) {
+    return response.status(403).json({ error: "Prefeitura não autorizada" });
+  }
+  return next();
 }
 
 export function requirePermission(permission: ApiPermission) {
