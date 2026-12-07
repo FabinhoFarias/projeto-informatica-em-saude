@@ -27,6 +27,20 @@ import {
   loginClientKeyFromAddress,
   memoryLoginAttemptStore,
 } from "./login-rate-limit";
+import {
+  assignmentBodySchema,
+  attachmentBodySchema,
+  occurrenceBodySchema,
+  returnBodySchema,
+  sampleResultBodySchema,
+  synchronizationBodySchema,
+  visitBodySchema,
+} from "./request-schemas";
+import {
+  apiErrorHandler,
+  requestContext,
+  validateBody,
+} from "./request-context";
 
 export function createApi(
   repository: PropertyRepository = new MockPropertyRepository(),
@@ -38,6 +52,7 @@ export function createApi(
     process.env.TRUST_PROXY_HOPS ?? (process.env.VERCEL ? 1 : 0),
   );
   app.set("trust proxy", trustedProxyHops > 0 ? trustedProxyHops : false);
+  app.use(requestContext);
   const listProperties = new ListPropertiesUseCase(repository);
   const getProperty = new GetPropertyUseCase(repository);
 
@@ -652,18 +667,11 @@ export function createApi(
   app.post(
     "/v1/:municipalityId/atribuicoes",
     requirePermission("territory:manage"),
+    validateBody(assignmentBodySchema, "Atribuição inválida."),
     async (request, response) => {
       const municipalityId = request.user!.municipalityId;
-      const input = z
-        .object({
-          quarteiraoId: z.string().min(1),
-          aceId: z.string().nullable(),
-          cicloId: z.string().min(1),
-        })
-        .safeParse(request.body);
-      if (!input.success)
-        return response.status(400).json({ error: "Atribuição inválida" });
-      const blockMatch = input.data.quarteiraoId.match(
+      const input = request.body as z.infer<typeof assignmentBodySchema>;
+      const blockMatch = input.quarteiraoId.match(
         /^(?:(.+)-)?quarteirao-(\d+)$/,
       );
       const blockNumber = Number(blockMatch?.[2]);
@@ -682,20 +690,20 @@ export function createApi(
         !Number.isInteger(blockNumber) ||
         blockNumber < 1 ||
         !blockExists ||
-        (input.data.quarteiraoId !== scopedBlockId &&
+        (input.quarteiraoId !== scopedBlockId &&
           !aceMemoryStore
             .assignments(undefined, municipalityId)
-            .some((item) => item.quarteiraoId === input.data.quarteiraoId)) ||
-        !cycleBelongsToMunicipality(input.data.cicloId, municipalityId)
+            .some((item) => item.quarteiraoId === input.quarteiraoId)) ||
+        !cycleBelongsToMunicipality(input.cicloId, municipalityId)
       )
         return response
           .status(404)
           .json({ error: "Território ou ciclo não encontrado" });
       if (
-        input.data.aceId !== null &&
+        input.aceId !== null &&
         !mockApiData.usuarios.some(
           (user) =>
-            user.id === input.data.aceId &&
+            user.id === input.aceId &&
             user.funcao === "CAMPO" &&
             userInScope(request, user) &&
             user.unidadeIds?.includes(
@@ -708,7 +716,7 @@ export function createApi(
       )
         return response.status(404).json({ error: "ACE não encontrado" });
       return response.status(201).json({
-        data: aceMemoryStore.upsertAssignment(input.data, municipalityId),
+        data: aceMemoryStore.upsertAssignment(input, municipalityId),
       });
     },
   );
@@ -1390,6 +1398,7 @@ export function createApi(
   app.post(
     "/v1/:municipalityId/visitas",
     requirePermission("visits:write"),
+    validateBody(visitBodySchema, "Ficha de visita inválida."),
     async (request, response) => {
       const property = await propertyBelongsToRequest(
         request.body?.imovelId,
@@ -1496,6 +1505,7 @@ export function createApi(
   app.post(
     "/v1/:municipalityId/visitas/:id/ocorrencias",
     requirePermission("visits:write"),
+    validateBody(occurrenceBodySchema, "Ocorrência inválida."),
     async (request, response) => {
       const visit = await visitBelongsToRequest(
         String(request.params.id),
@@ -1515,6 +1525,7 @@ export function createApi(
   app.post(
     "/v1/:municipalityId/visitas/:id/anexos",
     requirePermission("visits:write"),
+    validateBody(attachmentBodySchema, "Anexo inválido."),
     async (request, response) => {
       const visit = await visitBelongsToRequest(
         String(request.params.id),
@@ -1592,6 +1603,7 @@ export function createApi(
   app.post(
     "/v1/:municipalityId/retornos",
     requirePermission("visits:write"),
+    validateBody(returnBodySchema, "Retorno inválido."),
     async (request, response) => {
       const property = await propertyBelongsToRequest(
         request.body?.imovelId,
@@ -1831,6 +1843,10 @@ export function createApi(
   app.post(
     "/v1/:municipalityId/sincronizacao",
     requirePermission("visits:write"),
+    validateBody(
+      synchronizationBodySchema,
+      "Operação de sincronização inválida.",
+    ),
     (request, response) => {
       const operationUuid = String(
         request.body.operationUuid ?? crypto.randomUUID(),
@@ -1955,17 +1971,9 @@ export function createApi(
   app.post(
     "/v1/:municipalityId/amostras/:id/resultado",
     requirePermission("laboratory:write"),
+    validateBody(sampleResultBodySchema, "Resultado laboratorial inválido."),
     async (request, response) => {
-      const input = z
-        .object({
-          resultado: z.enum(["POSITIVO", "NEGATIVO", "INCONCLUSIVO"]),
-          observacao: z.string().max(2000).optional(),
-        })
-        .safeParse(request.body);
-      if (!input.success)
-        return response
-          .status(400)
-          .json({ error: "Resultado laboratorial inválido" });
+      const input = request.body as z.infer<typeof sampleResultBodySchema>;
       const propertyIds = await scopedPropertyIds(request);
       const sample = mockApiData.amostras.find(
         (item) =>
@@ -1976,8 +1984,8 @@ export function createApi(
       if (!sample)
         return response.status(404).json({ error: "Amostra não encontrada" });
       Object.assign(sample, {
-        resultado: input.data.resultado,
-        observacaoResultado: input.data.observacao,
+        resultado: input.resultado,
+        observacaoResultado: input.observacao,
         status: "ANALISADA",
       });
       return response.status(201).json({
@@ -1985,5 +1993,9 @@ export function createApi(
       });
     },
   );
+  app.use("/v1", (_request, response) =>
+    response.status(404).json({ error: "Rota não encontrada" }),
+  );
+  app.use(apiErrorHandler);
   return app;
 }

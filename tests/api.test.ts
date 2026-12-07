@@ -177,6 +177,47 @@ before(async () => {
 after(() => server.close());
 
 describe("VIGIA+ API — segurança e contratos", () => {
+  test("erro de validação tem envelope estável e request_id correlacionável", async () => {
+    const response = await request(
+      "/v1/visitas",
+      {
+        method: "POST",
+        headers: { "X-Request-Id": "contract-test-123" },
+        body: JSON.stringify({
+          imovelId: "property-1",
+          cicloId: "ciclo-2026-6",
+          acesso: "QUALQUER_COISA",
+          deposito_A1: -1,
+        }),
+      },
+      "AGENTE_CAMPO",
+    );
+    assert.equal(response.status, 400);
+    assert.equal(response.headers.get("x-request-id"), "contract-test-123");
+    const body = (await response.json()) as {
+      error: {
+        code: string;
+        message: string;
+        request_id: string;
+        fields: unknown[];
+      };
+    };
+    assert.equal(body.error.code, "VALIDATION_ERROR");
+    assert.equal(body.error.request_id, "contract-test-123");
+    assert.ok(body.error.fields.length >= 1);
+  });
+
+  test("gera request_id para chamadas sem identificador válido", async () => {
+    const response = await request("/v1/rota-que-nao-existe");
+    assert.equal(response.status, 404);
+    assert.match(response.headers.get("x-request-id") ?? "", /^[\da-f-]{36}$/i);
+    const body = (await response.json()) as {
+      error: { code: string; request_id: string };
+    };
+    assert.equal(body.error.code, "NOT_FOUND");
+    assert.equal(body.error.request_id, response.headers.get("x-request-id"));
+  });
+
   test("BFF falha fechado quando o store de tentativas indisponibiliza", async () => {
     const { createBffLoginHandler } = await import(
       "@/app/api/auth/login/route"
@@ -728,7 +769,9 @@ describe("VIGIA+ API — segurança e contratos", () => {
           body: JSON.stringify({
             municipalityId: "recife",
             visitId: foreignVisitId,
-            tipo: "RISCO_AMBIENTAL",
+            ...(suffix === "ocorrencias"
+              ? { tipo: "RISCO_AMBIENTAL" }
+              : { nome: "foto.jpg" }),
           }),
         },
       );
@@ -753,6 +796,7 @@ describe("VIGIA+ API — segurança e contratos", () => {
           body: JSON.stringify({
             imovelId: "property-1",
             cicloId: "recife-ciclo-2026-6",
+            motivo: "FECHADO",
           }),
         })
       ).status,

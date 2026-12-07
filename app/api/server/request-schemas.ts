@@ -1,0 +1,128 @@
+import { z } from "zod";
+
+const shortText = z.string().trim().max(500);
+const nonNegativeValue = z.union([
+  z.number().finite().min(0),
+  z.string().regex(/^\d+(?:[.,]\d+)?$/),
+]);
+
+export const assignmentBodySchema = z
+  .object({
+    quarteiraoId: z.string().min(1).max(120),
+    aceId: z.string().min(1).max(120).nullable(),
+    cicloId: z.string().min(1).max(120),
+  })
+  .strict();
+
+export const visitBodySchema = z
+  .object({
+    imovelId: z.string().min(1).max(120),
+    cicloId: z.string().min(1).max(120),
+    // Campos legados são aceitos na entrada, mas removidos pelo parse; autoria
+    // e prefeitura sempre vêm do token validado no handler.
+    municipalityId: z.string().max(120).optional(),
+    aceId: z.string().max(120).optional(),
+    atividade: z.enum(["LI", "LI_T", "PE", "T", "DF", "PVE"]).optional(),
+    dataAtividade: z.string().date().optional(),
+    dataAtividadeBr: z.string().max(10).optional(),
+    horaEntrada: z
+      .string()
+      .regex(/^\d{2}:\d{2}$/)
+      .optional(),
+    acesso: z.enum(["REALIZADO", "RECUSA", "FECHADO"]).optional(),
+    tipoVisita: z.enum(["N", "R"]).optional(),
+    supervisor: shortText.optional(),
+    quarteirao: nonNegativeValue.optional(),
+    sequenciaQuarteirao: nonNegativeValue.optional(),
+    lado: shortText.optional(),
+    logradouro: shortText.optional(),
+    numero: shortText.optional(),
+    sequenciaNumero: nonNegativeValue.optional(),
+    complemento: shortText.optional(),
+    deposito_A1: nonNegativeValue.optional(),
+    deposito_A2: nonNegativeValue.optional(),
+    deposito_B: nonNegativeValue.optional(),
+    deposito_C: nonNegativeValue.optional(),
+    deposito_D1: nonNegativeValue.optional(),
+    deposito_D2: nonNegativeValue.optional(),
+    deposito_E: nonNegativeValue.optional(),
+    imovelInspecionado: z.enum(["S", "N"]).optional(),
+    amostraInicial: nonNegativeValue.optional(),
+    amostraFinal: nonNegativeValue.optional(),
+    quantidadeTubitos: nonNegativeValue.optional(),
+    depositosEliminados: nonNegativeValue.optional(),
+    imovelTratado: z.enum(["S", "N"]).optional(),
+    larvicida1Tipo: shortText.optional(),
+    larvicida1Quantidade: nonNegativeValue.optional(),
+    larvicida1Depositos: nonNegativeValue.optional(),
+    larvicida2Tipo: shortText.optional(),
+    larvicida2Quantidade: nonNegativeValue.optional(),
+    larvicida2Depositos: nonNegativeValue.optional(),
+    perifocalTipo: shortText.optional(),
+    perifocalCargas: nonNegativeValue.optional(),
+    observacoes: z.string().max(4000).optional(),
+    versaoFormulario: z.string().max(30).optional(),
+  })
+  .strict();
+
+export const occurrenceBodySchema = z
+  .object({
+    tipo: z.string().trim().min(1).max(80),
+    municipalityId: z.string().max(120).optional(),
+    visitId: z.string().max(120).optional(),
+    descricao: z.string().trim().max(2000).optional(),
+    categoria: z.string().trim().max(80).optional(),
+    local: z.string().trim().max(500).optional(),
+    risco: z.enum(["BAIXO", "MEDIO", "ALTO"]).optional(),
+  })
+  .strict();
+
+export const attachmentBodySchema = z
+  .object({
+    nome: z.string().trim().min(1).max(255),
+    municipalityId: z.string().max(120).optional(),
+    visitId: z.string().max(120).optional(),
+    tipoMime: z.string().max(100).optional(),
+    tamanhoBytes: z
+      .number()
+      .int()
+      .nonnegative()
+      .max(5 * 1024 * 1024)
+      .optional(),
+    conteudoBase64: z.string().max(7_000_000).optional(),
+    descricao: z.string().trim().max(500).optional(),
+  })
+  .strict();
+
+export const returnBodySchema = z
+  .object({
+    imovelId: z.string().min(1).max(120),
+    cicloId: z.string().min(1).max(120),
+    municipalityId: z.string().max(120).optional(),
+    aceId: z.string().max(120).optional(),
+    motivo: z.enum(["RECUSA", "FECHADO", "RETORNO", "OUTRO"]),
+    observacao: z.string().trim().max(2000).optional(),
+    dataPrevista: z.string().date().optional(),
+    visitaId: z.string().min(1).max(120).optional(),
+  })
+  .strict();
+
+export const synchronizationBodySchema = z
+  .object({
+    operationUuid: z.string().trim().min(1).max(100).optional(),
+    tipo: z.string().trim().max(80).optional(),
+    entidade: z.string().trim().max(80).optional(),
+    registroId: z.string().trim().max(120).optional(),
+    payload: z.record(z.string(), z.unknown()).optional(),
+    status: z
+      .enum(["PENDENTE", "ENVIANDO", "SINCRONIZADO", "CONFLITO", "REJEITADO"])
+      .optional(),
+  })
+  .strict();
+
+export const sampleResultBodySchema = z
+  .object({
+    resultado: z.enum(["POSITIVO", "NEGATIVO", "INCONCLUSIVO"]),
+    observacao: z.string().max(2000).optional(),
+  })
+  .strict();

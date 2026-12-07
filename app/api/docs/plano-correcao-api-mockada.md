@@ -36,13 +36,13 @@ O front consulta parte desses contratos, mas algumas telas mantêm regras ou dad
 
 **Limite:** otimização de cache por identidade pode ser avaliada depois com chave que inclua usuário, prefeitura, secretaria/unidade, permissões e filtros, mais invalidação. Não se deve reintroduzir cache compartilhado genérico.
 
-### 4. Validação e auditoria das mutações — parcial
+### 4. Validação, erros e request ID — implementado no Express mockado
 
-**Estado:** login e algumas mutações (por exemplo, atribuição e resultado de amostra) validam com Zod. Visita, ocorrência, anexo, retorno e sincronização ainda precisam de schemas completos e de erros uniformes. `X-Request-Id` e logs JSON existem no middleware de auditoria das requisições autenticadas, mas não há envelope `request_id` uniforme em todo erro nem trilha durável.
+**Estado:** schemas Zod cobrem login, token de integração, atribuição, visita, ocorrência, anexo, retorno, sincronização e resultado de amostra. Campos de município/autoria eventualmente recebidos de clientes antigos são descartados; o handler usa a identidade autenticada. A API atribui ou valida `X-Request-Id` e padroniza erros com `code`, `message` e `request_id`; falhas de validação também apontam os caminhos dos campos sem ecoar valores do payload.
 
-**Próxima alteração:** esquemas dedicados por endpoint; rejeitar campos inesperados, IDs incompatíveis e quantidades negativas; derivar autoria e prefeitura do token. Propagar um request ID em toda resposta e erro; registrar ação/resultado sem payload sensível. Definir idempotência para visita e sincronização.
+**Limites restantes:** os handlers BFF do Next não propagam ainda o mesmo contrato de erro/request ID. Auditoria durável continua pendente; logs atuais são do processo. Idempotência e conflito de visita/sincronização são tratados na etapa seguinte.
 
-**Critério de aceite:** payload inválido retorna erro estruturado com request ID; tentativa entre prefeituras não altera memória; operação repetida não duplica visita; logs não vazam dados clínicos.
+**Critério validado nesta etapa:** payload inválido retorna 400 estruturado com request ID; testes cobrem correlação e rejeição; a suíte API passa sem falhas.
 
 ## P1 — concluir fluxos da primeira versão
 

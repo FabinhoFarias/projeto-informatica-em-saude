@@ -2,7 +2,7 @@
 
 **Status:** primeira versão mockada, executável localmente e preparada para receber persistência real.
 
-> **Estado revisto em 07/12/2026:** consulte também [`integracao-front-pendencias.md`](./integracao-front-pendencias.md), que lista por rota as chamadas efetivamente feitas pelo front. A existência de um método em `services.ts` ou de uma rota Express não significa que a tela a consuma. Leituras usam fixtures/repositórios mockados; algumas gravações alteram memória do processo e não sobrevivem a reinícios. O envelope de erro ainda é `{ "error": string }`; `X-Request-Id` é emitido pelo middleware de auditoria nas requisições autenticadas, mas ainda não é aplicado uniformemente a respostas públicas e erros.
+> **Estado revisto em 07/12/2026:** consulte também [`integracao-front-pendencias.md`](./integracao-front-pendencias.md), que lista por rota as chamadas efetivamente feitas pelo front. A existência de um método em `services.ts` ou de uma rota Express não significa que a tela a consuma. Leituras usam fixtures/repositórios mockados; algumas gravações alteram memória do processo e não sobrevivem a reinícios. Erros da API Express usam `error.code`, `error.message` e `error.request_id`; respostas também incluem `X-Request-Id`. O `request_id` ainda não foi padronizado nos handlers BFF do Next.
 
 Este documento descreve o que já está implementado na API, como executar e quais decisões do planejamento anterior foram preservadas. A API é uma porta de acesso independente do front-end: futuramente outros aplicativos (web, celular ou integrações municipais) poderão consumir os mesmos contratos.
 
@@ -309,8 +309,8 @@ O modelo lógico em `docs/arquitetura/banco/` permanece uma especificação, nã
 - dados reais de prefeitura, CNES, SisPNCD, mapas e imóveis;
 - operações não ligadas ao front (entre elas mutações de planejamento, estoque, laboratório e saneamento); veja a matriz por rota;
 - OpenAPI publicado e testes automatizados de conformidade do contrato;
-- validação uniforme dos corpos de mutação; algumas rotas já usam Zod, outras ainda não têm schema dedicado;
-- envelope padronizado de erro e propagação uniforme de `request_id`;
+- validação de mutações com Zod para autenticação, atribuição, visita, ocorrência, anexo, retorno, sincronização e resultado de amostra; operações ainda sem endpoint de escrita também não têm schema de gravação;
+- propagação de `request_id` e envelope de erro nos handlers BFF do Next;
 - paginação/cursor consistente e documentada nos endpoints de coleção;
 - rate limit distribuído, revogação compartilhada entre instâncias, MFA e auditoria durável;
 - upload com armazenamento privado durável de fotos/anexos;
