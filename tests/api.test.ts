@@ -1499,6 +1499,80 @@ describe("VIGIA+ API — segurança e contratos", () => {
     assert.equal(response.status, 401);
   });
 
+  test("provedor demo mantém login por perfil, senha local e claims esperadas", async () => {
+    const { createDemoLogin } = await import("@/app/api/server/demo-auth");
+    const { verifyToken } = await import("@/app/api/server/security");
+    const roles = [
+      "ADMIN",
+      "GESTOR",
+      "AGENTE_CAMPO",
+      "LABORATORISTA",
+      "DIGITADOR",
+      "EPIDEMIOLOGISTA",
+    ];
+
+    for (const role of roles) {
+      const result = createDemoLogin("demo@vigia.local", "vigia123", role);
+      assert.equal(result.ok, true, `perfil ${role} deve autenticar no mock`);
+      if (!result.ok) continue;
+      const principal = verifyToken(result.token);
+      assert.equal(principal?.role, role);
+      assert.equal(principal?.municipalityId, "lagoa-de-itaenga");
+      assert.ok(principal?.scopes.includes("territory:read"));
+      assert.ok(principal?.secretariaIds.length);
+      assert.ok(principal?.unidadeIds.length);
+    }
+
+    const originalPassword = process.env.SENHA_DEMO;
+    const originalDemoMode = process.env.API_DEMO_MODE;
+    const originalNodeEnv = process.env.NODE_ENV;
+    try {
+      process.env.NODE_ENV = "test";
+      delete process.env.SENHA_DEMO;
+      assert.equal(
+        createDemoLogin("demo@vigia.local", "vigia-demo-local", "GESTOR").ok,
+        true,
+        "senha local documentada continua disponível no mock",
+      );
+
+      process.env.NODE_ENV = "production";
+      delete process.env.API_DEMO_MODE;
+      const disabled = createDemoLogin(
+        "demo@vigia.local",
+        "vigia-demo-local",
+        "GESTOR",
+      );
+      assert.equal(disabled.ok, false);
+      if (!disabled.ok) assert.equal(disabled.status, 503);
+
+      process.env.API_DEMO_MODE = "true";
+      process.env.SENHA_DEMO = "curta";
+      const weakPassword = createDemoLogin(
+        "demo@vigia.local",
+        "curta",
+        "GESTOR",
+      );
+      assert.equal(weakPassword.ok, false);
+      if (!weakPassword.ok) assert.equal(weakPassword.status, 503);
+
+      process.env.SENHA_DEMO = "senha-demo-segura-para-producao";
+      assert.equal(
+        createDemoLogin(
+          "demo@vigia.local",
+          "senha-demo-segura-para-producao",
+          "GESTOR",
+        ).ok,
+        true,
+      );
+    } finally {
+      process.env.NODE_ENV = originalNodeEnv ?? "test";
+      if (originalPassword === undefined) delete process.env.SENHA_DEMO;
+      else process.env.SENHA_DEMO = originalPassword;
+      if (originalDemoMode === undefined) delete process.env.API_DEMO_MODE;
+      else process.env.API_DEMO_MODE = originalDemoMode;
+    }
+  });
+
   test("aplica autorização por perfil", async () => {
     const response = await request("/v1/usuarios", {}, "AGENTE_CAMPO");
     assert.equal(response.status, 403);

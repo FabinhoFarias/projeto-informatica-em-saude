@@ -322,8 +322,7 @@ O modelo lógico em `docs/arquitetura/banco/` permanece uma especificação, nã
 - persistência Prisma/PostgreSQL/PostGIS;
 - dados reais de prefeitura, CNES, SisPNCD, mapas e imóveis;
 - operações não ligadas ao front (entre elas mutações de planejamento, estoque, laboratório e saneamento); veja a matriz por rota;
-- OpenAPI publicado e testes automatizados de conformidade do contrato;
-- validação de mutações com Zod para autenticação, atribuição, visita, ocorrência, anexo, retorno, sincronização e resultado de amostra; operações ainda sem endpoint de escrita também não têm schema de gravação;
+- schemas Zod para endpoints de escrita que ainda não possuem mutação; os fluxos mockados cobertos já validam login, atribuição, visita, ocorrência, anexo, retorno, sincronização e resultado de amostra;
 - propagação de `request_id` e envelope de erro nos handlers BFF do Next;
 - paginação/cursor consistente e documentada nos endpoints de coleção;
 - rate limit distribuído, revogação compartilhada entre instâncias, MFA e auditoria durável;
