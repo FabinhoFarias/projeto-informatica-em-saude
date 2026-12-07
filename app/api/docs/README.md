@@ -246,18 +246,18 @@ Todas as respostas, salvo `204`, usam o envelope `{ "data": ... }`. Erros usam `
 
 ### Operação de campo
 
-| Método | Rota                          | Permissão      | Situação                                                             |
-| ------ | ----------------------------- | -------------- | -------------------------------------------------------------------- |
-| `POST` | `/v1/visitas`                 | `visits:write` | cria visita em memória; suporta `Idempotency-Key` ou `operationUuid` |
-| `GET`  | `/v1/visitas/:id`             | `visits:read`  | consulta mock                                                        |
-| `GET`  | `/v1/visitas`                 | `visits:read`  | lista visitas com filtros mockados                                   |
-| `GET`  | `/v1/visitas/:id/ocorrencias` | `visits:read`  | lista ocorrências em memória                                         |
-| `POST` | `/v1/visitas/:id/ocorrencias` | `visits:write` | cria ocorrência em memória                                           |
-| `GET`  | `/v1/visitas/:id/anexos`      | `visits:read`  | lista metadados de anexos em memória                                 |
-| `POST` | `/v1/visitas/:id/anexos`      | `visits:write` | cria metadado mock; não armazena arquivo durável                     |
-| `GET`  | `/v1/retornos`                | `visits:read`  | lista retornos mockados                                              |
-| `POST` | `/v1/retornos`                | `visits:write` | grava retorno em memória                                             |
-| `POST` | `/v1/sincronizacao`           | `visits:write` | grava operação mock; repetição idempotente e conflito `409`          |
+| Método | Rota                          | Permissão      | Situação                                                                                                                       |
+| ------ | ----------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `POST` | `/v1/visitas`                 | `visits:write` | cria visita em memória; suporta `Idempotency-Key` ou `operationUuid`                                                           |
+| `GET`  | `/v1/visitas/:id`             | `visits:read`  | consulta mock                                                                                                                  |
+| `GET`  | `/v1/visitas`                 | `visits:read`  | lista visitas com filtros mockados                                                                                             |
+| `GET`  | `/v1/visitas/:id/ocorrencias` | `visits:read`  | lista ocorrências em memória                                                                                                   |
+| `POST` | `/v1/visitas/:id/ocorrencias` | `visits:write` | cria ocorrência em memória                                                                                                     |
+| `GET`  | `/v1/visitas/:id/anexos`      | `visits:read`  | lista metadados de anexos em memória                                                                                           |
+| `POST` | `/v1/visitas/:id/anexos`      | `visits:write` | valida nome, extensão, MIME declarado e tamanho (máx. 5 MiB); cria referência privada simulada em memória, sem armazenar bytes |
+| `GET`  | `/v1/retornos`                | `visits:read`  | lista retornos mockados                                                                                                        |
+| `POST` | `/v1/retornos`                | `visits:write` | grava retorno em memória                                                                                                       |
+| `POST` | `/v1/sincronizacao`           | `visits:write` | grava operação mock; repetição idempotente e conflito `409`                                                                    |
 
 ### Laboratório, estoque e relatórios
 
@@ -325,7 +325,7 @@ O modelo lógico em `docs/arquitetura/banco/` permanece uma especificação, nã
 - propagação de `request_id` e envelope de erro nos handlers BFF do Next;
 - paginação/cursor consistente e documentada nos endpoints de coleção;
 - rate limit distribuído, revogação compartilhada entre instâncias, MFA e auditoria durável;
-- upload com armazenamento privado durável de fotos/anexos;
+- armazenamento privado durável, inspeção dos bytes reais e autorização de download de fotos/anexos; o mock valida apenas os metadados declarados pelo cliente;
 - fila, workers e endpoints de jobs para simulações/exportações;
 - provedor de identidade real e sessão revogável compartilhada entre instâncias;
 - proteção CSRF para todas as futuras mutações via BFF e políticas CSP compatíveis com Google Maps;

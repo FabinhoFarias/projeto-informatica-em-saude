@@ -83,17 +83,23 @@ export const occurrenceBodySchema = z
 
 export const attachmentBodySchema = z
   .object({
-    nome: z.string().trim().min(1).max(255),
+    nome: z
+      .string()
+      .trim()
+      .min(1)
+      .max(255)
+      .refine((value) => !/[\\/\u0000-\u001f]/.test(value), {
+        message:
+          "O nome do arquivo não pode conter caminho ou caracteres de controle.",
+      }),
     municipalityId: z.string().max(120).optional(),
     visitId: z.string().max(120).optional(),
-    tipoMime: z.string().max(100).optional(),
+    tipoMime: z.enum(["image/jpeg", "image/png", "image/webp"]),
     tamanhoBytes: z
       .number()
       .int()
-      .nonnegative()
-      .max(5 * 1024 * 1024)
-      .optional(),
-    conteudoBase64: z.string().max(7_000_000).optional(),
+      .positive()
+      .max(5 * 1024 * 1024),
     descricao: z.string().trim().max(500).optional(),
   })
   .strict();

@@ -2206,12 +2206,39 @@ export function createApi(
       );
       if (!visit)
         return response.status(404).json({ error: "Visita não encontrada" });
+      const input = request.body as z.infer<typeof attachmentBodySchema>;
+      const extensionByMime = {
+        "image/jpeg": [".jpg", ".jpeg"],
+        "image/png": [".png"],
+        "image/webp": [".webp"],
+      } as const;
+      const lowerName = input.nome.toLocaleLowerCase("pt-BR");
+      if (
+        !extensionByMime[input.tipoMime].some((extension) =>
+          lowerName.endsWith(extension),
+        )
+      )
+        return response.status(400).json({
+          error: {
+            code: "ATTACHMENT_TYPE_MISMATCH",
+            message:
+              "A extensão do arquivo não corresponde ao tipo de imagem informado.",
+          },
+        });
+      const attachment = aceMemoryStore.createAttachment(
+        String(request.params.id),
+        {
+          nome: input.nome,
+          tipoMime: input.tipoMime,
+          tamanhoBytes: input.tamanhoBytes,
+          descricao: input.descricao,
+          userId: request.user!.id,
+          uploadedAt: new Date().toISOString(),
+        },
+        request.user!.municipalityId,
+      );
       return response.status(201).json({
-        data: aceMemoryStore.createAttachment(
-          String(request.params.id),
-          request.body,
-          request.user!.municipalityId,
-        ),
+        data: attachment,
       });
     },
   );

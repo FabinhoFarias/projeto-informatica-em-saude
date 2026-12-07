@@ -254,13 +254,20 @@ export const aceMemoryStore = {
   ) {
     const visit = this.visit(visitId, municipalityId);
     if (!visit) return null;
-    const item = record("anexo", {
+    const attachmentId = `anexo-${crypto.randomUUID()}`;
+    const item: StoredRecord = {
+      id: attachmentId,
       ...payload,
       municipalityId: visit.municipalityId,
       visitId,
+      storage: {
+        mode: "SIMULADO",
+        objectKey: `mock-private/${visit.municipalityId}/${attachmentId}`,
+        contentStored: false,
+      },
       createdAt: new Date().toISOString(),
-      status: "SINCRONIZADO",
-    });
+      status: "VALIDADO_MOCK",
+    };
     attachments.push(item);
     return item;
   },

@@ -860,7 +860,11 @@ describe("VIGIA+ API — segurança e contratos", () => {
             visitId: foreignVisitId,
             ...(suffix === "ocorrencias"
               ? { tipo: "RISCO_AMBIENTAL" }
-              : { nome: "foto.jpg" }),
+              : {
+                  nome: "foto.jpg",
+                  tipoMime: "image/jpeg",
+                  tamanhoBytes: 1000,
+                }),
           }),
         },
       );
@@ -1609,10 +1613,92 @@ describe("VIGIA+ API — segurança e contratos", () => {
     assert.equal(occurrenceCreated.status, 201);
     const attachmentCreated = await request(
       `/v1/visitas/${visit.data.id}/anexos`,
-      { method: "POST", body: JSON.stringify({ nome: "foto.jpg" }) },
+      {
+        method: "POST",
+        body: JSON.stringify({
+          nome: "foto.jpg",
+          tipoMime: "image/jpeg",
+          tamanhoBytes: 250_000,
+        }),
+      },
       "AGENTE_CAMPO",
     );
     assert.equal(attachmentCreated.status, 201);
+    const attachmentBody = (await attachmentCreated.json()) as {
+      data: {
+        tipoMime: string;
+        tamanhoBytes: number;
+        status: string;
+        storage: { mode: string; contentStored: boolean };
+        conteudoBase64?: string;
+      };
+    };
+    assert.equal(attachmentBody.data.tipoMime, "image/jpeg");
+    assert.equal(attachmentBody.data.tamanhoBytes, 250_000);
+    assert.equal(attachmentBody.data.status, "VALIDADO_MOCK");
+    assert.equal(attachmentBody.data.storage.mode, "SIMULADO");
+    assert.equal(attachmentBody.data.storage.contentStored, false);
+    assert.equal("conteudoBase64" in attachmentBody.data, false);
+    const mismatchedAttachment = await request(
+      `/v1/visitas/${visit.data.id}/anexos`,
+      {
+        method: "POST",
+        body: JSON.stringify({
+          nome: "foto.jpg",
+          tipoMime: "image/png",
+          tamanhoBytes: 250_000,
+        }),
+      },
+      "AGENTE_CAMPO",
+    );
+    assert.equal(mismatchedAttachment.status, 400);
+    const oversizedAttachment = await request(
+      `/v1/visitas/${visit.data.id}/anexos`,
+      {
+        method: "POST",
+        body: JSON.stringify({
+          nome: "foto.jpg",
+          tipoMime: "image/jpeg",
+          tamanhoBytes: 6 * 1024 * 1024,
+        }),
+      },
+      "AGENTE_CAMPO",
+    );
+    assert.equal(oversizedAttachment.status, 400);
+    const unsupportedAttachment = await request(
+      `/v1/visitas/${visit.data.id}/anexos`,
+      {
+        method: "POST",
+        body: JSON.stringify({
+          nome: "arquivo.svg",
+          tipoMime: "image/svg+xml",
+          tamanhoBytes: 250_000,
+        }),
+      },
+      "AGENTE_CAMPO",
+    );
+    assert.equal(unsupportedAttachment.status, 400);
+    const pathLikeAttachment = await request(
+      `/v1/visitas/${visit.data.id}/anexos`,
+      {
+        method: "POST",
+        body: JSON.stringify({
+          nome: "../foto.jpg",
+          tipoMime: "image/jpeg",
+          tamanhoBytes: 250_000,
+        }),
+      },
+      "AGENTE_CAMPO",
+    );
+    assert.equal(pathLikeAttachment.status, 400);
+    const listedAttachments = await request(
+      `/v1/visitas/${visit.data.id}/anexos`,
+    );
+    const listedAttachmentBody = (await listedAttachments.json()) as {
+      data: Array<Record<string, unknown>>;
+    };
+    assert.equal(listedAttachmentBody.data.length, 1);
+    assert.equal("conteudoBase64" in listedAttachmentBody.data[0], false);
     const returnCreated = await request(
       "/v1/retornos",
       {
