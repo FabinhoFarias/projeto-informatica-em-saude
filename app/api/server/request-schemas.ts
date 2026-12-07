@@ -22,6 +22,10 @@ export const visitBodySchema = z
     // e prefeitura sempre vêm do token validado no handler.
     municipalityId: z.string().max(120).optional(),
     aceId: z.string().max(120).optional(),
+    operationUuid: z
+      .string()
+      .regex(/^[A-Za-z0-9._:-]{1,100}$/)
+      .optional(),
     atividade: z.enum(["LI", "LI_T", "PE", "T", "DF", "PVE"]).optional(),
     dataAtividade: z.string().date().optional(),
     dataAtividadeBr: z.string().max(10).optional(),
@@ -109,7 +113,10 @@ export const returnBodySchema = z
 
 export const synchronizationBodySchema = z
   .object({
-    operationUuid: z.string().trim().min(1).max(100).optional(),
+    operationUuid: z
+      .string()
+      .regex(/^[A-Za-z0-9._:-]{1,100}$/)
+      .optional(),
     tipo: z.string().trim().max(80).optional(),
     entidade: z.string().trim().max(80).optional(),
     registroId: z.string().trim().max(120).optional(),

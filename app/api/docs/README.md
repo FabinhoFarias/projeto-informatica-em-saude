@@ -248,7 +248,7 @@ Todas as respostas, salvo `204`, usam o envelope `{ "data": ... }`. Erros usam `
 
 | Método | Rota                          | Permissão      | Situação                                          |
 | ------ | ----------------------------- | -------------- | ------------------------------------------------- |
-| `POST` | `/v1/visitas`                 | `visits:write` | cria registro mock com pendência de sincronização |
+| `POST` | `/v1/visitas`                 | `visits:write` | cria visita em memória; suporta `Idempotency-Key` ou `operationUuid` |
 | `GET`  | `/v1/visitas/:id`             | `visits:read`  | consulta mock                                     |
 | `GET`  | `/v1/visitas`                  | `visits:read`  | lista visitas com filtros mockados               |
 | `GET`  | `/v1/visitas/:id/ocorrencias` | `visits:read`  | lista ocorrências em memória                     |
@@ -257,7 +257,7 @@ Todas as respostas, salvo `204`, usam o envelope `{ "data": ... }`. Erros usam `
 | `POST` | `/v1/visitas/:id/anexos`      | `visits:write` | cria metadado mock; não armazena arquivo durável  |
 | `GET`  | `/v1/retornos`                | `visits:read`  | lista retornos mockados                          |
 | `POST` | `/v1/retornos`                | `visits:write` | grava retorno em memória                         |
-| `POST` | `/v1/sincronizacao`           | `visits:write` | grava operação mock em memória                   |
+| `POST` | `/v1/sincronizacao`           | `visits:write` | grava operação mock; repetição idempotente e conflito `409` |
 
 ### Laboratório, estoque e relatórios
 
@@ -347,5 +347,8 @@ A versão atual possui um armazenamento em memória atrás da API para validar o
 - `GET/POST /v1/atribuicoes`;
 - `POST /v1/sincronizacao` e `GET /v1/sincronizacao/:operationUuid`;
 - relatórios diário, semanal e por ciclo calculados a partir das visitas em memória.
+- idempotência em memória para visitas e sincronizações: mesma chave, autor e payload reaproveitam a resposta; conteúdo ou autor divergente responde `409 IDEMPOTENCY_CONFLICT`.
 
 O armazenamento está em `backend/infrastructure/stores/ace-memory-store.ts`. Os dados sobrevivem à navegação enquanto o processo da API estiver ativo, mas são apagados quando o servidor reinicia. A futura implementação Prisma deve substituir esse adaptador mantendo os contratos HTTP e casos de uso.
+
+Para garantir idempotência no cliente, envie uma chave estável em `Idempotency-Key` ou em `operationUuid` no JSON. Não gere uma chave nova ao repetir a mesma operação. O controle atual é local ao processo e se perde após reinício; uma implantação multi-instância precisa de restrição única/transação no banco ou armazenamento compartilhado.

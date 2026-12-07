@@ -218,6 +218,95 @@ describe("VIGIA+ API — segurança e contratos", () => {
     assert.equal(body.error.request_id, response.headers.get("x-request-id"));
   });
 
+  test("visitas são idempotentes e conflito de conteúdo retorna 409", async () => {
+    const payload = {
+      imovelId: "property-1",
+      cicloId: "ciclo-2026-6",
+      acesso: "REALIZADO",
+      operationUuid: "visit-idempotency-contract-01",
+    };
+    const first = await request(
+      "/v1/visitas",
+      { method: "POST", body: JSON.stringify(payload) },
+      "AGENTE_CAMPO",
+    );
+    assert.equal(first.status, 201);
+    const firstBody = (await first.json()) as {
+      data: { id: string };
+      idempotentReplay?: boolean;
+    };
+    assert.equal(firstBody.idempotentReplay, false);
+
+    const replay = await request(
+      "/v1/visitas",
+      { method: "POST", body: JSON.stringify(payload) },
+      "AGENTE_CAMPO",
+    );
+    assert.equal(replay.status, 200);
+    const replayBody = (await replay.json()) as {
+      data: { id: string };
+      idempotentReplay: boolean;
+    };
+    assert.equal(replayBody.data.id, firstBody.data.id);
+    assert.equal(replayBody.idempotentReplay, true);
+
+    const conflict = await request(
+      "/v1/visitas",
+      {
+        method: "POST",
+        body: JSON.stringify({ ...payload, acesso: "RECUSA" }),
+      },
+      "AGENTE_CAMPO",
+    );
+    assert.equal(conflict.status, 409);
+    const conflictBody = (await conflict.json()) as {
+      error: { code: string };
+    };
+    assert.equal(conflictBody.error.code, "IDEMPOTENCY_CONFLICT");
+  });
+
+  test("sincronização repete o resultado e detecta reenvio divergente", async () => {
+    const payload = {
+      operationUuid: "sync-idempotency-contract-01",
+      tipo: "VISITA",
+      registroId: "visita-contract-01",
+    };
+    const first = await request(
+      "/v1/sincronizacao",
+      { method: "POST", body: JSON.stringify(payload) },
+      "AGENTE_CAMPO",
+    );
+    assert.equal(first.status, 201);
+    const firstBody = (await first.json()) as { data: { id: string } };
+
+    const replay = await request(
+      "/v1/sincronizacao",
+      { method: "POST", body: JSON.stringify(payload) },
+      "AGENTE_CAMPO",
+    );
+    assert.equal(replay.status, 200);
+    const replayBody = (await replay.json()) as {
+      data: { id: string };
+      idempotentReplay: boolean;
+    };
+    assert.equal(replayBody.data.id, firstBody.data.id);
+    assert.equal(replayBody.idempotentReplay, true);
+
+    const conflict = await request(
+      "/v1/sincronizacao",
+      {
+        method: "POST",
+        body: JSON.stringify({ ...payload, registroId: "outro-registro" }),
+      },
+      "AGENTE_CAMPO",
+    );
+    assert.equal(conflict.status, 409);
+    const conflictBody = (await conflict.json()) as {
+      error: { code: string };
+    };
+    assert.equal(conflictBody.error.code, "IDEMPOTENCY_CONFLICT");
+  });
+
   test("BFF falha fechado quando o store de tentativas indisponibiliza", async () => {
     const { createBffLoginHandler } = await import(
       "@/app/api/auth/login/route"

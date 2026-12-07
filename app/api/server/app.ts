@@ -1409,12 +1409,40 @@ export function createApi(
       const cycleId = String(request.body?.cicloId ?? "");
       if (!cycleBelongsToMunicipality(cycleId, request.user!.municipalityId))
         return response.status(404).json({ error: "Ciclo não encontrado" });
-      return response.status(201).json({
-        data: aceMemoryStore.createVisit(
-          { ...request.body, imovelId: property.id },
-          request.user!.id,
-          request.user!.municipalityId,
-        ),
+      const headerKey = request.header("Idempotency-Key");
+      const bodyKey = request.body.operationUuid as string | undefined;
+      if (headerKey && !/^[A-Za-z0-9._:-]{1,100}$/.test(headerKey))
+        return response.status(400).json({
+          error: {
+            code: "IDEMPOTENCY_KEY_INVALID",
+            message: "A chave de idempotência tem formato inválido.",
+          },
+        });
+      if (headerKey && bodyKey && headerKey !== bodyKey)
+        return response.status(400).json({
+          error: {
+            code: "IDEMPOTENCY_KEY_MISMATCH",
+            message: "O cabeçalho e o corpo informam chaves diferentes.",
+          },
+        });
+      const operationUuid = headerKey ?? bodyKey ?? crypto.randomUUID();
+      const result = aceMemoryStore.createVisit(
+        { ...request.body, imovelId: property.id, operationUuid },
+        request.user!.id,
+        request.user!.municipalityId,
+        operationUuid,
+      );
+      if (result.outcome === "conflict")
+        return response.status(409).json({
+          error: {
+            code: "IDEMPOTENCY_CONFLICT",
+            message:
+              "Esta chave de operação já foi usada com outro conteúdo ou usuário.",
+          },
+        });
+      return response.status(result.outcome === "created" ? 201 : 200).json({
+        data: result.record,
+        idempotentReplay: result.outcome === "replayed",
       });
     },
   );
@@ -1848,20 +1876,44 @@ export function createApi(
       "Operação de sincronização inválida.",
     ),
     (request, response) => {
-      const operationUuid = String(
-        request.body.operationUuid ?? crypto.randomUUID(),
-      );
-      return response.status(201).json({
-        data: aceMemoryStore.synchronize(
-          operationUuid,
-          {
-            ...request.body,
-            userId: request.user!.id,
-            secretariaIds: request.user!.secretariaIds,
-            unidadeIds: request.user!.unidadeIds,
+      const headerKey = request.header("Idempotency-Key");
+      const bodyKey = request.body.operationUuid as string | undefined;
+      if (headerKey && !/^[A-Za-z0-9._:-]{1,100}$/.test(headerKey))
+        return response.status(400).json({
+          error: {
+            code: "IDEMPOTENCY_KEY_INVALID",
+            message: "A chave de idempotência tem formato inválido.",
           },
-          request.user!.municipalityId,
-        ),
+        });
+      if (headerKey && bodyKey && headerKey !== bodyKey)
+        return response.status(400).json({
+          error: {
+            code: "IDEMPOTENCY_KEY_MISMATCH",
+            message: "O cabeçalho e o corpo informam chaves diferentes.",
+          },
+        });
+      const operationUuid = headerKey ?? bodyKey ?? crypto.randomUUID();
+      const result = aceMemoryStore.synchronize(
+        operationUuid,
+        {
+          ...request.body,
+          userId: request.user!.id,
+          secretariaIds: request.user!.secretariaIds,
+          unidadeIds: request.user!.unidadeIds,
+        },
+        request.user!.municipalityId,
+      );
+      if (result.outcome === "conflict")
+        return response.status(409).json({
+          error: {
+            code: "IDEMPOTENCY_CONFLICT",
+            message:
+              "Esta chave de operação já foi usada com outro conteúdo ou usuário.",
+          },
+        });
+      return response.status(result.outcome === "created" ? 201 : 200).json({
+        data: result.record,
+        idempotentReplay: result.outcome === "replayed",
       });
     },
   );

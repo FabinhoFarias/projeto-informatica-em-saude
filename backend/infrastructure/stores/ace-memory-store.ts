@@ -112,6 +112,35 @@ const assignments: StoredRecord[] = Array.from({ length: 60 }, (_, index) => ({
   })),
 );
 const syncOperations = new Map<string, StoredRecord[]>();
+const visitIdempotency = new Map<
+  string,
+  { actorId: string; fingerprint: string }
+>();
+const syncIdempotency = new Map<
+  string,
+  { actorId: string; fingerprint: string }
+>();
+
+function stableValue(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(stableValue);
+  if (typeof value !== "object" || value === null) return value;
+  return Object.fromEntries(
+    Object.entries(value)
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([key, item]) => [key, stableValue(item)]),
+  );
+}
+
+function fingerprint(value: unknown) {
+  return crypto
+    .createHash("sha256")
+    .update(JSON.stringify(stableValue(value)))
+    .digest("hex");
+}
+
+function idempotencyKey(municipalityId: string, operationUuid: string) {
+  return `${municipalityId}:${operationUuid}`;
+}
 
 function record(
   prefix: string,
@@ -125,8 +154,22 @@ export const aceMemoryStore = {
     payload: Record<string, unknown>,
     userId: string,
     municipalityId: string,
+    operationUuid: string,
   ) {
-    const operationUuid = crypto.randomUUID();
+    const key = idempotencyKey(municipalityId, operationUuid);
+    const digest = fingerprint(payload);
+    const existingVisit = visits.find(
+      (item) =>
+        item.municipalityId === municipalityId &&
+        item.operationUuid === operationUuid,
+    );
+    if (existingVisit) {
+      const prior = visitIdempotency.get(key);
+      if (prior?.actorId === userId && prior.fingerprint === digest) {
+        return { outcome: "replayed" as const, record: existingVisit };
+      }
+      return { outcome: "conflict" as const, record: existingVisit };
+    }
     const item = record("visita", {
       ...payload,
       operationUuid,
@@ -144,7 +187,8 @@ export const aceMemoryStore = {
       origem: "API_MOCK",
     });
     visits.push(item);
-    return item;
+    visitIdempotency.set(key, { actorId: userId, fingerprint: digest });
+    return { outcome: "created" as const, record: item };
   },
   visit(id: string, municipalityId: string) {
     return (
@@ -297,7 +341,15 @@ export const aceMemoryStore = {
     const existing = records.find(
       (item) => item.municipalityId === municipalityId,
     );
-    if (existing) return existing;
+    const key = idempotencyKey(municipalityId, operationUuid);
+    const actorId = String(payload.userId ?? "");
+    const digest = fingerprint(payload);
+    if (existing) {
+      const prior = syncIdempotency.get(key);
+      if (prior?.actorId === actorId && prior.fingerprint === digest)
+        return { outcome: "replayed" as const, record: existing };
+      return { outcome: "conflict" as const, record: existing };
+    }
     const item = record("sync", {
       ...payload,
       operationUuid,
@@ -306,7 +358,8 @@ export const aceMemoryStore = {
       synchronizedAt: new Date().toISOString(),
     });
     syncOperations.set(operationUuid, [...records, item]);
-    return item;
+    syncIdempotency.set(key, { actorId, fingerprint: digest });
+    return { outcome: "created" as const, record: item };
   },
   synchronization(operationUuid: string, municipalityId: string) {
     const records = syncOperations.get(operationUuid) ?? [];
