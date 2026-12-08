@@ -1,9 +1,9 @@
 import { CheckCircle2 } from "lucide-react";
 import { formatLaboratoryDate } from "@/components/laboratorio/date";
 import { Panel } from "@/components/plataforma/dashboard-ui";
-import type { LaboratorySampleMock } from "@/lib/laboratorio/demo-data";
+import type { LaboratorySampleDTO } from "@/app/api/contracts";
 
-export function SampleTimeline({ sample }: { sample: LaboratorySampleMock }) {
+export function SampleTimeline({ sample }: { sample: LaboratorySampleDTO }) {
   return (
     <Panel
       title="Movimentação da amostra"

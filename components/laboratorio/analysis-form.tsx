@@ -1,6 +1,6 @@
 import type { FormEvent, ReactNode } from "react";
 import { Panel } from "@/components/plataforma/dashboard-ui";
-import type { LaboratorySampleMock } from "@/lib/laboratorio/demo-data";
+import type { LaboratorySampleDTO } from "@/app/api/contracts";
 
 const controlClass =
   "min-h-11 w-full border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none focus:border-blue-600";
@@ -9,7 +9,7 @@ export function AnalysisForm({
   sample,
   onSubmit,
 }: {
-  sample: LaboratorySampleMock;
+  sample: LaboratorySampleDTO;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }) {
   const result = sample.result;

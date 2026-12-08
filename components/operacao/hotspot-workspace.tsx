@@ -4,18 +4,18 @@ import { useMemo, useState, type ChangeEvent } from "react";
 import { PageHeading } from "@/components/plataforma/dashboard-ui";
 import { MapViewport } from "@/components/operacao/map-viewport";
 import { GoogleHotspotMap } from "@/components/operacao/google-hotspot-map";
-import { importAgentLocationCsv } from "@/lib/operacao/import-locations";
+import { importAgentLocationCsv } from "@/app/shared/operacao/import-locations";
+import type { HotspotSnapshotDTO, MapBoundsDTO } from "@/app/api/contracts";
 import {
   aggregateHotspots,
-  demoLocationEvents,
   latestAgentPositions,
-  positionInDemoMap,
+  positionInMap,
   type AgentLocationEvent,
   type HotspotCell,
   type LocationKind,
-} from "@/lib/operacao/hotspots";
+} from "@/app/shared/operacao/hotspots";
 
-const sampleCsv = `agente_id,latitude,longitude,data_hora,tipo\nACE-01,-8.075,-34.932,2026-11-07T08:30:00,posicao\nACE-01,-8.080,-34.924,2026-11-07T10:12:00,foco\nACE-02,-8.085,-34.919,2026-11-07T10:28:00,foco\n`;
+const sampleCsv = `agente_id,latitude,longitude,data_hora,tipo\nACE-01,-7.940,-35.290,2026-11-07T08:30:00,posicao\nACE-01,-7.945,-35.285,2026-11-07T10:12:00,foco\nACE-02,-7.950,-35.280,2026-11-07T10:28:00,foco\n`;
 const hasGoogleMapsKey = Boolean(process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY);
 
 function downloadSample() {
@@ -58,6 +58,7 @@ function SchematicMap({
   onSelect,
   showAgents,
   layer,
+  bounds,
 }: {
   cells: HotspotCell[];
   agents: AgentLocationEvent[];
@@ -65,6 +66,7 @@ function SchematicMap({
   onSelect: (id: string) => void;
   showAgents: boolean;
   layer: LocationKind;
+  bounds: MapBoundsDTO | null;
 }) {
   const maxCount = Math.max(1, ...cells.map((cell) => cell.count));
   return (
@@ -156,7 +158,7 @@ function SchematicMap({
       })}
       {showAgents &&
         agents.map((agent) => {
-          const point = positionInDemoMap(agent);
+          const point = positionInMap(agent, bounds);
           if (!point) return null;
           return (
             <span
@@ -186,20 +188,24 @@ function SchematicMap({
   );
 }
 
-export function HotspotWorkspace() {
-  const [events, setEvents] =
-    useState<AgentLocationEvent[]>(demoLocationEvents);
-  const [source, setSource] = useState<"demo" | "csv">("demo");
+export function HotspotWorkspace({ apiData }: { apiData?: HotspotSnapshotDTO }) {
+  const initialEvents = apiData?.events ?? [];
+  const mapBounds = apiData?.mapBounds ?? null;
+  const [events, setEvents] = useState<AgentLocationEvent[]>(initialEvents);
+  const [source, setSource] = useState<"api" | "csv">("api");
   const [layer, setLayer] = useState<LocationKind>("posicao");
   const [showAgents, setShowAgents] = useState(true);
   const [selected, setSelected] = useState<string | null>(null);
   const [message, setMessage] = useState("");
 
   const cells = useMemo(
-    () => aggregateHotspots(events, layer),
-    [events, layer],
+    () => aggregateHotspots(events, layer, mapBounds),
+    [events, layer, mapBounds],
   );
-  const agents = useMemo(() => latestAgentPositions(events), [events]);
+  const agents = useMemo(
+    () => latestAgentPositions(events, mapBounds),
+    [events, mapBounds],
+  );
   const selectedCell = cells.find((cell) => cell.id === selected) ?? cells[0];
   const totalFocus = events.filter((event) => event.kind === "foco").length;
 
@@ -213,7 +219,7 @@ export function HotspotWorkspace() {
       return;
     }
     try {
-      const result = importAgentLocationCsv(await file.text());
+      const result = importAgentLocationCsv(await file.text(), mapBounds);
       setEvents(result.events);
       setSource("csv");
       setSelected(null);
@@ -243,8 +249,8 @@ export function HotspotWorkspace() {
           label="Registros no mapa"
           value={String(events.length)}
           detail={
-            source === "demo"
-              ? "Amostra inteiramente fictícia"
+            source === "api"
+              ? "Registros recebidos da API"
               : "CSV processado somente neste navegador"
           }
         />
@@ -321,6 +327,7 @@ export function HotspotWorkspace() {
               onSelect={setSelected}
               showAgents={showAgents}
               layer={layer}
+              bounds={mapBounds}
             />
           )}
           <div className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm text-slate-700">
@@ -362,8 +369,8 @@ export function HotspotWorkspace() {
               Usar um CSV autorizado
             </h2>
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              Teste o cálculo com até 5.000 registros. O arquivo fica somente
-              neste navegador; não é salvo ou enviado ao servidor.
+              Teste a visualização com um CSV autorizado. O conteúdo importado
+              substitui temporariamente os registros recebidos da API nesta tela.
             </p>
             <label className="mt-4 flex min-h-11 cursor-pointer items-center justify-center border border-slate-300 px-4 text-sm font-semibold text-slate-800 hover:bg-slate-50">
               Selecionar CSV
@@ -398,14 +405,14 @@ export function HotspotWorkspace() {
               <button
                 type="button"
                 onClick={() => {
-                  setEvents(demoLocationEvents);
-                  setSource("demo");
+                  setEvents(initialEvents);
+                  setSource("api");
                   setSelected(null);
                   setMessage("");
                 }}
                 className="mt-3 text-xs font-semibold text-slate-700 underline underline-offset-2"
               >
-                Voltar aos dados fictícios
+                Voltar aos dados da API
               </button>
             )}
           </section>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { AgentLocationEvent } from "@/lib/operacao/hotspots";
+import type { AgentLocationEvent } from "@/app/shared/operacao/hotspots";
 import { loadGoogleMaps } from "./google-map-viewport";
 
 type Props = { events: AgentLocationEvent[]; showAgents: boolean };

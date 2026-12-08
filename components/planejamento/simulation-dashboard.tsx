@@ -1,18 +1,25 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import {
-  MetricCard,
-  PageHeading,
-  Panel,
-} from "@/components/plataforma/dashboard-ui";
+import { MetricCard, PageHeading, Panel } from "@/components/plataforma/dashboard-ui";
 import { RiskBadge } from "@/components/territorios/risk-badge";
-import { municipality, neighborhoods } from "@/lib/territorios/demo-data";
-import { formatNumber } from "@/lib/plataforma/format";
+import { formatNumber } from "@/app/shared/plataforma/format";
+
+type Territory = { id: string; name: string; city: string; risk: "Baixo" | "Médio" | "Alto" | "Crítico"; population: number; vectorFoci: number };
+type UserRow = { id: string; nome: string; funcao: string; status: string };
+type StockRow = { id: string; nome: string; categoria: string; saldo: number; unidade: string };
+type SimulationData = {
+  territories: Territory[];
+  coverage: { atribuidos?: number };
+  users: UserRow[];
+  stock: StockRow[];
+  municipality: { name: string; state: string };
+};
 
 const riskWeight = { Baixo: 1, Médio: 1.5, Alto: 2.5, Crítico: 4 } as const;
 
 function distribute(total: number, weights: number[]) {
+  if (!weights.length || total <= 0) return weights.map(() => 0);
   const weightSum = weights.reduce((sum, weight) => sum + weight, 0);
   const exact = weights.map((weight) => (total * weight) / weightSum);
   const allocation = exact.map(Math.floor);
@@ -28,309 +35,52 @@ function distribute(total: number, weights: number[]) {
   return allocation;
 }
 
-export function SimulationDashboard({
-  apiData: _apiData,
-}: {
-  apiData?: unknown;
-}) {
-  const [acs, setAcs] = useState(32);
-  const [ace, setAce] = useState(48);
-  const [larvicide, setLarvicide] = useState(220);
-  const [tests, setTests] = useState(180);
+export function SimulationDashboard({ apiData }: { apiData?: unknown }) {
+  const data = apiData && typeof apiData === "object" ? apiData as SimulationData : null;
+  const territories = Array.isArray(data?.territories) ? data.territories : [];
+  const users = Array.isArray(data?.users) ? data.users : [];
+  const stock = Array.isArray(data?.stock) ? data.stock : [];
+  const initialAces = users.filter((user) => user.funcao === "CAMPO" && user.status === "ATIVO").length;
+  const initialLarvicide = stock.filter((item) => item.categoria === "LARVICIDA").reduce((sum, item) => sum + Number(item.saldo ?? 0), 0);
+  const [aceCount, setAceCount] = useState(initialAces);
+  const [larvicide, setLarvicide] = useState(initialLarvicide);
 
-  const activeNeighborhoods = useMemo(
-    () =>
-      [...neighborhoods].sort((left, right) => {
-        const riskDifference =
-          ({ Crítico: 0, Alto: 1, Médio: 2, Baixo: 3 } as const)[left.risk] -
-          ({ Crítico: 0, Alto: 1, Médio: 2, Baixo: 3 } as const)[right.risk];
-        return riskDifference || right.vectorFoci - left.vectorFoci;
-      }),
-    [],
-  );
-  const allocationWeights = useMemo(
-    () =>
-      activeNeighborhoods.map(
-        (neighborhood) =>
-          riskWeight[neighborhood.risk] *
-          (1 + neighborhood.population / 100000),
-      ),
-    [activeNeighborhoods],
-  );
-  const acsAllocation = useMemo(
-    () => distribute(acs, allocationWeights),
-    [acs, allocationWeights],
-  );
-  const aceAllocation = useMemo(
-    () => distribute(ace, allocationWeights),
-    [ace, allocationWeights],
-  );
-  const larvicideAllocation = useMemo(
-    () => distribute(larvicide, allocationWeights),
-    [larvicide, allocationWeights],
-  );
-  const testsAllocation = useMemo(
-    () => distribute(tests, allocationWeights),
-    [tests, allocationWeights],
-  );
-  const reduction = Math.min(
-    46,
-    Math.round(ace * 0.19 + larvicide * 0.035 + tests * 0.018),
-  );
-  const coverage = Math.min(
-    96,
-    42 + Math.round(ace * 0.42 + acs * 0.18 + larvicide * 0.025),
-  );
-  const baseline = [1248, 1390, 1516, 1644];
-  const projected = baseline.map((cases) =>
-    Math.round(cases * (1 - reduction / 100)),
-  );
+  const orderedTerritories = useMemo(() => [...territories].sort((a, b) => {
+    const order = { Crítico: 0, Alto: 1, Médio: 2, Baixo: 3 } as const;
+    return order[a.risk] - order[b.risk] || b.vectorFoci - a.vectorFoci;
+  }), [territories]);
+  const weights = orderedTerritories.map((item) => riskWeight[item.risk] * (1 + item.population / 100000));
+  const aceAllocation = distribute(aceCount, weights);
+  const larvicideAllocation = distribute(larvicide, weights);
 
-  const resetScenario = () => {
-    setAcs(32);
-    setAce(48);
-    setLarvicide(220);
-    setTests(180);
-  };
-
-  const controls = [
-    {
-      id: "acs",
-      label: "Agentes comunitários (ACS)",
-      value: acs,
-      setValue: setAcs,
-      min: 0,
-      max: 120,
-      unit: "agentes",
-    },
-    {
-      id: "ace",
-      label: "Agentes de combate a endemias (ACE)",
-      value: ace,
-      setValue: setAce,
-      min: 0,
-      max: 160,
-      unit: "agentes",
-    },
-    {
-      id: "larvicide",
-      label: "Estoque de larvicida",
-      value: larvicide,
-      setValue: setLarvicide,
-      min: 0,
-      max: 800,
-      unit: "kg/L",
-    },
-    {
-      id: "tests",
-      label: "Testes rápidos disponíveis",
-      value: tests,
-      setValue: setTests,
-      min: 0,
-      max: 1000,
-      unit: "testes",
-    },
-  ];
+  if (!data) return <p role="status" className="text-sm text-slate-600">A API não retornou dados para a simulação operacional.</p>;
 
   return (
     <div>
       <PageHeading
-        eyebrow={`Planejamento operacional · ${municipality.name}, ${municipality.state} · Projeto PILOTO`}
-        title="Projeto PILOTO"
-        description="Explore a disponibilidade municipal e compare a cobertura territorial e o impacto epidemiológico estimado."
-        action={
-          <button
-            type="button"
-            onClick={resetScenario}
-            className="min-h-10 border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-          >
-            Restaurar parâmetros do PILOTO
-          </button>
-        }
+        eyebrow={`Planejamento operacional · ${data.municipality.name}, ${data.municipality.state}`}
+        title="Cenário de distribuição operacional"
+        description="Simule a distribuição dos ACEs e do estoque de larvicida entre territórios usando os registros municipais retornados pela API. Esta tela não projeta casos de dengue."
+        action={<button type="button" onClick={() => { setAceCount(initialAces); setLarvicide(initialLarvicide); }} className="min-h-10 border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50">Restaurar valores da API</button>}
       />
-
-      <section className="mb-5 grid gap-5 xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-        <Panel
-          title="Recursos disponíveis"
-          description="Ajuste os valores para explorar possibilidades de resposta no Projeto PILOTO."
-        >
-          <div className="space-y-6">
-            {controls.map((control) => (
-              <div key={control.id}>
-                <div className="mb-2 flex items-center justify-between gap-3">
-                  <label
-                    htmlFor={control.id}
-                    className="text-sm font-medium text-slate-700"
-                  >
-                    {control.label}
-                  </label>
-                  <span className="min-w-[88px] text-right text-sm font-bold text-slate-900">
-                    {control.value}{" "}
-                    <span className="text-xs font-normal text-slate-500">
-                      {control.unit}
-                    </span>
-                  </span>
-                </div>
-                <input
-                  id={control.id}
-                  type="range"
-                  min={control.min}
-                  max={control.max}
-                  value={control.value}
-                  onChange={(event) =>
-                    control.setValue(Number(event.target.value))
-                  }
-                  className="h-2 w-full cursor-pointer accent-blue-700"
-                />
-                <div className="mt-1 flex justify-between text-[10px] text-slate-400">
-                  <span>{control.min}</span>
-                  <span>{control.max}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="mt-6 border-l-2 border-blue-700 bg-blue-50 px-4 py-3">
-            <p className="text-xs font-semibold text-blue-900">
-              Como interpretar
-            </p>
-            <p className="mt-1 text-xs leading-5 text-blue-900/80">
-              Estimativas demonstrativas baseadas em disponibilidade de equipes
-              e criticidade do território. Não substituem avaliação da gestão
-              local.
-            </p>
-          </div>
-        </Panel>
-
-        <div className="space-y-5">
-          <section
-            aria-label="Indicadores do Projeto PILOTO"
-            className="grid gap-3 sm:grid-cols-2"
-          >
-            <MetricCard
-              label="Redução estimada de casos"
-              value={`${reduction}%`}
-              detail="Comparado ao cenário sem ajuste"
-              trend={`−${formatNumber(baseline[3] - projected[3])} até SE +4`}
-            />
-            <MetricCard
-              label="Cobertura estimada de visitas"
-              value={`${coverage}%`}
-              detail="Imóveis prioritários com visita planejada"
-              trend="Meta: 80%"
-            />
-          </section>
-          <Panel
-            title="Impacto projetado"
-            description="Casos estimados em quatro semanas · cenário base versus projeção do PILOTO."
-          >
-            <div className="mb-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-600">
-              <span className="inline-flex items-center gap-2">
-                <span className="h-3 w-3 bg-slate-300" />
-                Cenário base
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <span className="h-3 w-3 bg-blue-700" />
-                Projeção do PILOTO
-              </span>
-            </div>
-            <div className="space-y-4">
-              {baseline.map((value, index) => {
-                const currentPercent = (value / baseline[3]) * 100;
-                const simulatedPercent = (projected[index] / baseline[3]) * 100;
-                return (
-                  <div
-                    key={index}
-                    className="grid grid-cols-[48px_minmax(0,1fr)_60px] items-center gap-3"
-                  >
-                    <span className="text-xs font-medium text-slate-600">
-                      SE +{index + 1}
-                    </span>
-                    <div className="space-y-1.5">
-                      <div className="h-3 w-full bg-slate-100">
-                        <div
-                          className="h-full bg-slate-300"
-                          style={{ width: `${currentPercent}%` }}
-                        />
-                      </div>
-                      <div className="h-3 w-full bg-slate-100">
-                        <div
-                          className="h-full bg-blue-700"
-                          style={{ width: `${simulatedPercent}%` }}
-                        />
-                      </div>
-                    </div>
-                    <span className="text-right text-xs font-semibold text-slate-700">
-                      {formatNumber(projected[index])}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-            <div className="mt-5 flex justify-between border-t border-slate-100 pt-3 text-xs text-slate-500">
-              <span>Estimativa de casos para o município</span>
-              <span className="font-medium text-slate-700">
-                Impacto estimado: −{reduction}%
-              </span>
-            </div>
-          </Panel>
-        </div>
+      <section className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <MetricCard label="Territórios disponíveis" value={String(territories.length)} detail="Resposta do endpoint de territórios" />
+        <MetricCard label="Imóveis atribuídos" value={formatNumber(Number(data.coverage?.atribuidos ?? 0))} detail="Cobertura municipal atual recebida da API" />
+        <MetricCard label="ACEs ativos" value={String(initialAces)} detail="Usuários de campo ativos na API" />
+        <MetricCard label="Larvicida em estoque" value={`${formatNumber(initialLarvicide)} un.`} detail="Saldo agregado dos produtos da API" />
       </section>
-
-      <Panel
-        title="Distribuição recomendada por bairro"
-        description="Alocação proporcional à população e ao nível de criticidade territorial. As quantidades totalizam os recursos disponíveis no cenário."
-        action={
-          <span className="text-xs text-slate-500">
-            {acs} ACS · {ace} ACE
-          </span>
-        }
-      >
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[690px] border-collapse text-left text-sm">
-            <thead>
-              <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
-                <th className="py-3 pr-4 font-semibold">Bairro</th>
-                <th className="py-3 pr-4 font-semibold">Criticidade</th>
-                <th className="py-3 pr-4 font-semibold">ACS</th>
-                <th className="py-3 pr-4 font-semibold">ACE</th>
-                <th className="py-3 pr-4 font-semibold">Larvicida (kg/L)</th>
-                <th className="py-3 font-semibold">Testes rápidos</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {activeNeighborhoods.map((neighborhood, index) => (
-                <tr key={neighborhood.id} className="hover:bg-slate-50">
-                  <td className="py-3.5 pr-4 font-semibold text-slate-900">
-                    {neighborhood.name}
-                    <span className="mt-0.5 block text-xs font-normal text-slate-500">
-                      {neighborhood.city}
-                    </span>
-                  </td>
-                  <td className="py-3.5 pr-4">
-                    <RiskBadge risk={neighborhood.risk} />
-                  </td>
-                  <td className="py-3.5 pr-4 text-slate-700">
-                    {acsAllocation[index]}
-                  </td>
-                  <td className="py-3.5 pr-4 text-slate-700">
-                    {aceAllocation[index]}
-                  </td>
-                  <td className="py-3.5 pr-4 text-slate-700">
-                    {larvicideAllocation[index]}
-                  </td>
-                  <td className="py-3.5 text-slate-700">
-                    {testsAllocation[index]}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="mt-4 text-xs text-slate-500">
-          A alocação utiliza pesos de risco e população; eventuais unidades
-          residuais são distribuídas para totalizar os recursos informados.
-        </p>
-      </Panel>
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+        <Panel title="Parâmetros do cenário" description="Os valores iniciais vêm da API; os controles abaixo alteram somente a simulação local da tela.">
+          <div className="space-y-6">
+            <label htmlFor="scenario-aces" className="block text-sm font-medium text-slate-700">ACEs alocados: <strong>{aceCount}</strong><input id="scenario-aces" type="range" min="0" max={Math.max(20, initialAces * 2)} value={aceCount} onChange={(event) => setAceCount(Number(event.target.value))} className="mt-3 h-2 w-full accent-blue-700" /></label>
+            <label htmlFor="scenario-larvicide" className="block text-sm font-medium text-slate-700">Larvicida a distribuir: <strong>{formatNumber(larvicide)} unidades</strong><input id="scenario-larvicide" type="range" min="0" max={Math.max(100, initialLarvicide * 2)} value={larvicide} onChange={(event) => setLarvicide(Number(event.target.value))} className="mt-3 h-2 w-full accent-blue-700" /></label>
+          </div>
+          <p className="mt-6 border-l-2 border-blue-700 bg-blue-50 px-4 py-3 text-xs leading-5 text-blue-900">A alocação é uma ferramenta de planejamento matemático baseada em criticidade e população cadastradas. Ela não representa uma recomendação clínica nem uma previsão epidemiológica.</p>
+        </Panel>
+        <Panel title="Distribuição por território" description="A proporção considera população e nível de risco retornados pela API; o total distribuído corresponde ao valor do cenário.">
+          {orderedTerritories.length ? <div className="overflow-x-auto"><table className="w-full min-w-[650px] border-collapse text-left text-sm"><thead><tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500"><th className="py-3 pr-4">Território</th><th className="py-3 pr-4">Risco</th><th className="py-3 pr-4">População</th><th className="py-3 pr-4">ACEs</th><th className="py-3">Larvicida</th></tr></thead><tbody className="divide-y divide-slate-100">{orderedTerritories.map((territory, index) => <tr key={territory.id} className="hover:bg-slate-50"><td className="py-3.5 pr-4 font-semibold text-slate-900">{territory.name}<span className="mt-0.5 block text-xs font-normal text-slate-500">{territory.city}</span></td><td className="py-3.5 pr-4"><RiskBadge risk={territory.risk} /></td><td className="py-3.5 pr-4 text-slate-700">{formatNumber(territory.population)}</td><td className="py-3.5 pr-4 text-slate-700">{aceAllocation[index]}</td><td className="py-3.5 text-slate-700">{formatNumber(larvicideAllocation[index])}</td></tr>)}</tbody></table></div> : <p className="text-sm text-slate-600">A API não retornou territórios para este perfil.</p>}
+        </Panel>
+      </div>
     </div>
   );
 }

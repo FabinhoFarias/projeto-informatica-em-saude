@@ -2,14 +2,12 @@ import { NextResponse } from "next/server";
 import { apiServerFetch } from "@/app/api/client";
 
 export async function GET(request: Request) {
-  const requestedDate = new URL(request.url).searchParams.get("data");
   const query = new URL(request.url).searchParams;
-  const aceId = query.get("aceId");
-  const cicloId = query.get("cicloId");
   const filters = new URLSearchParams();
-  if (requestedDate) filters.set("data", requestedDate);
-  if (aceId) filters.set("aceId", aceId);
-  if (cicloId) filters.set("cicloId", cicloId);
+  for (const key of ["data", "aceId", "cicloId"] as const) {
+    const value = query.get(key);
+    if (value) filters.set(key, value);
+  }
   const responseData = await apiServerFetch<Record<string, unknown>>(
     `/v1/relatorios/diario${filters.size ? `?${filters.toString()}` : ""}`,
   );

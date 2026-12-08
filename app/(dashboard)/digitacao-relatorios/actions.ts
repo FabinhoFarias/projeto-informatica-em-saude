@@ -40,6 +40,7 @@ function epidemiologicalWeekRange(reference: string) {
 export async function generateConsolidatedReport(
   period: Period,
   reference: string,
+  aceId = "",
 ) {
   if (period === "CICLO") {
     const match = /^(\d{1,2})\/(\d{4})$/.exec(reference);
@@ -57,10 +58,12 @@ export async function generateConsolidatedReport(
     }) as { id: string } | undefined;
     if (!cycle) throw new Error("Ciclo não encontrado para esta prefeitura.");
     const query = new URLSearchParams({ cicloId: cycle.id });
+    if (aceId) query.set("aceId", aceId);
     return unwrap(await apiServices.cycleReport(`?${query.toString()}`));
   }
 
   const query = new URLSearchParams();
+  if (aceId) query.set("aceId", aceId);
   if (period === "SEMANA") {
     if (!/^\d{4}-W(?:0[1-9]|[1-4]\d|5[0-3])$/.test(reference))
       throw new Error("Use a referência no formato AAAA-Wnn.");

@@ -47,16 +47,20 @@ const fieldClass =
 
 export function ConsolidatedReports({
   initialReport,
+  aces,
   onGenerate,
 }: {
   initialReport?: unknown;
+  aces: unknown[];
   onGenerate: (
     period: ConsolidationPeriod,
     reference: string,
+    aceId: string,
   ) => Promise<unknown>;
 }) {
   const [period, setPeriod] = useState<ConsolidationPeriod>("SEMANA");
   const [reference, setReference] = useState(references.SEMANA);
+  const [aceId, setAceId] = useState("");
   const [report, setReport] = useState<ReportData>(
     normalizeReport(initialReport),
   );
@@ -72,7 +76,7 @@ export function ConsolidatedReports({
     setLoading(true);
     setError("");
     try {
-      setReport(normalizeReport(await onGenerate(period, reference)));
+      setReport(normalizeReport(await onGenerate(period, reference, aceId)));
     } catch (cause) {
       setError(
         cause instanceof Error
@@ -93,7 +97,7 @@ export function ConsolidatedReports({
       title="Consolidados por período"
       description="Os indicadores e a rastreabilidade são retornados pela API a partir dos registros mockados."
     >
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <label className="text-xs font-semibold text-slate-700">
           Tipo de período
           <select
@@ -120,6 +124,27 @@ export function ConsolidatedReports({
           <span id="report-reference-help" className="mt-1 block font-normal">
             Semana: AAAA-Wnn · mês: AAAA-MM · ciclo: número/ano · SE: AAAA-SEnn
           </span>
+        </label>
+        <label className="text-xs font-semibold text-slate-700">
+          ACE responsável
+          <select
+            value={aceId}
+            onChange={(event) => setAceId(event.target.value)}
+            className={fieldClass}
+          >
+            <option value="">Todos os ACEs</option>
+            {aces.map((value) => {
+              const ace =
+                typeof value === "object" && value !== null
+                  ? (value as { id?: string; nome?: string; name?: string })
+                  : {};
+              return ace.id ? (
+                <option key={ace.id} value={ace.id}>
+                  {ace.nome ?? ace.name ?? ace.id}
+                </option>
+              ) : null;
+            })}
+          </select>
         </label>
         <div className="flex items-end">
           <button

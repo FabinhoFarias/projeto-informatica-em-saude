@@ -1,0 +1,263 @@
+/** Contratos compartilhados das respostas da API consumidas pelo frontend. */
+
+export type SyncStatus = "RECEBIDA" | "PENDENTE";
+export type LocationEventKind = "posicao" | "foco";
+export interface AgentLocationEventDTO {
+  agentId: string;
+  latitude: number;
+  longitude: number;
+  timestamp: string;
+  kind: LocationEventKind;
+}
+export interface MapBoundsDTO {
+  minLat: number;
+  maxLat: number;
+  minLon: number;
+  maxLon: number;
+}
+export interface HotspotSnapshotDTO {
+  municipalityId: string;
+  events: AgentLocationEventDTO[];
+  mapBounds: MapBoundsDTO;
+  origem: string;
+}
+export const userRoles = [
+  "ADMIN",
+  "GESTOR",
+  "EPIDEMIOLOGISTA",
+  "AGENTE_CAMPO",
+  "LABORATORISTA",
+  "DIGITADOR",
+  "PROFISSIONAL_APS",
+] as const;
+export type Role = (typeof userRoles)[number];
+export type AccountStatus = "Ativo" | "Inativo";
+export const operationalFunctions = [
+  "CAMPO",
+  "DIGITACAO",
+  "LABORATORIO",
+  "LARVICIDA",
+  "PONTO_ESTRATEGICO",
+] as const;
+export type OperationalFunction = (typeof operationalFunctions)[number];
+
+export interface TerritorialAssignmentDTO {
+  sectorCode?: string;
+  sectorName?: string;
+  microareaCode?: string;
+  microareaName?: string;
+  localityCode?: string;
+  localityName?: string;
+  blockCodes: string[];
+  source: "sispncd" | "sisloc" | "municipal" | "manual";
+  sourceFile?: string;
+  validFrom?: string;
+  validUntil?: string;
+}
+
+export interface UserAccountDTO {
+  id: string;
+  name: string;
+  email: string;
+  cpf: string;
+  role: Role;
+  territory: string;
+  municipality: string;
+  mfa: boolean;
+  status: AccountStatus;
+  lastAccess: string;
+  lastSync?: string;
+  avatarUrl?: string;
+  operationalFunctions?: OperationalFunction[];
+  territorialAssignments?: TerritorialAssignmentDTO[];
+}
+
+export type UserFormDTO = Pick<
+  UserAccountDTO,
+  "name" | "email" | "cpf" | "role" | "territory" | "mfa"
+> & { operationalFunctions: OperationalFunction[] };
+
+export interface MunicipalityConfigurationDTO {
+  name: string;
+  state: string;
+  prefeitura: string;
+  district: string;
+}
+
+export type RiskLevel = "Baixo" | "Médio" | "Alto" | "Crítico";
+export interface NeighborhoodDTO {
+  id: string;
+  name: string;
+  city: string;
+  district: string;
+  population: number;
+  suspectedCases: number;
+  forecastCases: number;
+  ratePer100k: number;
+  incidenceProbability: number;
+  risk: RiskLevel;
+  density: number;
+  vectorFoci: number;
+  apsVisits: number;
+  apsCases: number;
+  apsStatus: string;
+  trigger: boolean;
+}
+
+// Aliases de compatibilidade entre DTOs consumidos pelo front e os nomes
+// históricos usados pelos formulários da aplicação.
+export type MunicipalityConfiguration = MunicipalityConfigurationDTO;
+export type Neighborhood = NeighborhoodDTO;
+export type UserAccount = UserAccountDTO;
+export type UserForm = UserFormDTO;
+export type TerritorialAssignment = TerritorialAssignmentDTO;
+
+export type PropertyType =
+  | "RESIDENCIAL"
+  | "PREDIO"
+  | "COMERCIAL"
+  | "TERRENO"
+  | "ESCOLA"
+  | "UBS"
+  | "IGREJA"
+  | "INDUSTRIAL"
+  | "PONTO_ESTRATEGICO"
+  | "OUTRO";
+
+export interface FieldVisitFormDTO {
+  atividade: "LI" | "LI_T" | "PE" | "T" | "DF" | "PVE";
+  horaEntrada: string;
+  tipoVisita: "N" | "R";
+  supervisor: string;
+  sequenciaNumero: number;
+  depositos: Record<"A1" | "A2" | "B" | "C" | "D1" | "D2" | "E", number>;
+  imovelInspecionado: boolean;
+  amostraInicial: number;
+  amostraFinal: number;
+  quantidadeTubitos: number;
+  depositosEliminados: number;
+  imovelTratado: boolean;
+  larvicida1Tipo: string;
+  larvicida1Quantidade: number;
+  larvicida1Depositos: number;
+  larvicida2Tipo: string;
+  larvicida2Quantidade: number;
+  larvicida2Depositos: number;
+  perifocalTipo: string;
+  perifocalCargas: number;
+  observacoes: string;
+}
+
+export interface FieldVisitDTO {
+  id: string;
+  revisaoId: string;
+  jornadaId: string;
+  itemPlanejamentoId: string;
+  modalidadeVersaoId: string;
+  autorId: string;
+  dataAtividade: string;
+  lancadaEm: string;
+  acesso: "REALIZADO" | "FECHADO" | "RECUSA";
+  statusConteudo: "CONCLUIDO";
+  formulario: FieldVisitFormDTO;
+  posicao: {
+    latitude: number;
+    longitude: number;
+    origem: "GPS" | "CADASTRO_DEMO";
+    precisaoMetros: number;
+  };
+  operacaoSync: {
+    id: string;
+    operationUuid: string;
+    deviceId: string;
+    baseVersion: number;
+    status: SyncStatus;
+    recebidaEm: string | null;
+  };
+}
+
+export interface SectorPropertyDTO {
+  id: string;
+  imovelVersaoId: string;
+  codigoLocal: string;
+  logradouro: string;
+  numero: string;
+  complemento?: string;
+  tipo: PropertyType;
+  situacaoCadastral: "ATIVO" | "EM_CONFERENCIA";
+  zona: "URBANA" | "RURAL";
+  territorioId: string;
+  territorioVersaoId: string;
+  setor: string;
+  quarteirao: string;
+  bairro?: string;
+  alertaBairro?: boolean;
+  lado: "NORTE" | "SUL";
+  sequenciaPercurso: number;
+  coordenadas: {
+    latitude: number;
+    longitude: number;
+    origem: "CADASTRO_DEMO";
+  };
+  pontoMapa: { x: number; y: number };
+  ultimaVisita: FieldVisitDTO | null;
+}
+
+export type LaboratorySampleStatus =
+  | "COLETADA"
+  | "RECEBIDA"
+  | "EM_ANALISE"
+  | "CONCLUIDA"
+  | "INCONCLUSIVA";
+export type LaboratorySpecies =
+  | "AEDES_AEGYPTI"
+  | "AEDES_ALBOPICTUS"
+  | "OUTRA"
+  | "NAO_IDENTIFICADA";
+export type LaboratoryPhase = "LARVA" | "PUPA" | "ADULTO" | "EXUVIA";
+
+export interface LaboratoryResultDTO {
+  species: LaboratorySpecies;
+  phase: LaboratoryPhase;
+  specimenCount: number;
+  method: string;
+  conclusion: "POSITIVO" | "NEGATIVO" | "INCONCLUSIVO";
+  notes: string;
+  analyzedBy: string;
+  completedAt: string;
+}
+
+export interface LaboratorySampleDTO {
+  id: string;
+  code: string;
+  status: LaboratorySampleStatus;
+  property: {
+    id: string;
+    localCode: string;
+    street: string;
+    number: string;
+    block: string;
+    sector: string;
+  };
+  visitId: string;
+  collectedBy: string;
+  collectedAt: string;
+  tubeCount: number;
+  sourceDeposit: string;
+  receivedAt: string | null;
+  receivedBy: string | null;
+  analysisStartedAt: string | null;
+  result: LaboratoryResultDTO | null;
+}
+
+export type TerritoryReviewStatus = "VALIDADO" | "DIVERGENCIA" | "CONFERIR";
+export interface TerritoryReviewItemDTO {
+  id: string;
+  street: string;
+  number: string;
+  neighborhood: string;
+  sector: string;
+  block: number;
+  status: TerritoryReviewStatus;
+  issue: string;
+}

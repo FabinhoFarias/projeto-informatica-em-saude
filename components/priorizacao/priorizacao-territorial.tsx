@@ -28,8 +28,10 @@ function evaluateTerritory(item: Territory) {
 }
 export function TerritorialPrioritization({
   apiData: _apiData,
+  properties,
 }: {
   apiData?: unknown;
+  properties?: unknown;
 }) {
   const demoTerritories = (
     Array.isArray(_apiData) ? _apiData : []
@@ -91,7 +93,7 @@ export function TerritorialPrioritization({
         />
       </div>
 
-      <TerritoryHousesPanel />
+      <TerritoryHousesPanel apiData={{ territories: demoTerritories, properties }} />
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
         <section

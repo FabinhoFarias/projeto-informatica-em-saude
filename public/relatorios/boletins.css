@@ -461,3 +461,11 @@ th {
     height: 30mm;
   }
 }
+/* A folha só aparece quando a API retorna e valida dados para o relatório. */
+.report-loading .sheet {
+  visibility: hidden;
+}
+
+.report-ready .sheet {
+  visibility: visible;
+}

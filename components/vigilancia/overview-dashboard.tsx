@@ -109,7 +109,7 @@ export function OverviewDashboard({
   managerData: ManagerDashboardData;
 }) {
   const role = useRole();
-  const { municipality, neighborhoods, properties } = managerData;
+  const { municipality, neighborhoods } = managerData;
   const [period, setPeriod] = useState(4);
   const [condition, setCondition] = useState("Todos");
   const [sortKey, setSortKey] = useState<SortKey>("incidenceProbability");
@@ -144,7 +144,8 @@ export function OverviewDashboard({
     (item) => item.risk === "Crítico",
   ).length;
 
-  if (role === "AGENTE_CAMPO") return <FieldPortal data={managerData} />;
+  if (role === "AGENTE_CAMPO")
+    return <FieldPortal data={managerData} role={role} />;
   if (role === "PROFISSIONAL_APS")
     return <ApsPortal neighborhoods={neighborhoods} />;
   if (role === "GESTOR")
@@ -632,13 +633,33 @@ function RecommendationsDrawer({
   );
 }
 
-function FieldPortal({ data }: { data: ManagerDashboardData }) {
+function FieldPortal({
+  data,
+  role,
+}: {
+  data: ManagerDashboardData;
+  role: string;
+}) {
   const [routeStarted, setRouteStarted] = useState(false);
   const reportDates = data.dailyReport.dates;
-  const fallbackDate = reportDates[0] ?? new Date().toISOString().slice(0, 10);
+  const fallbackDate = reportDates.at(-1) ?? "";
   const [reportDate, setReportDate] = useState(fallbackDate);
-  const dailyReportUrl = `/relatorios/resumo-diario-servico-antivetorial.html?data=${reportDate}`;
-  const fieldSummaryUrl = `/relatorios/resumo-trabalho-campo-laboratorio.html?data=${reportDate}`;
+  const [reportCycleId, setReportCycleId] = useState(data.cycleId);
+  const [reportAceId, setReportAceId] = useState("");
+  const reportFilters = new URLSearchParams();
+  if (reportDate) reportFilters.set("data", reportDate);
+  if (reportCycleId) reportFilters.set("cicloId", reportCycleId);
+  if (role !== "AGENTE_CAMPO" && reportAceId)
+    reportFilters.set("aceId", reportAceId);
+  const reportQuery = reportFilters.toString();
+  const reportUrl = (path: string) =>
+    reportQuery ? `${path}?${reportQuery}` : path;
+  const dailyReportUrl = reportUrl(
+    "/relatorios/resumo-diario-servico-antivetorial.html",
+  );
+  const fieldSummaryUrl = reportUrl(
+    "/relatorios/resumo-trabalho-campo-laboratorio.html",
+  );
   const assignedNeighborhood = data.neighborhoods[0];
   const sent = data.fieldSummary.received;
   const pending = data.fieldSummary.pending;
@@ -674,20 +695,53 @@ function FieldPortal({ data }: { data: ManagerDashboardData }) {
           Selecione um dia para consolidar as fichas dos imóveis visitados e
           visualizar o registro diário preenchido.
         </p>
-        <label className="mt-4 block max-w-xs text-xs font-semibold text-slate-700">
-          Data do trabalho de campo
-          <select
-            value={reportDate}
-            onChange={(event) => setReportDate(event.target.value)}
-            className="mt-1 h-10 w-full border border-slate-300 bg-white px-3 text-sm font-normal"
-          >
-            {reportDates.map((date) => (
-              <option key={date} value={date}>
-                {new Date(`${date}T12:00:00`).toLocaleDateString("pt-BR")}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="mt-4 grid max-w-4xl gap-3 sm:grid-cols-3">
+          <label className="text-xs font-semibold text-slate-700">
+            Data do trabalho de campo
+            <input
+              type="date"
+              value={reportDate}
+              onChange={(event) => setReportDate(event.target.value)}
+              className="mt-1 h-10 w-full border border-slate-300 bg-white px-3 text-sm font-normal"
+            />
+            {reportDates.length > 0 && (
+              <span className="mt-1 block font-normal text-slate-500">
+                {reportDates.length} data(s) com registros na API
+              </span>
+            )}
+          </label>
+          <label className="text-xs font-semibold text-slate-700">
+            Ciclo
+            <select
+              value={reportCycleId}
+              onChange={(event) => setReportCycleId(event.target.value)}
+              className="mt-1 h-10 w-full border border-slate-300 bg-white px-3 text-sm font-normal"
+            >
+              {data.cycles.map((cycle) => (
+                <option key={cycle.id} value={cycle.id}>
+                  {cycle.nome}
+                </option>
+              ))}
+            </select>
+          </label>
+          {role !== "AGENTE_CAMPO" && (
+            <label className="text-xs font-semibold text-slate-700">
+              ACE
+              <select
+                value={reportAceId}
+                onChange={(event) => setReportAceId(event.target.value)}
+                className="mt-1 h-10 w-full border border-slate-300 bg-white px-3 text-sm font-normal"
+              >
+                <option value="">Todos os ACEs</option>
+                {data.aces.map((ace) => (
+                  <option key={ace.id} value={ace.id}>
+                    {ace.nome}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
         <div className="mt-4 flex flex-wrap gap-3">
           <a
             href={dailyReportUrl}

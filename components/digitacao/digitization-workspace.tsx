@@ -9,23 +9,22 @@ import {
 import { PageHeading, Panel } from "@/components/plataforma/dashboard-ui";
 
 export function DigitizationWorkspace({
-  apiData: _apiData,
+  apiData,
   initialReport,
   reportAction,
 }: {
-  apiData?: unknown;
+  apiData?: { properties?: unknown; aces?: unknown };
   initialReport?: unknown;
   reportAction: (
     period: "SEMANA" | "MES" | "CICLO" | "SEMANA_EPIDEMIOLOGICA",
     reference: string,
+    aceId: string,
   ) => Promise<unknown>;
 }) {
-  const properties =
-    _apiData && typeof _apiData === "object" && "properties" in _apiData
-      ? Array.isArray((_apiData as { properties?: unknown }).properties)
-        ? (_apiData as { properties: unknown[] }).properties
-        : []
-      : [];
+  const properties = Array.isArray(apiData?.properties)
+    ? apiData.properties
+    : [];
+  const aces = Array.isArray(apiData?.aces) ? apiData.aces : [];
   const [entries, setEntries] = useState<ManualEntry[]>([]);
   return (
     <div className="min-w-0">
@@ -82,6 +81,7 @@ export function DigitizationWorkspace({
         )}
         <ConsolidatedReports
           initialReport={initialReport}
+          aces={aces}
           onGenerate={reportAction}
         />
       </div>

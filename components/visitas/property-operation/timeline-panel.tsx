@@ -1,6 +1,6 @@
 import { RefreshCw } from "lucide-react";
 import { useState } from "react";
-import type { SectorPropertyMock } from "@/lib/visitas/demo-data";
+import type { SectorPropertyDTO } from "@/app/api/contracts";
 import {
   addDays,
   formatDateBr,
@@ -15,7 +15,7 @@ const toneStyle: Record<TimelineItem["tone"], string> = {
   success: "border-emerald-500 bg-emerald-100",
 };
 
-export function TimelinePanel({ property }: { property: SectorPropertyMock }) {
+export function TimelinePanel({ property }: { property: SectorPropertyDTO }) {
   const [timeline, setTimeline] = useState(() => initialTimeline(property));
   const completed = timeline.some((item) => item.title === "Retorno realizado");
   function completeReturn() {

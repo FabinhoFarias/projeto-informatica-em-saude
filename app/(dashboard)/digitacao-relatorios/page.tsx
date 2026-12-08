@@ -17,16 +17,12 @@ function unwrapData(value: unknown) {
 }
 
 export default async function DigitizationReportsPage() {
-  const [forms, daily, weekly, cycle, properties] = await Promise.all([
-    apiServices.manualForms(),
-    apiServices.dailyReport(),
-    apiServices.weeklyReport(),
-    apiServices.cycleReport(),
-    apiServices.properties("?limit=200"),
-  ]);
+  const properties = await apiServices.properties("?limit=200");
+  const aces = await apiServices.aces();
+  const weekly = await apiServices.weeklyReport("?semana=2026-W47");
   return (
     <DigitizationWorkspace
-      apiData={{ forms, daily, weekly, cycle, properties }}
+      apiData={{ properties, aces }}
       reportAction={generateConsolidatedReport}
       initialReport={unwrapData(weekly)}
     />

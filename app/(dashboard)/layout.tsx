@@ -1,4 +1,8 @@
 import { Suspense, type ReactNode } from "react";
+import { redirect } from "next/navigation";
+import { ApiServerFetchError } from "@/app/api/client";
+import { apiServices } from "@/app/api/services";
+import { userRoles, type Role } from "@/app/api/contracts";
 import { DashboardShell } from "@/components/plataforma/dashboard-shell";
 
 // O painel depende da API em tempo de requisição e não deve ser pré-renderizado.
@@ -19,11 +23,29 @@ function DashboardLoading() {
   );
 }
 
+async function AuthenticatedDashboard({ children }: { children: ReactNode }) {
+  let identity: Awaited<ReturnType<typeof apiServices.currentUser>>;
+  try {
+    identity = await apiServices.currentUser();
+  } catch (error) {
+    if (error instanceof ApiServerFetchError && error.status === 401) {
+      redirect("/login");
+    }
+    throw error;
+  }
+
+  const initialRole = userRoles.includes(identity.role as Role)
+    ? (identity.role as Role)
+    : "GESTOR";
+
+  return <DashboardShell initialRole={initialRole}>{children}</DashboardShell>;
+}
+
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
     <div className="dashboard-layout">
       <Suspense fallback={<DashboardLoading />}>
-        <DashboardShell>{children}</DashboardShell>
+        <AuthenticatedDashboard>{children}</AuthenticatedDashboard>
       </Suspense>
     </div>
   );

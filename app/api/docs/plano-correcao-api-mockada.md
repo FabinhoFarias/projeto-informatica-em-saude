@@ -1,12 +1,12 @@
 # Plano de correção da API mockada
 
-**Revisão:** 07/12/2026. **Base:** requisitos do sistema e do protótipo, rotas de `app/api/server/app.ts`, segurança em `security.ts`, repositórios em `backend/`, testes em `tests/api.test.ts` e documentação da API. Este documento separa o que foi implementado no mock do que ainda falta para produção.
+**Revisão:** 08/12/2026. **Base:** requisitos do sistema e do protótipo, rotas de `app/api/server/app.ts`, segurança em `security.ts`, repositórios em `backend/`, testes em `tests/api.test.ts` e documentação da API. Este documento separa o que foi implementado no mock do que ainda falta para produção.
 
 ## Estado verificado
 
 A API Express expõe leituras demonstrativas para imóveis, visitas, usuários, cobertura, laboratório, estoque, planejamento, saneamento, mapas e relatórios. Existem mutações em memória para visitas, ocorrências, anexos, retornos, atribuições, sincronização e resultado laboratorial. `GET /health` é público; as demais rotas `/v1` usam JWT e permissões de perfil. A memória da API é perdida quando o processo reinicia. O código não possui `prisma/schema.prisma` nem adaptador PostgreSQL operacional.
 
-O front consulta parte desses contratos, mas algumas telas mantêm regras ou dados locais. Os documentos `README.md` e `integracao-front-pendencias.md` da API não refletem integralmente os endpoints e fluxos atuais. A API demonstrativa não deve ser confundida com a implementação dos requisitos do sistema integrado.
+O front consulta a API para as leituras mapeadas e grava a ficha principal de visita em memória. As outras escritas descritas neste plano existem em handlers, mas ainda não estão ligadas às respectivas telas. A API demonstrativa não deve ser confundida com a implementação dos requisitos do sistema integrado. A matriz atual por rota está em `integracao-front-pendencias.md`.
 
 ## P0 — isolamento de dados e autorização por recurso
 
@@ -70,9 +70,9 @@ O front consulta parte desses contratos, mas algumas telas mantêm regras ou dad
 ## Documentos a reconciliar
 
 1. `app/api/docs/README.md`: a lista de rotas deve permanecer alinhada com `app/api/server/app.ts`; o inventário front-end contém a matriz de chamadas por tela.
-2. `app/api/docs/integracao-front-pendencias.md`: revisado em 07/12/2026 para separar GET/POST efetivamente chamados do catálogo de serviços e da persistência em memória.
+2. `app/api/docs/integracao-front-pendencias.md`: revisado em 08/12/2026; separa leituras, escritas realmente conectadas às telas, handlers existentes sem chamada pelo front e limitações de armazenamento em memória.
 3. `docs/arquitetura/preview/Denguinhos_03_Consulta_Web_API.puml`: marcar como arquitetura futura. Mostra FastAPI, Redis, BFF de risco e endpoint `/v1/risk`, enquanto a API executável usa Express.
-4. `docs/documento_de_requisitos_mock.md`: rever evidências que ainda mencionam `sessionStorage` para fichas, pois a API já recebe visitas em memória. Manter separado do status do sistema integrado.
+4. `docs/documento_de_requisitos_mock.md`: evidências atualizadas em 08/12/2026 para refletir a gravação da visita pela API mockada, os fluxos de tela ainda locais e a diferença entre prontidão de interface e persistência real.
 5. `docs/arquitetura/banco/modelo_completo.puml` é a fonte única do diagrama; o editor HTML lê este arquivo diretamente. O consolidator antigo foi removido após a eliminação dos recortes `DER/`.
 
 ## Próxima etapa: transportar as garantias para persistência

@@ -2,6 +2,16 @@ import "server-only";
 import { connection } from "next/server";
 import { cookies } from "next/headers";
 
+export class ApiServerFetchError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+    this.name = "ApiServerFetchError";
+  }
+}
+
 const configuredBaseUrl = process.env.API_BASE_URL?.replace(/\/$/, "");
 const deploymentBaseUrl = process.env.VERCEL_URL
   ? `https://${process.env.VERCEL_URL}`
@@ -67,7 +77,12 @@ export async function apiServerFetch<T>(
       Authorization: `Bearer ${accessToken}`,
     },
   });
-  if (!response.ok) throw new Error(`API retornou HTTP ${response.status}`);
+  if (!response.ok) {
+    throw new ApiServerFetchError(
+      `API retornou HTTP ${response.status}`,
+      response.status,
+    );
+  }
   if (response.status === 204) return undefined as T;
   const body = (await response.json()) as { data: T };
   return body.data;

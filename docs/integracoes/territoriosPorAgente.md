@@ -11,7 +11,7 @@ Para a primeira integração, solicitar à prefeitura um dos relatórios do SisP
 
 O arquivo pode ser `.csv` ou `.xls` exportado pelo painel de relatórios. O contrato interno aceita os seguintes nomes de coluna e aliases: `id_agente`/`matricula`/`cpf`, `nome_agente`, `codigo_setor`, `setor`, `codigo_microarea`, `microarea`, `codigo_localidade`, `localidade`, `codigo_quarteirao`/`quarteirao`, `vigencia_inicio` e `vigencia_fim`.
 
-O parser CSV está em `lib/identidade/territory-import.ts`. Para XLS, o pipeline deve converter a planilha para linhas com os mesmos cabeçalhos antes de chamar `assignmentFromRow`; a dependência `read-excel-file` já existe no projeto.
+O parser CSV está em `app/shared/identidade/territory-import.ts`. Para XLS, o pipeline deve converter a planilha para linhas com os mesmos cabeçalhos antes de chamar `assignmentFromRow`; a dependência `read-excel-file` já existe no projeto.
 
 ## Persistência recomendada
 

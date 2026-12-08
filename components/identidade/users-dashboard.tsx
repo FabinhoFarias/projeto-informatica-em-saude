@@ -6,16 +6,16 @@ import {
   PageHeading,
   Panel,
 } from "@/components/plataforma/dashboard-ui";
-import { roleLabels, roles, type Role } from "@/lib/identidade/permissions";
+import { roleLabels, roles, type Role } from "@/app/shared/identidade/permissions";
 import type {
   AccountStatus,
   UserAccount,
   UserForm,
-} from "@/lib/identidade/types";
+} from "@/app/api/contracts";
 import {
   operationalFunctions,
   type OperationalFunction,
-} from "@/lib/identidade/types";
+} from "@/app/api/contracts";
 
 const functionLabels: Record<OperationalFunction, string> = {
   CAMPO: "Operação de campo",
@@ -24,11 +24,6 @@ const functionLabels: Record<OperationalFunction, string> = {
   LARVICIDA: "Aplicação de larvicida",
   PONTO_ESTRATEGICO: "Pontos estratégicos",
 };
-
-const baseTerritoryOptions = [
-  "Secretaria Municipal de Saúde",
-  "Vigilância Epidemiológica",
-];
 
 const blankForm: UserForm = {
   name: "",
@@ -104,17 +99,15 @@ function formatLastSync(lastSync?: string) {
 export function UsersDashboard({
   initialUsers,
   territoryNames = [],
+  municipalityName,
+  municipalityState,
 }: {
   initialUsers: UserAccount[];
   territoryNames?: string[];
+  municipalityName: string;
+  municipalityState: string;
 }) {
-  const municipality = { name: "Lagoa de Itaenga", state: "PE" };
-  const territoryOptions = [
-    ...baseTerritoryOptions,
-    ...territoryNames,
-    ...territoryNames.slice(0, 3).map((name) => `${name} · Microárea 01`),
-    ...territoryNames.slice(0, 3).map((name) => `UBS ${name}`),
-  ];
+  const territoryOptions = territoryNames;
   const [users, setUsers] = useState(initialUsers);
   const [query, setQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState("Todos os perfis");
@@ -129,8 +122,8 @@ export function UsersDashboard({
   const [actionNotice, setActionNotice] = useState("");
 
   const municipalUsers = useMemo(
-    () => users.filter((user) => user.municipality === municipality.name),
-    [users],
+    () => users.filter((user) => user.municipality === municipalityName),
+    [users, municipalityName],
   );
 
   const filteredUsers = useMemo(() => {
@@ -223,7 +216,7 @@ export function UsersDashboard({
     }
     if (!territoryOptions.includes(form.territory)) {
       setFormError(
-        `Selecione uma unidade ou território de ${municipality.name}.`,
+        `Selecione uma unidade ou território de ${municipalityName}.`,
       );
       return;
     }
@@ -232,7 +225,7 @@ export function UsersDashboard({
       setUsers((current) =>
         current.map((user) =>
           user.id === editingUser.id
-            ? { ...user, ...form, name, email, municipality: municipality.name }
+            ? { ...user, ...form, name, email, municipality: municipalityName }
             : user,
         ),
       );
@@ -243,7 +236,7 @@ export function UsersDashboard({
         ...form,
         name,
         email,
-        municipality: municipality.name,
+        municipality: municipalityName,
         status: "Ativo",
         lastAccess: "Ainda não acessou",
       };
@@ -276,7 +269,7 @@ export function UsersDashboard({
   return (
     <div>
       <PageHeading
-        eyebrow={`Administração · ${municipality.name}, ${municipality.state} · Controle de acesso`}
+        eyebrow={`Administração · ${municipalityName}, ${municipalityState} · Controle de acesso`}
         title="Gestão de usuários"
         description="Gerencie contas, perfis e vínculos territoriais dos profissionais com acesso à plataforma."
         action={
@@ -318,7 +311,7 @@ export function UsersDashboard({
 
       <Panel
         title="Usuários cadastrados"
-        description={`${filteredUsers.length} resultado(s) · instância municipal de ${municipality.name}`}
+        description={`${filteredUsers.length} resultado(s) · instância municipal de ${municipalityName}`}
         action={
           <span className="bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
             Acesso administrativo

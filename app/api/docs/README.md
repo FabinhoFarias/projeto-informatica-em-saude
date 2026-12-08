@@ -2,7 +2,7 @@
 
 **Status:** primeira versão mockada, executável localmente e preparada para receber persistência real.
 
-> **Estado revisto em 07/12/2026:** consulte também [`integracao-front-pendencias.md`](./integracao-front-pendencias.md), que lista por rota as chamadas efetivamente feitas pelo front. A existência de um método em `services.ts` ou de uma rota Express não significa que a tela a consuma. Leituras usam fixtures/repositórios mockados; algumas gravações alteram memória do processo e não sobrevivem a reinícios. Erros da API Express usam `error.code`, `error.message` e `error.request_id`; respostas também incluem `X-Request-Id`. O `request_id` ainda não foi padronizado nos handlers BFF do Next.
+> **Estado revisto em 08/12/2026:** consulte também [`integracao-front-pendencias.md`](./integracao-front-pendencias.md), que lista por rota as chamadas efetivamente feitas pelo front, separando leituras e escritas conectadas daquelas que só existem no Express. A existência de um método em `services.ts` ou de uma rota Express não significa que a tela a consuma. Leituras usam fixtures/repositórios mockados; algumas gravações alteram memória do processo e não sobrevivem a reinícios. Erros da API Express usam `error.code`, `error.message` e `error.request_id`; respostas também incluem `X-Request-Id`. O `request_id` ainda não foi padronizado nos handlers BFF do Next.
 
 Este documento descreve o que já está implementado na API, como executar e quais decisões do planejamento anterior foram preservadas. A API é uma porta de acesso independente do front-end: futuramente outros aplicativos (web, celular ou integrações municipais) poderão consumir os mesmos contratos.
 

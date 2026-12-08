@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 
-process.env.NODE_ENV = "test";
+Reflect.set(process.env, "NODE_ENV", "test");
 process.env.SENHA_DEMO = "vigia123";
 process.env.API_JWT_SECRET = "test-secret-vigia-plus-32-characters-long";
 
@@ -762,7 +762,7 @@ describe("VIGIA+ API — segurança e contratos", () => {
     });
     assert.equal(created.status, 201);
     const createdVisit = (await created.json()) as {
-      data: { municipalityId: string; aceId: string };
+      data: { municipalityId: string; aceId: string; cicloId: string };
     };
     assert.equal(createdVisit.data.municipalityId, "recife");
     assert.equal(createdVisit.data.aceId, "recife-u-4");
@@ -1342,7 +1342,7 @@ describe("VIGIA+ API — segurança e contratos", () => {
     );
     assert.equal(propertiesResponse.status, 200);
     const propertiesBody = (await propertiesResponse.json()) as {
-      data: Array<{ unidadeId: string; secretariaId: string }>;
+      data: Array<{ id: string; unidadeId: string; secretariaId: string }>;
     };
     assert.ok(propertiesBody.data.length > 0);
     assert.ok(
@@ -1527,7 +1527,7 @@ describe("VIGIA+ API — segurança e contratos", () => {
     const originalDemoMode = process.env.API_DEMO_MODE;
     const originalNodeEnv = process.env.NODE_ENV;
     try {
-      process.env.NODE_ENV = "test";
+      Reflect.set(process.env, "NODE_ENV", "test");
       delete process.env.SENHA_DEMO;
       assert.equal(
         createDemoLogin("demo@vigia.local", "vigia-demo-local", "GESTOR").ok,
@@ -1535,7 +1535,7 @@ describe("VIGIA+ API — segurança e contratos", () => {
         "senha local documentada continua disponível no mock",
       );
 
-      process.env.NODE_ENV = "production";
+      Reflect.set(process.env, "NODE_ENV", "production");
       delete process.env.API_DEMO_MODE;
       const disabled = createDemoLogin(
         "demo@vigia.local",
@@ -1565,7 +1565,7 @@ describe("VIGIA+ API — segurança e contratos", () => {
         true,
       );
     } finally {
-      process.env.NODE_ENV = originalNodeEnv ?? "test";
+      Reflect.set(process.env, "NODE_ENV", originalNodeEnv ?? "test");
       if (originalPassword === undefined) delete process.env.SENHA_DEMO;
       else process.env.SENHA_DEMO = originalPassword;
       if (originalDemoMode === undefined) delete process.env.API_DEMO_MODE;
@@ -2009,4 +2009,5 @@ describe("VIGIA+ API — segurança e contratos", () => {
     const invalidDate = await request("/v1/relatorios/diario?data=2026-99-99");
     assert.equal(invalidDate.status, 400);
   });
+
 });

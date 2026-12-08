@@ -2,6 +2,8 @@ import { apiServerFetch } from "@/app/api/client";
 
 /** Acesso server-side aos recursos da API. Componentes não importam este módulo. */
 export const apiServices = {
+  currentUser: () =>
+    apiServerFetch<{ id: string; email: string; role: string }>("/v1/auth/me"),
   dashboard: () => apiServerFetch("/v1/cobertura"),
   coverageByAce: () => apiServerFetch("/v1/cobertura/aces"),
   coverageByTerritory: () => apiServerFetch("/v1/cobertura/territorios"),

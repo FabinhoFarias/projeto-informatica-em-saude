@@ -1,6 +1,6 @@
 "use client";
 
-import type { SectorPropertyMock } from "@/lib/visitas/demo-data";
+import type { SectorPropertyDTO } from "@/app/api/contracts";
 import { AttachmentPanel } from "./property-operation/attachment-panel";
 import { OccurrencePanel } from "./property-operation/occurrence-panel";
 import { StrategicPointPanel } from "./property-operation/strategic-point-panel";
@@ -16,7 +16,7 @@ export function PropertyOperationSupport({
   onSyncStatusChange,
   readOnly = false,
 }: {
-  property: SectorPropertyMock;
+  property: SectorPropertyDTO;
   syncStatus: DemoSyncStatus;
   onSyncStatusChange: (status: DemoSyncStatus) => void;
   readOnly?: boolean;

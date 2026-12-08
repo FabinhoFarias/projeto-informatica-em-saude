@@ -4,9 +4,9 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Bell, Camera, ChevronDown, LogOut, Mail } from "lucide-react";
 import Image from "next/image";
-import { riskColors } from "@/lib/territorios/risk";
-import { roleLabels, roles, type Role } from "@/lib/identidade/permissions";
-import { getRouteLabel } from "@/lib/plataforma/route-labels";
+import { riskColors } from "@/components/territorios/risk-colors";
+import { roleLabels, roles, type Role } from "@/app/shared/identidade/permissions";
+import { getRouteLabel } from "@/app/shared/plataforma/route-labels";
 
 function ProfileActions({
   role,

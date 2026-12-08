@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { PropertyVisitForm } from "@/components/visitas/property-visit-form";
 import { apiServerFetch } from "@/app/api/client";
-import type { SectorPropertyMock } from "@/lib/visitas/demo-data";
+import type { SectorPropertyDTO } from "@/app/api/contracts";
 import { saveVisitThroughApi } from "../actions";
 
 // A ficha depende do imóvel e do ciclo definidos na URL.
@@ -19,9 +19,9 @@ export default async function PropertyVisitPage({
     searchParams,
     apiServerFetch<unknown[]>("/v1/estoque"),
   ]);
-  let property: SectorPropertyMock;
+  let property: SectorPropertyDTO;
   try {
-    property = await apiServerFetch<SectorPropertyMock>(
+    property = await apiServerFetch<SectorPropertyDTO>(
       `/v1/imoveis/${idImovel}`,
     );
   } catch {

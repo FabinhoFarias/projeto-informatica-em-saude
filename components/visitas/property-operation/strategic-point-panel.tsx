@@ -1,11 +1,11 @@
 import { CalendarClock } from "lucide-react";
-import type { SectorPropertyMock } from "@/lib/visitas/demo-data";
+import type { SectorPropertyDTO } from "@/app/api/contracts";
 import { addDays, formatDateBr, OperationalSection } from "./shared";
 
 export function StrategicPointPanel({
   property,
 }: {
-  property: SectorPropertyMock;
+  property: SectorPropertyDTO;
 }) {
   if (property.tipo !== "PONTO_ESTRATEGICO") return null;
   const lastDate = property.ultimaVisita?.dataAtividade ?? "2026-11-06";

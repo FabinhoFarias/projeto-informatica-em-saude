@@ -2,7 +2,7 @@
 
 **Versão:** 1.0 — cobertura acadêmica em nível de interface
 
-**Data:** 16 de novembro de 2026
+**Data:** 08 de dezembro de 2026
 
 **Estado:** roteiro de implementação do MVP demonstrativo com dados exclusivamente fictícios.
 
@@ -15,7 +15,7 @@ Este documento replica os mesmos IDs do [sistema integrado](documento_de_requisi
 - ⏳ **Futuro:** ainda não há representação suficiente na interface.
 - 🔎 **A verificar:** depende de teste humano ou medição, mesmo no protótipo.
 
-Um item marcado como implementado aqui pode continuar futuro no documento integrado. O mock não comprova banco, API, autenticação, segurança, sincronização, integração pública ou homologação municipal.
+Um item marcado como implementado aqui pode continuar futuro no documento integrado. O status mede a demonstração da interface; não certifica persistência, integração completa da tela com a API, autenticação real, segurança de produção, sincronização durável, integração pública ou homologação municipal. A API mockada existe e alimenta as leituras descritas em `app/api/docs/integracao-front-pendencias.md`, mas vários comandos de tela ainda alteram apenas estado local.
 
 <!-- requirements-progress:start -->
 
@@ -32,6 +32,21 @@ Um item marcado como implementado aqui pode continuar futuro no documento integr
 | **Total**       |     **65** |
 
 <!-- requirements-progress:end -->
+
+## Revisão da API e dos itens prontos
+
+**Verificada em:** 08/12/2026, por leitura estática das páginas, Server Actions, serviços, rotas Express, stores e cenários mockados. A classificação abaixo separa o que já pode ser demonstrado do que ainda não está conectado ou depende de infraestrutura.
+
+| Parte avaliada | Situação | Evidência e limite |
+| --- | --- | --- |
+| API mockada e contratos HTTP | ✅ Pronta para demonstração | API Express em `app/api/server/app.ts`, contratos OpenAPI e schemas de entrada; recursos usam dados mockados e stores em memória. |
+| Leituras das telas | ✅ Conectadas à API mockada | As páginas carregam seus dados em `app/` e os passam aos componentes. A varredura não encontrou componentes lendo `lib/` ou fixtures diretamente. |
+| Registro principal da visita | ✅ Conectado à API mockada | A ficha envia `POST /visitas` por Server Action. O registro é volátil e não usa banco. |
+| Relatórios filtrados | ✅ Consultados pela API mockada | Filtros diário/semanal/ciclo usam GETs da API por Server Action/BFF; a impressão deriva da resposta recebida. Nenhum documento é persistido. |
+| Escritas das demais telas | 🏗 Parcial | Há handlers mockados para atribuição, ocorrência, anexo, retorno, sincronização, laboratório, estoque, planejamento, saneamento e ficha manual; as interfaces ainda não chamam essas escritas e mantêm estado local. Ver [matriz por rota](../app/api/docs/integracao-front-pendencias.md). |
+| Persistência, identidade e operação real | ⏳ Ainda não prontas | Não há Prisma/PostgreSQL operacional nem provedor real de identidade, armazenamento durável de anexos, auditoria persistente ou sincronização entre instâncias. |
+
+Os **40 requisitos “Implementado” (62%)** do índice abaixo medem o fluxo demonstrável de interface/mock, não integração total com API. Os requisitos do sistema integrado continuam **0 de 65 completos (0%)** porque a definição desse documento exige comportamento operacional com persistência e integrações reais. Isso não significa que a API mockada esteja ausente; significa que ela ainda não substitui a infraestrutura de produção.
 
 ## 1. ACE — território e operação de campo
 
@@ -63,13 +78,13 @@ Um item marcado como implementado aqui pode continuar futuro no documento integr
 
 **Status:** ✅ **Implementado**
 
-**Evidência e lacunas:** A ficha registra acesso, depósitos, amostra, tratamentos e observações em `sessionStorage`, com dados previamente preenchidos para imóveis visitados.
+**Evidência e lacunas:** A ficha envia o registro principal para `POST /visitas` por Server Action; o Express o mantém em memória. Ocorrências, anexos e retornos ainda não são enviados pela interface. Dados de demonstração são usados para imóveis previamente visitados.
 
 ### RF-020 — Ficha diária digital do ACE
 
 **Status:** ✅ **Implementado**
 
-**Evidência e lacunas:** O formulário reutiliza imóvel, ciclo e endereço e permite salvar a demonstração na sessão do navegador.
+**Evidência e lacunas:** O formulário reutiliza imóvel, ciclo e endereço e envia a ficha para a API mockada. A gravação é volátil: não usa banco e pode ser perdida ao reiniciar o processo da API.
 
 ### RF-021 — Depósitos, inspeção e tratamento
 
@@ -105,7 +120,7 @@ Um item marcado como implementado aqui pode continuar futuro no documento integr
 
 **Status:** ✅ **Implementado**
 
-**Evidência e lacunas:** A ficha permite adicionar ocorrência fictícia com categoria, prioridade, descrição e situação visível na própria sessão.
+**Evidência e lacunas:** A ficha permite adicionar ocorrência fictícia com categoria, prioridade, descrição e situação no estado local da tela. O endpoint mockado existe, mas a tela ainda não o chama.
 
 ### RNF-004 — Funcionamento Offline do App Móvel
 
@@ -161,7 +176,7 @@ Um item marcado como implementado aqui pode continuar futuro no documento integr
 
 **Status:** ✅ **Implementado**
 
-**Evidência e lacunas:** `/planejamento` permite criar, editar e publicar um ciclo, definir período, selecionar várias modalidades no mesmo ciclo e criar ações específicas direcionadas a bairros. A atribuição e publicação permanecem mockadas.
+**Evidência e lacunas:** `/planejamento` apresenta edição/publicação de ciclo, várias modalidades e ações direcionadas a territórios. Os comandos mudam o estado local; os endpoints mockados de planejamento ainda não são chamados pela interface.
 
 ### RF-025 — Produção diária, semanal e por ciclo
 
@@ -217,7 +232,7 @@ Um item marcado como implementado aqui pode continuar futuro no documento integr
 
 **Status:** ✅ **Implementado**
 
-**Evidência e lacunas:** A rota `/digitacao-relatorios` permite ao perfil Digitador/Operador transcrever uma ficha manual, marcar obrigatoriamente a origem `PAPEL`, identificar ficha, ACE, imóvel e responsável pela digitação e confirmar a conferência do documento físico. A persistência ainda é simulada na sessão.
+**Evidência e lacunas:** A rota `/digitacao-relatorios` permite transcrever ficha manual, marcar a origem `PAPEL` e identificar ficha, ACE, imóvel e digitador. A transcrição fica apenas no estado da tela; o POST de ficha manual não está conectado. Os relatórios filtrados, em contraste, são consultados pela API.
 
 ### RF-027 — Relatório de produção para impressão e assinatura
 
@@ -261,7 +276,7 @@ Um item marcado como implementado aqui pode continuar futuro no documento integr
 
 **Status:** ✅ **Implementado**
 
-**Evidência e lacunas:** A rota `/laboratorio`, exclusiva do ACE laboratorista e do administrador, recebe as coletas registradas em campo, preserva o vínculo com visita e imóvel, registra a cadeia coleta–recebimento–análise e permite concluir resultados por espécie, fase, quantidade, método e conclusão. A persistência continua simulada no estado da sessão.
+**Evidência e lacunas:** A rota `/laboratorio` carrega amostras pela API e demonstra recebimento, análise e resultado por espécie, fase, quantidade, método e conclusão. Essas alterações ficam no estado local do componente; os endpoints de escrita mockados ainda não são chamados pela interface.
 
 ## 5. Gestão, vigilância e inteligência
 
@@ -440,9 +455,10 @@ Um item marcado como implementado aqui pode continuar futuro no documento integr
 ## Prioridade para completar a exposição acadêmica
 
 1. Moradores fictícios e estados da integração APS (`RF-032`).
-2. Conferência e correção da produção (`RF-026`).
-3. Laboratório e vínculo de amostras (`RF-023`).
-4. Tarefas, retornos e protocolo intersetorial (`RF-040`, `RF-038`).
-5. Telas conceituais de integração, auditoria, configuração e continuidade, sempre identificadas como simulação.
+2. Conferência, devolução e correção da produção (`RF-026`).
+3. Tarefas gerenciais, retornos e protocolo intersetorial (`RF-040`, `RF-038`).
+4. Telas conceituais de finalidade/compartilhamento, auditoria, continuidade e arquitetura sem migração (`RNF-006`, `RNF-019`, `RNF-021`, `RNF-009`), sempre identificadas como simulação.
+
+O laboratório (`RF-023`) já está representado na interface do protótipo. Ainda falta ligar as ações de recebimento, análise e resultado aos POSTs da API mockada; essa pendência está na matriz de integração, não no backlog de telas do mock.
 
 O objetivo deste backlog é completar a narrativa e a navegabilidade do protótipo. Requisitos técnicos que dependem de infraestrutura continuam não implementados no documento integrado, mesmo quando ganham uma tela explicativa aqui.

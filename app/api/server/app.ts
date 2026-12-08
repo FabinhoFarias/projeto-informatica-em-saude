@@ -6,13 +6,21 @@ import rateLimit from "express-rate-limit";
 import { z } from "zod";
 import { GetPropertyUseCase } from "../../../backend/application/use-cases/get-property";
 import { ListPropertiesUseCase } from "../../../backend/application/use-cases/list-properties";
+import { GetOperationalReportSnapshotUseCase } from "../../../backend/application/use-cases/get-operational-report-snapshot";
 import type { PropertyRepository } from "../../../backend/domain/repositories/property-repository";
+import type { OperationalReportRepository } from "../../../backend/domain/repositories/operational-report-repository";
 import { MockPropertyRepository } from "../../../backend/infrastructure/repositories/mock-property-repository";
+import { MockOperationalReportRepository } from "../../../backend/infrastructure/repositories/mock-operational-report-repository";
 import { mockApiData } from "../../../backend/infrastructure/mock-data";
 import {
+  mockOrganizations,
   secretaryForUnit,
   unitScopeForTerritory,
 } from "../../../backend/infrastructure/mock-data/organization";
+import {
+  mockLocationEvents,
+  mockMapBounds,
+} from "../../../backend/infrastructure/mock-data/hotspots";
 import { aceMemoryStore } from "../../../backend/infrastructure/stores/ace-memory-store";
 import { workflowMemoryStore } from "../../../backend/infrastructure/stores/workflow-memory-store";
 import { authenticate, requirePermission } from "./security";
@@ -56,6 +64,19 @@ function isValidDateOnly(value: string) {
   );
 }
 
+function mockPropertyMapPosition(value: string | number, municipalityId: string) {
+  const number = Number(String(value).replace(/\D/g, "")) || 1;
+  const recife = municipalityId === "recife";
+  return {
+    latitude: (recife ? -8.11 : -7.95) + ((number * 11) % 140) / 10000,
+    longitude: (recife ? -34.96 : -35.31) + ((number * 7) % 190) / 10000,
+    pontoMapa: {
+      x: 8 + ((number * 37) % 840) / 10,
+      y: 8 + ((number * 53) % 840) / 10,
+    },
+  };
+}
+
 function summarizeVisitForms(visits: Array<Record<string, unknown>>) {
   const keys = ["A1", "A2", "B", "C", "D1", "D2", "E"] as const;
   const forms = visits.map(
@@ -84,6 +105,10 @@ export function createApi(
   repository: PropertyRepository = new MockPropertyRepository(),
   identityProvider: IdentityProvider = mockIdentityProvider,
   loginAttempts: LoginAttemptStore = memoryLoginAttemptStore,
+  reportRepository: OperationalReportRepository = new MockOperationalReportRepository(
+    repository,
+    aceMemoryStore,
+  ),
 ) {
   const app = express();
   const trustedProxyHops = Number(
@@ -93,6 +118,8 @@ export function createApi(
   app.use(requestContext);
   const listProperties = new ListPropertiesUseCase(repository);
   const getProperty = new GetPropertyUseCase(repository);
+  const getOperationalReportSnapshot =
+    new GetOperationalReportSnapshotUseCase(reportRepository);
 
   const allowedOrigins = new Set(
     (process.env.API_ALLOWED_ORIGINS ?? "http://localhost:3000")
@@ -449,6 +476,44 @@ export function createApi(
     return { properties, assignedProperties, visits, visitedPropertyIds };
   }
 
+  async function operationalReportSnapshot(
+    municipalityId: string,
+    cycleId: string | undefined,
+    request: Request,
+  ) {
+    const snapshot = await getOperationalReportSnapshot.execute(
+      municipalityId,
+      cycleId,
+    );
+    const properties = snapshot.properties.filter(
+      (property) =>
+        property.municipalityId === municipalityId &&
+        resourceInScope(request, property) &&
+        (request.user?.role !== "AGENTE_CAMPO" ||
+          property.assignedAceId === request.user.id),
+    );
+    const propertyIds = new Set(properties.map((property) => property.id));
+    const visits = snapshot.visits.filter(
+      (visit) =>
+        propertyIds.has(visit.imovelId) &&
+        (request.user?.role !== "AGENTE_CAMPO" ||
+          visit.aceId === request.user.id),
+    );
+    return {
+      properties,
+      assignedProperties: properties.filter((property) =>
+        Boolean(property.assignedAceId),
+      ),
+      visits,
+      returns: snapshot.returns.filter(
+        (item) =>
+          propertyIds.has(String(item.imovelId ?? "")) &&
+          (request.user?.role !== "AGENTE_CAMPO" ||
+            item.aceId === request.user.id),
+      ),
+    };
+  }
+
   async function scopedPropertyIds(request: Request) {
     const properties = await getScopedProperties(request);
     return new Set(
@@ -470,6 +535,93 @@ export function createApi(
         property.municipalityId === request.user!.municipalityId &&
         resourceInScope(request, property),
     );
+  }
+
+  async function sampleDto(
+    request: Request,
+    sample: {
+      id: string;
+      municipalityId: string;
+      imovelId: string;
+      status: string;
+      resultado: unknown;
+      codigo?: string;
+      observacaoResultado?: string;
+      analistaId?: string;
+      analisadaEm?: string;
+      recebidaEm?: string | null;
+      recebidaPor?: string | null;
+      analiseIniciadaEm?: string | null;
+    },
+  ) {
+    const property = (await getScopedProperties(request)).find(
+      (item) => item.id === sample.imovelId,
+    );
+    if (!property) return null;
+
+    const visit = aceMemoryStore.latestVisit(
+      property.id,
+      request.user!.municipalityId,
+    );
+    const form = (visit?.formulario ?? {}) as Record<string, unknown>;
+    const deposits = (form.depositos ?? {}) as Record<string, number>;
+    const collector = mockApiData.usuarios.find(
+      (item) =>
+        item.id === visit?.aceId &&
+        item.municipalityId === request.user!.municipalityId,
+    );
+    const normalizedStatus =
+      sample.status === "PENDENTE"
+        ? "COLETADA"
+        : sample.status === "ANALISADA"
+          ? sample.resultado === "INCONCLUSIVO"
+            ? "INCONCLUSIVA"
+            : "CONCLUIDA"
+          : sample.status;
+    const rawResult = sample.resultado;
+    const resultRecord =
+      typeof rawResult === "object" && rawResult !== null
+        ? (rawResult as Record<string, unknown>)
+        : null;
+    const result = resultRecord
+      ? {
+          species: String(resultRecord.species ?? "NAO_IDENTIFICADA"),
+          phase: String(resultRecord.phase ?? "LARVA"),
+          specimenCount: Number(resultRecord.specimenCount ?? 0),
+          method: String(resultRecord.method ?? "Identificação morfológica"),
+          conclusion: String(resultRecord.conclusion ?? "INCONCLUSIVO"),
+          notes: String(resultRecord.notes ?? sample.observacaoResultado ?? ""),
+          analyzedBy: String(sample.analistaId ?? ""),
+          completedAt: String(sample.analisadaEm ?? ""),
+        }
+      : null;
+
+    return {
+      id: sample.id,
+      code: String(sample.codigo ?? sample.id),
+      status: normalizedStatus,
+      property: {
+        id: property.id,
+        localCode: property.id,
+        street: property.street,
+        number: property.number,
+        block: String(property.block),
+        sector: property.sector,
+      },
+      visitId: String(visit?.id ?? ""),
+      collectedBy: collector?.nome ?? String(visit?.aceId ?? "ACE responsável"),
+      collectedAt: String(
+        visit?.dataAtividade ?? String(visit?.createdAt ?? "").slice(0, 10),
+      ),
+      tubeCount: Math.max(1, Number(form.quantidadeTubitos ?? 1)),
+      sourceDeposit:
+        Object.entries(deposits).find(([, amount]) => Number(amount) > 0)?.[0] ??
+        "A1",
+      receivedAt: sample.recebidaEm ?? null,
+      receivedBy: sample.recebidaPor ?? null,
+      analysisStartedAt: sample.analiseIniciadaEm ?? null,
+      result,
+    };
   }
 
   async function scopedTerritories(request: Request) {
@@ -606,15 +758,93 @@ export function createApi(
   app.get(
     "/v1/:municipalityId/configuracao-municipal",
     requirePermission("territory:read"),
-    (request, response) =>
+    (request, response) => {
+      const municipalityId = request.user!.municipalityId;
+      const organization = mockOrganizations.find(
+        (item) => item.municipalityId === municipalityId,
+      );
+      const territories = mockApiData.territorios.filter(
+        (item) => item.municipalityId === municipalityId,
+      );
+      const stock = mockApiData.estoque.filter(
+        (item) => item.municipalityId === municipalityId,
+      );
+      const moduleCatalog = [
+        ["painel", "Visão geral", "/painel", "Indicadores operacionais municipais."],
+        ["campo", "Operação de campo", "/visitas", "Imóveis, visitas, retornos e produção dos ACEs."],
+        ["digitacao", "Digitação e relatórios", "/digitacao-relatorios", "Transcrição de fichas e consolidados."],
+        ["mapas", "Mapas operacionais", "/mapas", "Camadas territoriais, imóveis e posições."],
+        ["hotspots", "Hotspots", "/mapas", "Concentração espacial de eventos de campo."],
+        ["laboratorio", "Laboratório", "/laboratorio", "Amostras, recebimento e resultados."],
+        ["priorizacao", "Priorização territorial", "/priorizacao-territorial", "Critérios territoriais para revisão."],
+        ["diagnostico", "Diagnóstico situacional", "/diagnostico", "Indicadores municipais agregados."],
+        ["ingestao", "Ingestão de dados", "/ingestao", "Importação de arquivos autorizados."],
+        ["simulacao", "Simulação e projeto piloto", "/simulacao", "Cenários de capacidade operacional."],
+        ["usuarios", "Gestão de usuários", "/usuarios", "Perfis e vínculos de profissionais."],
+      ].map(([id, label, route, description]) => ({
+        id,
+        label,
+        route,
+        description,
+        enabled: true,
+      }));
+      const units = (organization?.unidades ?? []).map((unit) => ({
+        id: unit.id,
+        name: unit.id.includes("cadastro-imobiliario")
+          ? "Cadastro Imobiliário"
+          : unit.id.includes("rural")
+            ? "Vigilância Ambiental Rural"
+            : "Vigilância Ambiental Urbana",
+        type: "VIGILANCIA",
+        active: true,
+        secretariaId: unit.secretariaId,
+      }));
+      const secretariats = (organization?.secretarias ?? []).map((unit) => ({
+        id: unit.id,
+        name: unit.nome,
+      }));
+      const ibgeCode = municipalityId === "lagoa-de-itaenga" ? "2608503" : "2611606";
       response.json({
         data: {
-          municipalityId: request.user!.municipalityId,
-          municipio: municipalityName(request.user!.municipalityId),
-          modules: "MOCK",
-          origem: "MOCK",
+          municipalityId,
+          municipio: municipalityName(municipalityId),
+          ibgeCode,
+          state: "PE",
+          status: "ATIVO",
+          secretariats,
+          units,
+          modules: moduleCatalog,
+          branding: {
+            shortName: municipalityName(municipalityId),
+            primaryColor: municipalityId === "recife" ? "#0057b8" : "#006b4f",
+            secondaryColor: municipalityId === "recife" ? "#facc15" : "#dbeafe",
+            logoLabel: `Brasão da Prefeitura de ${municipalityName(municipalityId)}`,
+          },
+          parameters: {
+            cycleDays: 60,
+            strategicInspectionDays: 15,
+            defaultZone: "Urbana",
+            epidemiologicalWeekStart: "Domingo",
+          },
+          catalogs: [
+            { name: "Tipos de imóvel", version: "2026.1", items: 10 },
+            { name: "Depósitos Aedes", version: "2026.1", items: 7 },
+            { name: "Atividades antivetoriais", version: "2026.1", items: 6 },
+          ],
+          activityCatalog: [
+            "Levantamento de índice",
+            "Tratamento",
+            "Recuperação",
+            "Ponto estratégico",
+            "Delimitação de foco",
+            "Pesquisa vetorial especial",
+          ],
+          territoryCount: territories.length,
+          productCount: stock.length,
+          origem: "MOCK_API",
         },
-      }),
+      });
+    },
   );
   app.get(
     "/v1/:municipalityId/territorios",
@@ -625,7 +855,8 @@ export function createApi(
           ...territory,
           name: territory.nome,
           city: municipalityName(request.user!.municipalityId),
-          district: "Área Urbana",
+          district:
+            territory.zona === "Rural" ? "Área Rural" : "Área Urbana",
           density: territory.population ? territory.population : 0,
         })),
       }),
@@ -639,6 +870,16 @@ export function createApi(
         getScopedProperties(request),
         scopedTerritories(request),
       ]);
+      const cicloId = request.query.cicloId
+        ? String(request.query.cicloId)
+        : undefined;
+      if (cicloId && !cycleBelongsToMunicipality(cicloId, municipalityId))
+        return response.status(404).json({ error: "Ciclo não encontrado" });
+      const snapshot = await operationalSnapshot(
+        municipalityId,
+        cicloId,
+        request,
+      );
       const blocks = [...new Set(properties.map((property) => property.block))]
         .sort((left, right) => left - right)
         .map((numero) => {
@@ -654,6 +895,13 @@ export function createApi(
           const territory = territories.find(
             (item) => item.nome === property?.neighborhood,
           );
+          const assignedProperties = properties.filter(
+            (item) =>
+              item.block === numero && item.assignedAceId === assignment?.aceId,
+          );
+          const visited = assignedProperties.filter((item) =>
+            snapshot.visitedPropertyIds.has(item.id),
+          ).length;
           return {
             id:
               assignment?.quarteiraoId ??
@@ -667,6 +915,12 @@ export function createApi(
             municipalityId,
             secretariaId: property?.secretariaId ?? null,
             unidadeId: property?.unidadeId ?? null,
+            imoveisTotal: assignedProperties.length,
+            visitados: visited,
+            pendentes: Math.max(0, assignedProperties.length - visited),
+            cobertura: assignedProperties.length
+              ? Math.round((visited / assignedProperties.length) * 100)
+              : 0,
           };
         });
       return response.json({ data: blocks });
@@ -888,12 +1142,18 @@ export function createApi(
     requirePermission("laboratory:read"),
     async (request, response) => {
       const propertyIds = await scopedPropertyIds(request);
+      const samples = mockApiData.amostras.filter(
+        (sample) =>
+          sample.municipalityId === request.user!.municipalityId &&
+          propertyIds.has(sample.imovelId),
+      );
+      const data = [];
+      for (const sample of samples) {
+        const dto = await sampleDto(request, sample);
+        if (dto) data.push(dto);
+      }
       return response.json({
-        data: mockApiData.amostras.filter(
-          (sample) =>
-            sample.municipalityId === request.user!.municipalityId &&
-            propertyIds.has(sample.imovelId),
-        ),
+        data,
       });
     },
   );
@@ -957,9 +1217,11 @@ export function createApi(
         request.user?.role === "AGENTE_CAMPO"
           ? request.user.id
           : requestedAceId;
-      const snapshot = await operationalSnapshot(
+      const reportCycleId =
+        cicloId ?? defaultCycleId(request.user!.municipalityId);
+      const snapshot = await operationalReportSnapshot(
         request.user!.municipalityId,
-        cicloId,
+        reportCycleId,
         request,
       );
       const aceVisits = aceId
@@ -1139,8 +1401,6 @@ export function createApi(
       });
       const generatedAt = new Date().toISOString();
       const generationId = crypto.randomUUID();
-      const reportCycleId =
-        cicloId ?? defaultCycleId(request.user!.municipalityId);
       const localeDate = data.split("-").reverse().join("/");
       const neighborhoods = [
         ...new Set(
@@ -1181,12 +1441,8 @@ export function createApi(
           cicloId: reportCycleId,
           data,
           visitas: visitas.length,
-          retornos: aceMemoryStore
-            .returns({
-              aceId,
-              cicloId: reportCycleId,
-              municipalityId: request.user!.municipalityId,
-            })
+          retornos: snapshot.returns
+            .filter((item) => !aceId || item.aceId === aceId)
             .filter((item) => String(item.createdAt ?? "").startsWith(data))
             .length,
           amostras: forms.filter(
@@ -1302,7 +1558,7 @@ export function createApi(
         !cycleBelongsToMunicipality(cicloId, request.user!.municipalityId)
       )
         return response.status(404).json({ error: "Ciclo não encontrado" });
-      const snapshot = await operationalSnapshot(
+      const snapshot = await operationalReportSnapshot(
         request.user!.municipalityId,
         cicloId,
         request,
@@ -1474,12 +1730,8 @@ export function createApi(
             samples: formTotals.samples,
             treated: formTotals.treated,
           },
-          retornos: aceMemoryStore
-            .returns({
-              aceId,
-              cicloId,
-              municipalityId: request.user!.municipalityId,
-            })
+          retornos: snapshot.returns
+            .filter((item) => !aceId || item.aceId === aceId)
             .filter((item) => {
               const date = String(item.createdAt ?? "").slice(0, 10);
               return (
@@ -1519,9 +1771,11 @@ export function createApi(
         !cycleBelongsToMunicipality(cicloId, request.user!.municipalityId)
       )
         return response.status(404).json({ error: "Ciclo não encontrado" });
-      const snapshot = await operationalSnapshot(
+      const reportCycleId =
+        cicloId ?? defaultCycleId(request.user!.municipalityId);
+      const snapshot = await operationalReportSnapshot(
         request.user!.municipalityId,
-        cicloId,
+        reportCycleId,
         request,
       );
       const requestedAceId = request.query.aceId
@@ -1565,18 +1819,16 @@ export function createApi(
       return response.json({
         data: {
           municipalityId: request.user!.municipalityId,
-          cicloId: cicloId ?? defaultCycleId(request.user!.municipalityId),
+          cicloId: reportCycleId,
           aceId: aceId ?? null,
           visitas: visits.length,
           concluidas: visits.filter((visit) => visit.acesso === "REALIZADO")
             .length,
           recusas: visits.filter((visit) => visit.acesso === "RECUSA").length,
           fechados: visits.filter((visit) => visit.acesso === "FECHADO").length,
-          retornos: aceMemoryStore.returns({
-            aceId,
-            cicloId,
-            municipalityId: request.user!.municipalityId,
-          }).length,
+          retornos: snapshot.returns.filter(
+            (item) => !aceId || item.aceId === aceId,
+          ).length,
           totals: {
             properties: visits.length,
             inspectedDeposits: formTotals.inspectedDeposits,
@@ -1591,7 +1843,7 @@ export function createApi(
           templateVersion: "resumo-ciclo-v1",
           parameters: {
             municipalityId: request.user!.municipalityId,
-            cicloId: cicloId ?? defaultCycleId(request.user!.municipalityId),
+            cicloId: reportCycleId,
             aceId: aceId ?? null,
           },
         },
@@ -1884,32 +2136,122 @@ export function createApi(
   app.get(
     "/v1/:municipalityId/hotspots",
     requirePermission("maps:read"),
-    (request, response) =>
-      response.json({ data: [], municipalityId: request.user!.municipalityId }),
+    (request, response) => {
+      const municipalityId = request.user!.municipalityId;
+      const allowedAceIds = new Set(
+        mockApiData.usuarios
+          .filter((user) => userInScope(request, user) && user.funcao === "CAMPO")
+          .map((user) => user.id),
+      );
+      const events = mockLocationEvents.filter(
+        (event) =>
+          event.municipalityId === municipalityId &&
+          allowedAceIds.has(event.agentId),
+      );
+      return response.json({
+        data: {
+          municipalityId,
+          events,
+          mapBounds:
+            mockMapBounds[municipalityId as keyof typeof mockMapBounds] ?? null,
+          origem: "MOCK_API",
+        },
+      });
+    },
   );
   app.get(
     "/v1/:municipalityId/ingestao",
     requirePermission("territory:manage"),
-    (request, response) =>
+    async (request, response) =>
       response.json({
         data: {
           municipalityId: request.user!.municipalityId,
+          municipalityName: municipalityName(request.user!.municipalityId),
+          sources: ["e-SUS PEC", "SINAN", "SIM"],
+          territories: (await scopedTerritories(request)).map((territory) => ({
+            id: territory.id,
+            name: territory.nome,
+          })),
           status: "PRONTO",
-          origem: "MOCK",
+          origem: "MOCK_API",
         },
       }),
   );
   app.get(
     "/v1/:municipalityId/priorizacao",
     requirePermission("prioritization:read"),
-    (request, response) =>
-      response.json({ data: [], municipalityId: request.user!.municipalityId }),
+    async (request, response) => {
+      const municipalityId = request.user!.municipalityId;
+      const territories = await scopedTerritories(request);
+      const properties = await getScopedProperties(request);
+      const snapshot = await operationalSnapshot(municipalityId, undefined, request);
+      const data = territories.map((territory) => {
+        const territoryProperties = properties.filter(
+          (property) => property.neighborhood === territory.nome,
+        );
+        const territoryVisits = snapshot.visits.filter((visit) =>
+          territoryProperties.some(
+            (property) => property.id === String(visit.imovelId ?? ""),
+          ),
+        );
+        return {
+          id: territory.id,
+          nome: territory.nome,
+          distrito: territory.zona === "Rural" ? "Área Rural" : "Área Urbana",
+          notificacoesRecentes: Number(territory.suspectedCases ?? 0),
+          notificacoesAnteriores: Math.max(0, Number(territory.suspectedCases ?? 0) - 6),
+          focosInformados: Number(territory.vectorFoci ?? 0),
+          imoveisPendentes: Math.max(0, territoryProperties.length - territoryVisits.length),
+          imoveisTotal: territoryProperties.length,
+          origem: "MOCK_API",
+        };
+      });
+      return response.json({ data, municipalityId });
+    },
   );
   app.get(
     "/v1/:municipalityId/diagnostico",
     requirePermission("diagnosis:read"),
-    (request, response) =>
-      response.json({ data: [], municipalityId: request.user!.municipalityId }),
+    async (request, response) => {
+      const municipalityId = request.user!.municipalityId;
+      const territories = await scopedTerritories(request);
+      const data = territories.map((territory) => ({
+        id: territory.id,
+        name: territory.nome,
+        district: territory.zona === "Rural" ? "Área Rural" : "Área Urbana",
+        city: municipalityName(municipalityId),
+        population: Number(territory.population ?? 0),
+        suspectedCases: Number(territory.suspectedCases ?? 0),
+        ratePer100k: Number(territory.ratePer100k ?? 0),
+        risk: territory.risk,
+        density: Number(territory.population ?? 0),
+        vectorFoci: Number(territory.vectorFoci ?? 0),
+        apsVisits: Number(territory.apsVisits ?? 0),
+        apsCases: Number(territory.apsCases ?? 0),
+        trigger: Boolean(territory.trigger),
+      }));
+      return response.json({
+        data: {
+          municipality: {
+            name: municipalityName(municipalityId),
+            state: "PE",
+          },
+          territories: data,
+          weeklySeries: {
+            labels: ["SE 31", "SE 32", "SE 33", "SE 34", "SE 35", "SE 36", "SE 37", "SE 38", "SE 39", "SE 40", "SE 41", "SE 42"],
+            aps: [27, 29, 34, 31, 40, 47, 61, 70, 76, 89, 92, 104],
+            sinan: [18, 20, 21, 24, 25, 30, 36, 43, 48, 57, 63, 72],
+          },
+          metrics: {
+            antecedenciaMediaDias: 18,
+            atendimentosFebris7Dias: 38,
+            notificacoesPendentes: 6,
+          },
+          origem: "MOCK_API",
+        },
+        municipalityId,
+      });
+    },
   );
   app.get(
     "/v1/:municipalityId/imoveis",
@@ -1952,40 +2294,43 @@ export function createApi(
       response.setHeader("X-Page", String(page));
       response.setHeader("X-Page-Size", String(limit));
       return response.json({
-        data: pageItems.map((property) => ({
-          ...property,
-          numero: property.number,
-          tipo: property.type,
-          logradouro: property.street,
-          quarteirao: String(property.block),
-          codigoLocal: property.id,
-          imovelVersaoId: property.id,
-          territorioId: property.neighborhood,
-          territorioVersaoId: "mock-v1",
-          situacaoCadastral: "ATIVO",
-          zona:
-            mockApiData.territorios.find(
-              (territory) =>
-                territory.nome === property.neighborhood &&
-                territory.municipalityId === request.user!.municipalityId,
-            )?.zona === "Rural"
-              ? "RURAL"
-              : "URBANA",
-          lado: "NORTE",
-          sequenciaPercurso: Number(property.number),
-          coordenadas: {
-            latitude: -7.94,
-            longitude: -35.29,
-            origem: "CADASTRO_DEMO",
-          },
-          pontoMapa: { x: 0, y: 0 },
-          ultimaVisita: normalizeVisit(
-            aceMemoryStore.latestVisit(
-              property.id,
-              request.user!.municipalityId,
+        data: pageItems.map((property) => {
+          const mapPosition = mockPropertyMapPosition(property.number, request.user!.municipalityId);
+          return {
+            ...property,
+            numero: property.number,
+            tipo: property.type,
+            logradouro: property.street,
+            quarteirao: String(property.block),
+            codigoLocal: property.id,
+            imovelVersaoId: property.id,
+            territorioId: property.neighborhood,
+            territorioVersaoId: "mock-v1",
+            situacaoCadastral: "ATIVO",
+            zona:
+              mockApiData.territorios.find(
+                (territory) =>
+                  territory.nome === property.neighborhood &&
+                  territory.municipalityId === request.user!.municipalityId,
+              )?.zona === "Rural"
+                ? "RURAL"
+                : "URBANA",
+            lado: "NORTE",
+            sequenciaPercurso: Number(property.number),
+            coordenadas: {
+              latitude: mapPosition.latitude,
+              longitude: mapPosition.longitude,
+              origem: "CADASTRO_DEMO",
+            },
+            pontoMapa: mapPosition.pontoMapa,
+            ultimaVisita: normalizeVisit(
+              aceMemoryStore.latestVisit(
+                property.id,
+                request.user!.municipalityId,
+              ),
             ),
-          ),
-        })),
+          };
+        }),
       });
     },
   );
@@ -2009,6 +2354,7 @@ export function createApi(
       ) {
         return response.status(404).json({ error: "Imóvel não encontrado" });
       }
+      const mapPosition = mockPropertyMapPosition(property.number, request.user!.municipalityId);
       return response.json({
         data: {
           ...property,
@@ -2025,11 +2371,11 @@ export function createApi(
           lado: "NORTE",
           sequenciaPercurso: Number(property.number),
           coordenadas: {
-            latitude: -7.94,
-            longitude: -35.29,
+            latitude: mapPosition.latitude,
+            longitude: mapPosition.longitude,
             origem: "CADASTRO_DEMO",
           },
-          pontoMapa: { x: 0, y: 0 },
+          pontoMapa: mapPosition.pontoMapa,
           ultimaVisita: normalizeVisit(
             aceMemoryStore.latestVisit(
               property.id,
@@ -2737,7 +3083,10 @@ export function createApi(
       );
       if (!sample)
         return response.status(404).json({ error: "Amostra não encontrada" });
-      return response.json({ data: sample });
+      const data = await sampleDto(request, sample);
+      if (!data)
+        return response.status(404).json({ error: "Amostra não encontrada" });
+      return response.json({ data });
     },
   );
   app.post(

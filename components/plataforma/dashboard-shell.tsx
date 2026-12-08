@@ -11,10 +11,8 @@ import {
   canAccessPath,
   getRoleHomeRoute,
   type Role,
-} from "@/lib/identidade/permissions";
-import { navigationItems } from "@/lib/plataforma/navigation";
-
-const INITIAL_ROLE: Role = "GESTOR";
+} from "@/app/shared/identidade/permissions";
+import { navigationItems } from "@/app/shared/plataforma/navigation";
 
 function LoggedOutState({ onResume }: { onResume: () => void }) {
   return (
@@ -39,11 +37,17 @@ function LoggedOutState({ onResume }: { onResume: () => void }) {
   );
 }
 
-export function DashboardShell({ children }: { children: React.ReactNode }) {
+export function DashboardShell({
+  children,
+  initialRole = "GESTOR",
+}: {
+  children: React.ReactNode;
+  initialRole?: Role;
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
-  const [role, setRole] = useState<Role>(INITIAL_ROLE);
+  const [role, setRole] = useState<Role>(initialRole);
   const [loggedOut, setLoggedOut] = useState(false);
 
   const allowedNavigation = navigationItems.filter((item) =>

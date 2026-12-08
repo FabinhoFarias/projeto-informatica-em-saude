@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-// import { municipality } from "@/lib/territorios/demo-data";
-import type { NavigationItem } from "@/lib/plataforma/navigation";
+import type { NavigationItem } from "@/app/shared/plataforma/navigation";
 import {
   BarChart3,
   Activity,

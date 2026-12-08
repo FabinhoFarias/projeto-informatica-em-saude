@@ -1,4 +1,4 @@
-import type { SectorPropertyMock } from "@/lib/visitas/demo-data";
+import type { SectorPropertyDTO } from "@/app/api/contracts";
 import type { TimelineItem } from "./types";
 
 export function formatDateBr(date?: string) {
@@ -14,7 +14,7 @@ export function addDays(date: string, days: number) {
     .slice(0, 10);
 }
 
-export function initialTimeline(property: SectorPropertyMock): TimelineItem[] {
+export function initialTimeline(property: SectorPropertyDTO): TimelineItem[] {
   const visit = property.ultimaVisita;
   if (!visit)
     return [

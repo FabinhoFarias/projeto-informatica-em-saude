@@ -3,7 +3,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { FieldHelp } from "@/components/plataforma/field-help";
-import type { SectorPropertyMock } from "@/lib/visitas/demo-data";
+import type { SectorPropertyDTO } from "@/app/api/contracts";
 import {
   PropertyOperationSupport,
   type DemoSyncStatus,
@@ -13,7 +13,7 @@ const fieldClass =
   "mt-1 h-10 w-full border border-slate-300 bg-white px-3 text-sm outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100";
 const smallFieldClass =
   "mt-1 block h-10 w-full border border-slate-300 bg-white px-2 text-center text-sm outline-none focus:border-emerald-700";
-const propertyTypeLabels: Record<SectorPropertyMock["tipo"], string> = {
+const propertyTypeLabels: Record<SectorPropertyDTO["tipo"], string> = {
   RESIDENCIAL: "Residência",
   PREDIO: "Prédio",
   COMERCIAL: "Comércio",
@@ -161,7 +161,7 @@ export function PropertyVisitForm({
   saveVisit,
   stockItems = [],
 }: {
-  property: SectorPropertyMock;
+  property: SectorPropertyDTO;
   cycle: string;
   saveVisit?: (payload: Record<string, unknown>) => Promise<unknown>;
   stockItems?: unknown[];
