@@ -103,7 +103,7 @@ export function LaboratoryWorkspace({
   ).length;
 
   return (
-    <div className="mx-auto max-w-[1600px]">
+    <div className="w-full min-w-0">
       <PageHeading
         eyebrow="Levantamento de índices"
         title="Laboratório entomológico"

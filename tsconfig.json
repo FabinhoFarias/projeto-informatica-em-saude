@@ -27,7 +27,6 @@
     "app/**/*.ts",
     "app/**/*.tsx",
     "api/**/*.ts",
-    "backend/**/*.ts",
     "components/**/*.ts",
     "components/**/*.tsx",
     "tests/**/*.ts",

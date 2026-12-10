@@ -30,8 +30,8 @@ O [arquivo editável do Marco 1](Denguinhos_Marco_1_editavel.pptx), no slide 4, 
 |---|---|---|
 | Persona e papéis | [Requisitos](documento_de_requisitos.md), `app/shared/identidade/permissions.ts` | Gestor é a persona da demonstração; seleção de perfil no protótipo é didática, sem autenticação real. |
 | Tela principal | `app/(dashboard)/priorizacao-territorial/page.tsx`, `components/priorizacao/priorizacao-territorial.tsx` | Fluxo navegável e interativo, sem servidor nem banco. |
-| Dados fictícios | `backend/infrastructure/mock-data/scenarios/priorizacao/demo-data.ts` | Quatro bairros de exemplo. Números não provêm de SINAN, APS ou LIRAa. |
-| Regra “se-então” | `evaluateTerritoryPriority()` em `backend/domain/priorizacao/evaluate-territory.ts` | Critérios arbitrários e identificados como didáticos; não são limiares do Ministério da Saúde. |
+| Dados fictícios | `api/database/mock/data/scenarios/priorizacao/demo-data.ts` | Quatro bairros de exemplo. Números não provêm de SINAN, APS ou LIRAa. |
+| Regra “se-então” | `evaluateTerritoryPriority()` em `api/backend/domain/priorizacao/evaluate-territory.ts` | Critérios arbitrários e identificados como didáticos; não são limiares do Ministério da Saúde. |
 | Explicação do sinal | Lista de motivos no painel de decisão | Mostra quais entradas acionaram a regra. |
 | Decisão humana | Botões de encaminhamento/observação | Estado de sessão; ainda sem persistência, trilha de auditoria ou envio ao ACE. |
 | Integração conceitual | Quadro “Onde os dados reais entrariam” | Explica fontes e etapas; não há conexão com RNDS, SINAN municipal, e-SUS APS ou SisPNCD. |

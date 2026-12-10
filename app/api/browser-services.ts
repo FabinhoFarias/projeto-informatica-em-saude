@@ -1,0 +1,29 @@
+type LoginInput = { email: string; password: string; role: string };
+
+async function post<T>(path: string, body: unknown): Promise<T> {
+  const response = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "same-origin",
+    body: JSON.stringify(body),
+  });
+  const payload = (await response.json().catch(() => ({}))) as {
+    data?: T;
+    error?: string;
+  };
+  if (!response.ok) {
+    throw new Error(
+      payload.error ?? "Não foi possível concluir a solicitação.",
+    );
+  }
+  return payload.data as T;
+}
+
+/** Funções same-origin do BFF web; o token de sessão não é exposto ao JavaScript. */
+export const browserApi = {
+  login: (input: LoginInput) =>
+    post<{ user: { id: string } }>("/api/auth/login", input),
+  switchRole: (role: string) =>
+    post<{ user: { id: string } }>("/api/auth/switch-role", { role }),
+  logout: () => post<void>("/api/auth/logout", {}),
+};

@@ -13,8 +13,4 @@ services:
       # Em uma implantação fora da Vercel, a API deve apontar para o domínio
       # HTTPS do serviço de API. Nunca coloque segredos no compose.
       API_BASE_URL: ${API_BASE_URL:-http://host.docker.internal:4000}
-      API_ALLOWED_ORIGINS: ${API_ALLOWED_ORIGINS:-http://localhost:3000}
-      API_DEMO_MODE: ${API_DEMO_MODE:-true}
-      API_JWT_SECRET: ${API_JWT_SECRET:?Defina API_JWT_SECRET no ambiente}
-      SENHA_DEMO: ${SENHA_DEMO:?Defina SENHA_DEMO no ambiente}
     restart: unless-stopped

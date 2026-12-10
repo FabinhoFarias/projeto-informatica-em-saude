@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { createApi } from "../app/api/server/app";
+import { createApi } from "./server/app";
 
 // Publica a mesma API Express local como função Node no Vercel.
 const app = createApi();

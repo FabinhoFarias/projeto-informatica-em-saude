@@ -15,7 +15,7 @@ Este documento replica os mesmos IDs do [sistema integrado](documento_de_requisi
 - ⏳ **Futuro:** ainda não há representação suficiente na interface.
 - 🔎 **A verificar:** depende de teste humano ou medição, mesmo no protótipo.
 
-Um item marcado como implementado aqui pode continuar futuro no documento integrado. O status mede a demonstração da interface; não certifica persistência, integração completa da tela com a API, autenticação real, segurança de produção, sincronização durável, integração pública ou homologação municipal. A API mockada existe e alimenta as leituras descritas em `app/api/docs/integracao-front-pendencias.md`, mas vários comandos de tela ainda alteram apenas estado local.
+Um item marcado como implementado aqui pode continuar futuro no documento integrado. O status mede a demonstração da interface; não certifica persistência, integração completa da tela com a API, autenticação real, segurança de produção, sincronização durável, integração pública ou homologação municipal. A API mockada existe e alimenta as leituras descritas em `../api/docs/integracao-front-pendencias.md`, mas vários comandos de tela ainda alteram apenas estado local.
 
 <!-- requirements-progress:start -->
 
@@ -39,11 +39,11 @@ Um item marcado como implementado aqui pode continuar futuro no documento integr
 
 | Parte avaliada | Situação | Evidência e limite |
 | --- | --- | --- |
-| API mockada e contratos HTTP | ✅ Pronta para demonstração | API Express em `app/api/server/app.ts`, contratos OpenAPI e schemas de entrada; recursos usam dados mockados e stores em memória. |
+| API mockada e contratos HTTP | ✅ Pronta para demonstração | API Express em `api/server/app.ts`, contratos OpenAPI e schemas de entrada; recursos usam dados mockados e stores em memória. |
 | Leituras das telas | ✅ Conectadas à API mockada | As páginas carregam seus dados em `app/` e os passam aos componentes. A varredura não encontrou componentes lendo `lib/` ou fixtures diretamente. |
 | Registro principal da visita | ✅ Conectado à API mockada | A ficha envia `POST /visitas` por Server Action. O registro é volátil e não usa banco. |
 | Relatórios filtrados | ✅ Consultados pela API mockada | Filtros diário/semanal/ciclo usam GETs da API por Server Action/BFF; a impressão deriva da resposta recebida. Nenhum documento é persistido. |
-| Escritas das demais telas | 🏗 Parcial | Há handlers mockados para atribuição, ocorrência, anexo, retorno, sincronização, laboratório, estoque, planejamento, saneamento e ficha manual; as interfaces ainda não chamam essas escritas e mantêm estado local. Ver [matriz por rota](../app/api/docs/integracao-front-pendencias.md). |
+| Escritas das demais telas | 🏗 Parcial | Há handlers mockados para atribuição, ocorrência, anexo, retorno, sincronização, laboratório, estoque, planejamento, saneamento e ficha manual; as interfaces ainda não chamam essas escritas e mantêm estado local. Ver [matriz por rota](../api/docs/integracao-front-pendencias.md). |
 | Persistência, identidade e operação real | ⏳ Ainda não prontas | Não há Prisma/PostgreSQL operacional nem provedor real de identidade, armazenamento durável de anexos, auditoria persistente ou sincronização entre instâncias. |
 
 Os **40 requisitos “Implementado” (62%)** do índice abaixo medem o fluxo demonstrável de interface/mock, não integração total com API. Os requisitos do sistema integrado continuam **0 de 65 completos (0%)** porque a definição desse documento exige comportamento operacional com persistência e integrações reais. Isso não significa que a API mockada esteja ausente; significa que ela ainda não substitui a infraestrutura de produção.

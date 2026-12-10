@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { callApi } from "@/app/api/bff-client";
 
 function cookieValue(cookieHeader: string | null, name: string) {
   const pair = cookieHeader
@@ -43,23 +44,13 @@ export async function POST(request: Request) {
   // apagado mesmo se a API estiver indisponível; nessa situação o JWT expira
   // naturalmente em até 30 minutos.
   if (accessToken && municipalityId) {
-    const configuredBaseUrl = process.env.API_BASE_URL?.replace(/\/$/, "");
-    const localBase =
-      configuredBaseUrl?.startsWith("http://localhost") ||
-      configuredBaseUrl?.startsWith("http://127.0.0.1");
-    const baseUrl =
-      process.env.VERCEL === "1" && localBase
-        ? process.env.VERCEL_URL
-          ? `https://${process.env.VERCEL_URL}`
-          : new URL(request.url).origin
-        : (configuredBaseUrl ?? "http://localhost:4000");
     try {
-      await fetch(
-        `${baseUrl}/v1/${encodeURIComponent(municipalityId)}/auth/logout`,
+      await callApi(
+        request,
+        `/v1/${encodeURIComponent(municipalityId)}/auth/logout`,
         {
           method: "POST",
           headers: { Authorization: `Bearer ${accessToken}` },
-          cache: "no-store",
         },
       );
     } catch (error) {

@@ -5,7 +5,7 @@ Reflect.set(process.env, "NODE_ENV", "test");
 process.env.SENHA_DEMO = "vigia123";
 process.env.API_JWT_SECRET = "test-secret-vigia-plus-32-characters-long";
 
-let createApi: typeof import("@/app/api/server/app").createApi;
+let createApi: typeof import("@/api/server/app").createApi;
 
 let server: import("node:http").Server;
 let baseUrl = "";
@@ -155,7 +155,7 @@ async function requestWithUnscopedPath(
 }
 
 before(async () => {
-  ({ createApi } = await import("@/app/api/server/app"));
+  ({ createApi } = await import("@/api/server/app"));
   const app = createApi();
   await new Promise<void>((resolve) => {
     server = app.listen(0, "127.0.0.1", () => {
@@ -307,35 +307,30 @@ describe("VIGIA+ API — segurança e contratos", () => {
     assert.equal(conflictBody.error.code, "IDEMPOTENCY_CONFLICT");
   });
 
-  test("BFF falha fechado quando o store de tentativas indisponibiliza", async () => {
-    const { createBffLoginHandler } = await import(
-      "@/app/api/auth/login/route"
-    );
-    const unavailableStore = {
-      status: async () => {
-        throw new Error("store indisponível");
-      },
-      recordFailure: async () => undefined,
-      clear: async () => undefined,
-    };
-    const response = await createBffLoginHandler(
-      undefined,
-      unavailableStore,
-    )(
-      new Request("http://localhost/api/auth/login", {
-        method: "POST",
-        headers: {
-          Origin: "http://localhost",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email: "gestor@vigia.local",
-          password: "vigia123",
-          role: "GESTOR",
+  test("BFF falha fechado quando a API de identidade está indisponível", async () => {
+    const { POST } = await import("@/app/api/auth/login/route");
+    const previousBaseUrl = process.env.API_BASE_URL;
+    process.env.API_BASE_URL = "http://127.0.0.1:1";
+    try {
+      const response = await POST(
+        new Request("http://localhost/api/auth/login", {
+          method: "POST",
+          headers: {
+            Origin: "http://localhost",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            email: "gestor@vigia.local",
+            password: "vigia123",
+            role: "GESTOR",
+          }),
         }),
-      }),
-    );
-    assert.equal(response.status, 503);
+      );
+      assert.equal(response.status, 503);
+    } finally {
+      if (previousBaseUrl === undefined) delete process.env.API_BASE_URL;
+      else process.env.API_BASE_URL = previousBaseUrl;
+    }
   });
 
   test("cliente sem Origin continua obrigado a autenticar (CORS não é autorização)", async () => {
@@ -395,7 +390,7 @@ describe("VIGIA+ API — segurança e contratos", () => {
 
   test("cliente de integração recebe só prefeitura e escopos configurados", async () => {
     const { MockIdentityProvider } = await import(
-      "@/app/api/server/mock-identity-provider"
+      "@/api/server/mock-identity-provider"
     );
     const previousClientsConfig = process.env.API_MOCK_INTEGRATION_CLIENTS_JSON;
     process.env.API_MOCK_INTEGRATION_CLIENTS_JSON = JSON.stringify([
@@ -500,69 +495,66 @@ describe("VIGIA+ API — segurança e contratos", () => {
     }
   });
 
-  test("BFF de login entrega sessão HttpOnly, nunca o JWT no corpo", async () => {
+  test("BFF de login consome a API HTTP e entrega sessão HttpOnly", async () => {
     const { POST } = await import("@/app/api/auth/login/route");
-    const response = await POST(
-      new Request("http://localhost/api/auth/login", {
-        method: "POST",
-        headers: {
-          Origin: "http://localhost",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email: "vigia@email.com",
-          password: "vigia123",
-          role: "GESTOR",
+    const previousBaseUrl = process.env.API_BASE_URL;
+    process.env.API_BASE_URL = baseUrl;
+    try {
+      const response = await POST(
+        new Request("http://localhost/api/auth/login", {
+          method: "POST",
+          headers: {
+            Origin: "http://localhost",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            email: "vigia@email.com",
+            password: "vigia123",
+            role: "GESTOR",
+          }),
         }),
-      }),
-    );
-    assert.equal(response.status, 200);
-    const body = (await response.json()) as { data: Record<string, unknown> };
-    assert.equal("accessToken" in body.data, false);
-    const cookie = response.headers.get("set-cookie") ?? "";
-    assert.match(cookie, /vigia_access_token=/);
-    assert.match(cookie, /httponly/i);
-    assert.match(cookie, /samesite=lax/i);
-    assert.match(response.headers.get("cache-control") ?? "", /no-store/i);
+      );
+      assert.equal(response.status, 200);
+      const body = (await response.json()) as { data: Record<string, unknown> };
+      assert.equal("accessToken" in body.data, false);
+      const cookie = response.headers.get("set-cookie") ?? "";
+      assert.match(cookie, /vigia_access_token=/);
+      assert.match(cookie, /httponly/i);
+      assert.match(cookie, /samesite=lax/i);
+      assert.match(response.headers.get("cache-control") ?? "", /no-store/i);
+    } finally {
+      if (previousBaseUrl === undefined) delete process.env.API_BASE_URL;
+      else process.env.API_BASE_URL = previousBaseUrl;
+    }
   });
 
-  test("BFF rejeita origem cruzada e limita tentativas inválidas de login", async () => {
+  test("BFF rejeita origem cruzada e valida a entrada antes da chamada HTTP", async () => {
     const { POST } = await import("@/app/api/auth/login/route");
-    const { resetLoginRateLimitForTests } = await import(
-      "@/app/api/server/login-rate-limit"
-    );
-    resetLoginRateLimitForTests();
-    const makeRequest = (ip: string, origin = "http://localhost") =>
+    const makeRequest = (origin = "http://localhost", body = {}) =>
       new Request("http://localhost/api/auth/login", {
         method: "POST",
-        headers: {
-          Origin: origin,
-          "X-Real-IP": ip,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email: "vigia@email.com",
-          password: "senha-incorreta",
-          role: "GESTOR",
-        }),
+        headers: { Origin: origin, "Content-Type": "application/json" },
+        body: JSON.stringify(body),
       });
 
+    assert.equal((await POST(makeRequest("https://evil.test"))).status, 403);
     assert.equal(
-      (await POST(makeRequest("198.51.100.1", "https://evil.test"))).status,
-      403,
+      (
+        await POST(
+          makeRequest("http://localhost", {
+            email: "not-an-email",
+            password: "short",
+            role: "GESTOR",
+          }),
+        )
+      ).status,
+      400,
     );
-    for (let attempt = 0; attempt < 5; attempt += 1) {
-      assert.equal((await POST(makeRequest("198.51.100.2"))).status, 401);
-    }
-    const blocked = await POST(makeRequest("198.51.100.2"));
-    assert.equal(blocked.status, 429);
-    assert.ok(Number(blocked.headers.get("retry-after")) > 0);
-    resetLoginRateLimitForTests();
   });
 
   test("aumenta progressivamente o bloqueio após ciclos repetidos de falha", async () => {
     const { InMemoryLoginAttemptStore } = await import(
-      "@/app/api/server/login-rate-limit"
+      "@/api/server/login-rate-limit"
     );
     const store = new InMemoryLoginAttemptStore();
     const key = "attempts-progressive-lockout-test";
@@ -1252,7 +1244,7 @@ describe("VIGIA+ API — segurança e contratos", () => {
   });
 
   test("aceita novo escopo municipal sem expor os dados dos mocks existentes", async () => {
-    const { signToken } = await import("@/app/api/server/security");
+    const { signToken } = await import("@/api/server/security");
     const foreignToken = signToken({
       id: "gestor-outra-prefeitura",
       email: "gestor@outra-prefeitura.local",
@@ -1357,7 +1349,7 @@ describe("VIGIA+ API — segurança e contratos", () => {
   });
 
   test("restringe o gestor às secretarias e unidades do token", async () => {
-    const { signToken } = await import("@/app/api/server/security");
+    const { signToken } = await import("@/api/server/security");
     const ruralManagerToken = signToken({
       id: "gestor-unidade-rural",
       email: "gestor-rural@vigia.local",
@@ -1531,8 +1523,8 @@ describe("VIGIA+ API — segurança e contratos", () => {
   });
 
   test("provedor demo mantém login por perfil, senha local e claims esperadas", async () => {
-    const { createDemoLogin } = await import("@/app/api/server/demo-auth");
-    const { verifyToken } = await import("@/app/api/server/security");
+    const { createDemoLogin } = await import("@/api/server/demo-auth");
+    const { verifyToken } = await import("@/api/server/security");
     const roles = [
       "ADMIN",
       "GESTOR",

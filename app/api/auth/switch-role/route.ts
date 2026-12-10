@@ -1,11 +1,7 @@
-import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { userRoles } from "@/app/api/contracts";
-import {
-  IdentityProviderUnavailableError,
-  mockIdentityProvider,
-} from "@/app/api/server/mock-identity-provider";
+import { callApi } from "@/app/api/bff-client";
 
 const roleSchema = z.object({ role: z.enum(userRoles) });
 
@@ -15,6 +11,19 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { error: "Origem não autorizada" },
       { status: 403, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
+  const accessToken = request.headers
+    .get("cookie")
+    ?.split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith("vigia_access_token="))
+    ?.slice("vigia_access_token=".length);
+  if (!accessToken) {
+    return NextResponse.json(
+      { error: "Sessão ausente ou expirada" },
+      { status: 401, headers: { "Cache-Control": "no-store" } },
     );
   }
 
@@ -35,66 +44,23 @@ export async function POST(request: Request) {
     );
   }
 
-  const cookieStore = await cookies();
-  const currentToken = cookieStore.get("vigia_access_token")?.value;
-  if (!currentToken) {
-    return NextResponse.json(
-      { error: "Sessão ausente ou expirada" },
-      { status: 401, headers: { "Cache-Control": "no-store" } },
-    );
-  }
-
-  const principal = await mockIdentityProvider.verifyAccessToken(currentToken);
-  if (!principal || principal.clientType !== "WEB") {
-    return NextResponse.json(
-      { error: "Sessão inválida para troca de perfil" },
-      { status: 401, headers: { "Cache-Control": "no-store" } },
-    );
-  }
-
   try {
-    const session = await mockIdentityProvider.switchDemoUserRole(
-      principal,
-      parsed.data.role,
-    );
-    if (!session) {
-      return NextResponse.json(
-        { error: "Perfil indisponível para esta sessão" },
-        { status: 403, headers: { "Cache-Control": "no-store" } },
-      );
-    }
-
-    await mockIdentityProvider.revokeAccessToken(currentToken);
-    const response = NextResponse.json(
-      {
-        data: {
-          user: {
-            id: session.principal.id,
-            email: session.principal.email,
-            role: session.principal.role,
-            municipalityId: session.principal.municipalityId,
-          },
-          expiresIn: session.expiresIn,
-        },
-      },
-      { headers: { "Cache-Control": "no-store" } },
-    );
-    response.cookies.set("vigia_access_token", session.accessToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: session.expiresIn,
-      path: "/",
+    const upstream = await callApi(request, "/v1/auth/switch-role", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${decodeURIComponent(accessToken)}` },
+      body: JSON.stringify(parsed.data),
     });
+    const payload = await upstream.json().catch(() => ({}));
+    const response = NextResponse.json(payload, {
+      status: upstream.status,
+      headers: { "Cache-Control": "no-store" },
+    });
+    const sessionCookie = upstream.headers.get("set-cookie");
+    if (sessionCookie) response.headers.append("Set-Cookie", sessionCookie);
     return response;
-  } catch (error) {
+  } catch {
     return NextResponse.json(
-      {
-        error:
-          error instanceof IdentityProviderUnavailableError
-            ? error.message
-            : "Não foi possível trocar o perfil agora.",
-      },
+      { error: "API indisponível para trocar o perfil" },
       { status: 503, headers: { "Cache-Control": "no-store" } },
     );
   }

@@ -46,10 +46,18 @@ export const apiServices = {
   stock: () => apiServerFetch("/v1/estoque"),
   stockMovements: () => apiServerFetch("/v1/estoque/movimentacoes"),
   stockConsumption: () => apiServerFetch("/v1/estoque/consumo"),
-  dailyReport: (query = "") => apiServerFetch(`/v1/relatorios/diario${query}`),
-  weeklyReport: (query = "") =>
-    apiServerFetch(`/v1/relatorios/semanal${query}`),
-  cycleReport: (query = "") => apiServerFetch(`/v1/relatorios/ciclo${query}`),
+  reportForPeriod: (
+    period: "SEMANA" | "MES" | "CICLO" | "SEMANA_EPIDEMIOLOGICA",
+    reference: string,
+    aceId = "",
+  ) => {
+    const query = new URLSearchParams({
+      periodo: period,
+      referencia: reference,
+    });
+    if (aceId) query.set("aceId", aceId);
+    return apiServerFetch(`/v1/relatorios/periodo?${query.toString()}`);
+  },
   cycles: () => apiServerFetch("/v1/planejamento/ciclos"),
   cycleActions: (id: string) =>
     apiServerFetch(`/v1/planejamento/ciclos/${id}/acoes`),

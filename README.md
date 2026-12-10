@@ -1,61 +1,64 @@
 # VIGIA+
 
-Plataforma web de apoio à vigilância e ao controle de arboviroses. O projeto inclui uma interface para equipes municipais e uma API versionada em `/v1`. Atualmente, os dados operacionais da API são demonstrativos e armazenados em memória; não há banco de dados conectado.
+VIGIA+ é uma plataforma demonstrativa para apoiar a vigilância e a operação de controle de endemias. O repositório reúne a aplicação web, uma API independente e documentação do produto. Os dados operacionais atuais são mockados; não representam registros reais de saúde.
 
-## Começar localmente
+## Organização do repositório
 
-Instale as dependências, configure as variáveis locais a partir do exemplo e inicie o ambiente:
+```text
+app/                 Next.js: páginas, layouts, ações de servidor e adaptadores BFF
+components/           componentes visuais; recebem dados e disparam eventos
+app/api/              funções cliente/servidor para consultar a API e DTOs do front
+api/                  API Express autocontida, domínio, casos de uso, mocks e OpenAPI
+  ├── backend/        domínio, aplicação e portas de persistência
+  ├── database/mock/  fixtures, repositórios e estado em memória
+  ├── database/prisma/ local reservado para persistência futura
+  ├── server/         rotas HTTP, autenticação, autorização e composição Express
+  ├── tests/          testes independentes da API
+lib/                  utilitários de interface que ainda não foram migrados
+scripts/              desenvolvimento, qualidade e tarefas do projeto
+docs/                 requisitos, arquitetura, pesquisa e apresentações
+```
+
+## Arquitetura em poucas palavras
+
+A aplicação web usa Next.js. As páginas e ações em `app/` consultam a API por funções centralizadas em `app/api/client.ts` e `app/api/services.ts`; os componentes em `components/` não carregam fixtures nem consultam o backend diretamente. As rotas `app/api/auth/` são adaptadores BFF same-origin para sessão web: chamam a API via HTTP e guardam o token em cookie `HttpOnly`.
+
+A API pode ser copiada da pasta `api/` para um repositório separado. Ela segue uma arquitetura em camadas: `api/backend/domain` contém entidades e contratos, `api/backend/application` contém casos de uso e portas, `api/database/mock` contém fixtures e adaptadores demonstrativos, e `api/server` expõe os endpoints Express. `api/database/prisma` fica reservado ao adaptador persistente futuro. Assim, é possível trocar a implementação dos repositórios sem acoplar o domínio ao front.
+
+## Desenvolvimento local
+
+Na raiz do monorepo, crie `api/.env` a partir de `api/.env.example` e preencha os valores locais da API. As variáveis exclusivas do front ficam no `.env` da raiz; os segredos e configurações do servidor ficam em `api/.env`.
 
 ```bash
+cp api/.env.example api/.env
 npm install
-cp .env.example .env
 npm run dev
 ```
 
-O comando de desenvolvimento inicia a aplicação web, a API e o visualizador do DER. Os endereços locais são:
+O comando sobe a aplicação web, a API local e o visualizador do DER. O front fica em `http://localhost:3000`; a API escuta em `http://localhost:4000`.
 
-- Web: <http://localhost:3000>
-- API: <http://localhost:4000>
-- DER: <http://localhost:4173/modelo_editor.html>
-
-Configure `API_JWT_SECRET` e, para habilitar o login demonstrativo, `SENHA_DEMO` no `.env`. Consulte [a documentação da API](app/api/docs/README.md) para as demais variáveis, autenticação, permissões e endpoints.
-
-## Organização do código
-
-| Diretório                 | Responsabilidade                                                                               |
-| ------------------------- | ---------------------------------------------------------------------------------------------- |
-| `app/`                    | Rotas do Next.js, páginas, chamadas server-side à API e BFF de autenticação.                   |
-| `components/`             | Componentes de interface agrupados por área funcional, como visitas, laboratório e vigilância. |
-| `backend/domain/`         | Conceitos e regras centrais do domínio, independentes da interface e dos dados mockados.       |
-| `backend/application/`    | Casos de uso e portas que definem as operações e dependências necessárias.                     |
-| `backend/infrastructure/` | Adaptadores, repositórios em memória e dados demonstrativos usados pela API.                   |
-| `app/api/server/`         | Composição do Express, rotas, autenticação, autorização e middlewares da API.                  |
-| `api/`                    | Ponto de entrada que publica a API Express como função Node na Vercel.                         |
-| `docs/`                   | Requisitos, arquitetura, entrevistas, análises e materiais do projeto.                         |
-| `tests/`                  | Testes automatizados de API e regras selecionadas.                                             |
-
-## Arquitetura em resumo
-
-A aplicação segue uma separação inspirada em **Clean Architecture e DDD**. As páginas do Next consultam a API por meio de `app/api/services.ts`; os componentes recebem dados e exibem a interface. A API Express valida a requisição, autentica e autoriza o acesso, e encaminha operações para a camada de aplicação. Os casos de uso dependem de contratos do domínio; a infraestrutura fornece os adaptadores mockados.
-
-```text
-Navegador → páginas Next.js → serviços server-side do Next → API Express
-                                                        ↓
-                                      aplicação → domínio/portas
-                                                        ↓
-                                      infraestrutura mockada
-```
-
-Essa divisão permite substituir os repositórios em memória por adaptadores de banco no futuro, preservando os contratos e os casos de uso. A persistência real, o schema Prisma e o PostgreSQL ainda não foram integrados.
-
-## Comandos úteis
+Para subir somente a API:
 
 ```bash
-npm run build        # build de produção e atualização do progresso dos requisitos
-npm run test          # testes automatizados
-npm run lint          # análise estática
-npm run typecheck     # checagem TypeScript
-npm run format:check  # verifica formatação
+npm run api:dev
 ```
 
-Para entender o estado e os contratos da API, comece por [app/api/docs/README.md](app/api/docs/README.md). O documento de integração do front registra o uso dos endpoints por rota em [app/api/docs/integracao-front-pendencias.md](app/api/docs/integracao-front-pendencias.md).
+Para executar as verificações do projeto:
+
+```bash
+npm run typecheck
+npm run lint
+npm run format:check
+npm test
+```
+
+## Executar a API separadamente
+
+A pasta `api/` possui seu próprio `package.json` e `.env.example`. Copie a pasta para outro repositório, crie `.env` a partir do exemplo e execute:
+
+```bash
+npm install
+npm run dev
+```
+
+Leia [api/README.md](api/README.md) e [api/docs/README.md](api/docs/README.md) para configuração, rotas e limites da demonstração. Não use os mocks nem a senha demo com dados reais.

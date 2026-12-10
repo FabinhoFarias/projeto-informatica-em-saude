@@ -2,6 +2,7 @@
 
 import { FormEvent, Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { browserApi } from "@/app/api/browser-services";
 import {
   getRoleHomeRoute,
   roleLabels,
@@ -32,22 +33,11 @@ function LoginForm() {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: "vigia@email.com",
-          password,
-          role,
-        }),
+      await browserApi.login({
+        email: "vigia@email.com",
+        password,
+        role,
       });
-      const body = (await response.json()) as {
-        data?: { user?: { id: string } };
-        error?: string;
-      };
-      if (!response.ok || !body.data?.user?.id) {
-        throw new Error(body.error ?? "Não foi possível entrar na plataforma.");
-      }
       const redirect = searchParams.get("redirect");
       const safeRedirect =
         redirect?.startsWith("/") && !redirect.startsWith("//")

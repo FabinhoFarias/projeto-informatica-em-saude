@@ -1,5 +1,6 @@
 "use client";
 
+import { browserApi } from "@/app/api/browser-services";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -58,16 +59,7 @@ export function DashboardShell({
   const handleResume = () => setLoggedOut(false);
   const handleRoleChange = async (nextRole: Role) => {
     if (nextRole === role) return;
-    const response = await fetch("/api/auth/switch-role", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "same-origin",
-      body: JSON.stringify({ role: nextRole }),
-    });
-    const body = (await response.json()) as { error?: string };
-    if (!response.ok) {
-      throw new Error(body.error ?? "Não foi possível trocar de perfil.");
-    }
+    await browserApi.switchRole(nextRole);
 
     setRole(nextRole);
     setLoggedOut(false);
@@ -97,12 +89,14 @@ export function DashboardShell({
           onLogout={handleLogout}
         />
 
-        <main className="w-full px-3 pb-24 pt-4 sm:p-6 sm:pb-6">
+        <main className="w-full min-w-0 px-3 pb-24 pt-4 sm:px-6 sm:py-6 sm:pb-6">
           {loggedOut ? (
             <LoggedOutState onResume={handleResume} />
           ) : (
             <RoleProvider role={role}>
-              <RouteAccess>{children}</RouteAccess>
+              <RouteAccess>
+                <div className="w-full min-w-0">{children}</div>
+              </RouteAccess>
             </RoleProvider>
           )}
         </main>

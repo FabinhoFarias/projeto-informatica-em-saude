@@ -27,7 +27,7 @@ Os IDs existentes foram preservados. Requisitos novos usam IDs posteriores aos j
 
 **Cálculo:** Implementados ÷ total de RF e RNF × 100, arredondado. Parcial não recebe crédito percentual; requisitos condicionais continuam no denominador. Cenários T-xx e campos C-xx não são requisitos adicionais. A barra representa a entrega dos requisitos completos conforme seu escopo, não a quantidade de telas prontas, esforço investido, cobertura de testes ou percentual de homologação.
 
-**Revisão de status:** 08/12/2026, inspeção estática das páginas, API Express, casos de uso, repositórios, mocks e documentação. A API mockada e algumas escritas em memória existem, mas não há persistência de negócio em banco, identidade municipal real, integrações externas, operação offline ou motor de previsão validado. Como este documento mede o sistema integrado e operacional, esses fluxos simulados não recebem status Implementado; veja a avaliação da interface em [documento_de_requisitos_mock.md](documento_de_requisitos_mock.md) e a matriz da API em [integracao-front-pendencias.md](../app/api/docs/integracao-front-pendencias.md). A classificação é uma revisão estática, não substitui testes funcionais, validação municipal ou avaliação de segurança.
+**Revisão de status:** 08/12/2026, inspeção estática das páginas, API Express, casos de uso, repositórios, mocks e documentação. A API mockada e algumas escritas em memória existem, mas não há persistência de negócio em banco, identidade municipal real, integrações externas, operação offline ou motor de previsão validado. Como este documento mede o sistema integrado e operacional, esses fluxos simulados não recebem status Implementado; veja a avaliação da interface em [documento_de_requisitos_mock.md](documento_de_requisitos_mock.md) e a matriz da API em [integracao-front-pendencias.md](../api/docs/integracao-front-pendencias.md). A classificação é uma revisão estática, não substitui testes funcionais, validação municipal ou avaliação de segurança.
 
 <!-- requirements-progress:start -->
 
@@ -105,7 +105,7 @@ O aplicativo deve exibir a área e o planejamento aprovados para o ACE, incluind
 
 **Status:** ⏳ **Futuro**
 
-**Evidência e lacunas:** [Meu setor](../components/visitas/visits-workspace.tsx) e os [dados demonstrativos](../backend/infrastructure/mock-data/scenarios/visitas/demo-data.ts) apresentam imóveis, ficha resumida, mapa esquemático, filtros e estados simulados de visita/sincronização. A lista e os registros são fictícios e ficam apenas no estado do navegador; não há persistência, GPS, mapa geográfico real, autenticação/atribuição de setor ou integração com API/banco. Os critérios de aceite operacionais permanecem pendentes.
+**Evidência e lacunas:** [Meu setor](../components/visitas/visits-workspace.tsx) e os [dados demonstrativos](../api/database/mock/data/scenarios/visitas/demo-data.ts) apresentam imóveis, ficha resumida, mapa esquemático, filtros e estados simulados de visita/sincronização. A lista e os registros são fictícios e ficam apenas no estado do navegador; não há persistência, GPS, mapa geográfico real, autenticação/atribuição de setor ou integração com API/banco. Os critérios de aceite operacionais permanecem pendentes.
 
 **Entrada:** após autenticação, mostrar “Meu setor” com código/nome usado pelo município e contexto de ciclo. Se houver substituição ou mais de uma atribuição válida, permitir selecionar somente setores autorizados. Setor e área devem ter correspondência explícita na configuração municipal, sem presumir que sejam sempre a mesma divisão.
 
@@ -170,7 +170,7 @@ O sistema deve disponibilizar alertas territoriais autorizados e ações de camp
 
 **Status:** ⏳ **Futuro**
 
-**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e backend/ revisados; implementação e critérios de aceite permanecem pendentes.
+**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e api/backend/ revisados; implementação e critérios de aceite permanecem pendentes.
 
 O ACE deve registrar visitas a diferentes tipos de imóvel, resultados de acesso, depósitos inspecionados, tratamentos, orientações e, quando aplicável, amostras, conforme RF-018 a RF-029 e RF-031/032. Contagens são numéricas; suspeita visual e confirmação laboratorial são estados diferentes. O salvamento local deve funcionar sem conexão e sem exigir dados de moradores.
 
@@ -182,7 +182,7 @@ O ACE deve registrar visitas a diferentes tipos de imóvel, resultados de acesso
 
 **Status:** ⏳ **Futuro**
 
-**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e backend/ revisados; implementação e critérios de aceite permanecem pendentes.
+**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e api/backend/ revisados; implementação e critérios de aceite permanecem pendentes.
 
 - Iniciar a jornada com agente e território previamente selecionados; reaproveitar contexto de quarteirão/lado/rua entre registros e permitir correção explícita.
 - Registrar identificador da visita, autor, data da atividade, data do lançamento, modalidade, ciclo, imóvel local e resultado de acesso.
@@ -198,7 +198,7 @@ O ACE deve registrar visitas a diferentes tipos de imóvel, resultados de acesso
 
 **Status:** ⏳ **Futuro**
 
-**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e backend/ revisados; implementação e critérios de aceite permanecem pendentes.
+**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e api/backend/ revisados; implementação e critérios de aceite permanecem pendentes.
 
 - Registrar quantidades por categoria homologada (códigos mencionados: A1, A2, B, C, D1, D2, E), distinguindo encontrados/inspecionados, positivos quando aplicável e tratados segundo o formulário aprovado.
 - Catálogo deve conter descrição validada, versão e vigência. Falas sobre categorias, volumes e produtos têm ambiguidades; não converter a transcrição em dosagem ou prescrição.
@@ -212,7 +212,7 @@ O ACE deve registrar visitas a diferentes tipos de imóvel, resultados de acesso
 
 **Status:** ⏳ **Futuro**
 
-**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e backend/ revisados; implementação e critérios de aceite permanecem pendentes.
+**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e api/backend/ revisados; implementação e critérios de aceite permanecem pendentes.
 
 - Separar resultado da tentativa (inspecionado, fechado, recusa ou outro motivo homologado) da situação cadastral (ocupado, vago ou desconhecido).
 - Criar retorno vinculado à tentativa anterior, com data e resultado, preservando os dois eventos. Recuperação conta conforme regra oficial de competência, sem transformar retrospectivamente tentativa frustrada em inspeção.
@@ -225,7 +225,7 @@ O ACE deve registrar visitas a diferentes tipos de imóvel, resultados de acesso
 
 **Status:** ⏳ **Futuro**
 
-**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e backend/ revisados; implementação e critérios de aceite permanecem pendentes.
+**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e api/backend/ revisados; implementação e critérios de aceite permanecem pendentes.
 
 - Cadastro e ficha específicos, agenda de inspeção e agenda de tratamento distintas; histórico de inspeção, recipientes, amostras e intervenções quando aplicáveis.
 - Configurar periodicidades por município e vigência; o relato quinzenal/bimestral é referência local sujeita a confirmação.
@@ -235,7 +235,7 @@ O ACE deve registrar visitas a diferentes tipos de imóvel, resultados de acesso
 
 **Status:** ⏳ **Futuro**
 
-**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e backend/ revisados; implementação e critérios de aceite permanecem pendentes.
+**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e api/backend/ revisados; implementação e critérios de aceite permanecem pendentes.
 
 **Escopo:** capacidade planejada; ativação por município/modalidade e permissões, após validar protocolo e destinatários. Não é dependência da visita vetorial básica ou do primeiro fechamento diário.
 
@@ -249,7 +249,7 @@ O ACE deve registrar visitas a diferentes tipos de imóvel, resultados de acesso
 
 **Status:** ⏳ **Futuro**
 
-**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e backend/ revisados; implementação e critérios de aceite permanecem pendentes.
+**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e api/backend/ revisados; implementação e critérios de aceite permanecem pendentes.
 
 **Escopo:** capacidade planejada; ativação por município/modalidade e permissões, após validar protocolo e destinatários. Não é dependência da visita vetorial básica ou do primeiro fechamento diário.
 
@@ -263,7 +263,7 @@ O ACE deve registrar visitas a diferentes tipos de imóvel, resultados de acesso
 
 **Status:** ⏳ **Futuro**
 
-**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e backend/ revisados; implementação e critérios de aceite permanecem pendentes.
+**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e api/backend/ revisados; implementação e critérios de aceite permanecem pendentes.
 
 **Escopo:** capacidade planejada; ativação por município/modalidade e permissões, após validar protocolo e destinatários. Não é dependência da visita vetorial básica ou do primeiro fechamento diário.
 
@@ -495,7 +495,7 @@ Só exibir número de visitas ainda no dispositivo se o sistema de fato recebeu 
 
 **Status:** ⏳ **Futuro**
 
-**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e backend/ revisados; implementação e critérios de aceite permanecem pendentes.
+**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e api/backend/ revisados; implementação e critérios de aceite permanecem pendentes.
 
 O sistema deve mapear indicadores por bairro/distrito e suportar a hierarquia operacional município → área → quarteirão → lado → logradouro → imóvel. Geocodificação e vinculação podem ocorrer no ambiente operacional autorizado, local ou hospedado, com controle de acesso e finalidade conforme RNF-006; consultas a geocodificadores externos devem minimizar o endereço enviado e não incluir nome, diagnóstico ou composição familiar. Ausência de coordenadas não impede o registro territorial por código/endereço local.
 
@@ -505,7 +505,7 @@ O sistema deve mapear indicadores por bairro/distrito e suportar a hierarquia op
 
 **Status:** ⏳ **Futuro**
 
-**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e backend/ revisados; implementação e critérios de aceite permanecem pendentes.
+**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e api/backend/ revisados; implementação e critérios de aceite permanecem pendentes.
 
 - Manter códigos estáveis para área, quarteirão, lado e imóvel; código externo, tipo e situação cadastral, origem e data da atualização, quando disponíveis.
 - Suportar quarteirão com mais de quatro lados, imóvel sem número, múltiplos imóveis em um endereço, área sem mapa e alterações cadastrais sem apagar visitas anteriores.
@@ -520,7 +520,7 @@ O sistema deve mapear indicadores por bairro/distrito e suportar a hierarquia op
 
 **Status:** ⏳ **Futuro**
 
-**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e backend/ revisados; implementação e critérios de aceite permanecem pendentes.
+**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e api/backend/ revisados; implementação e critérios de aceite permanecem pendentes.
 
 - Configurar ciclo, datas, área, responsável, dias úteis, exceções e metas pactuadas. Distinguir visita de rotina, retorno/recuperação, levantamento amostral, ponto estratégico e ação de bloqueio autorizada.
 - Informar pendências por quarteirão e cobertura do ciclo; quarteirão trabalhado não é automaticamente concluído.
@@ -533,7 +533,7 @@ O sistema deve mapear indicadores por bairro/distrito e suportar a hierarquia op
 
 **Status:** ⏳ **Futuro**
 
-**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e backend/ revisados; implementação e critérios de aceite permanecem pendentes.
+**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e api/backend/ revisados; implementação e critérios de aceite permanecem pendentes.
 
 - Consolidar automaticamente registros por ACE, área, período, modalidade e tipo de imóvel; expor tentativas, inspeções, tratamentos, depósitos, recuperações e quarteirões trabalhados/concluídos conforme regras homologadas.
 - Distinguir quantidade de visitas, imóveis únicos, depósitos e tratamentos; não somar medidas de unidades diferentes nem contar reenvio como nova produção.
@@ -549,7 +549,7 @@ O sistema deve mapear indicadores por bairro/distrito e suportar a hierarquia op
 
 **Status:** ⏳ **Futuro**
 
-**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e backend/ revisados; implementação e critérios de aceite permanecem pendentes.
+**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e api/backend/ revisados; implementação e critérios de aceite permanecem pendentes.
 
 - Estados da produção: rascunho → entregue → em conferência → aprovada; devolvida retorna ao responsável com motivo. Documento emitido aponta versão aprovada.
 - ACE confere produção; coordenação aprova ou devolve; digitador mantém a transcrição de papel identificada. Registro entregue tem correção controlada, nunca exclusão silenciosa.
@@ -564,7 +564,7 @@ O sistema deve mapear indicadores por bairro/distrito e suportar a hierarquia op
 
 **Status:** ⏳ **Futuro**
 
-**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e backend/ revisados; implementação e critérios de aceite permanecem pendentes.
+**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e api/backend/ revisados; implementação e critérios de aceite permanecem pendentes.
 
 - Consolidar consumo registrado em tratamentos por produto, unidade, modalidade e período. Registrar correções sem alterar retroativamente registros aprovados.
 - Pedidos, entradas, saídas e saldo oficial pertencem ao sistema municipal/estadual citado, até confirmar seu nome e interface; módulo completo de estoque não faz parte do primeiro escopo.
@@ -574,7 +574,7 @@ O sistema deve mapear indicadores por bairro/distrito e suportar a hierarquia op
 
 **Status:** ⏳ **Futuro**
 
-**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e backend/ revisados; implementação e critérios de aceite permanecem pendentes.
+**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e api/backend/ revisados; implementação e critérios de aceite permanecem pendentes.
 
 **Escopo:** capacidade planejada; ativação por município/modalidade e permissões, após validar protocolo e destinatários. Não é dependência da visita vetorial básica ou do primeiro fechamento diário.
 
@@ -588,7 +588,7 @@ O sistema deve mapear indicadores por bairro/distrito e suportar a hierarquia op
 
 **Status:** ⏳ **Futuro**
 
-**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e backend/ revisados; implementação e critérios de aceite permanecem pendentes.
+**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e api/backend/ revisados; implementação e critérios de aceite permanecem pendentes.
 
 **Escopo:** capacidade planejada; ativação por município/modalidade e permissões, após validar protocolo e destinatários. Não é dependência da visita vetorial básica ou do primeiro fechamento diário.
 
@@ -626,7 +626,7 @@ diferenciar zero, desconhecido, não se aplica, não sincronizado e pendente de 
 
 **Status:** ⏳ **Futuro**
 
-**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e backend/ revisados; implementação e critérios de aceite permanecem pendentes.
+**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e api/backend/ revisados; implementação e critérios de aceite permanecem pendentes.
 
 - Permitir uso digital, transcrição de papel ou operação híbrida por equipe/período, com origem de cada lançamento e responsável pela digitação.
 - Identificar ficha, agente, data de atividade e competência; confrontar importação/transcrição com registros digitais existentes. Duplicata suspeita exige conferência, não soma automática.
@@ -655,7 +655,7 @@ diferenciar zero, desconhecido, não se aplica, não sincronizado e pendente de 
 
 **Status:** ⏳ **Futuro**
 
-**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e backend/ revisados; implementação e critérios de aceite permanecem pendentes.
+**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e api/backend/ revisados; implementação e critérios de aceite permanecem pendentes.
 
 - Gerar espelho/arquivo no leiaute aceito pelo destinatário após validação. Registrar destino, competência, responsável, versão, data e situação: preparado, encaminhado, aceito ou rejeitado; protocolo quando fornecido.
 - Sem API/importador homologado, entregar relatório para apoiar lançamento manual no sistema atual. Digitação remanescente deve ser explicitada na implantação.
@@ -665,7 +665,7 @@ diferenciar zero, desconhecido, não se aplica, não sincronizado e pendente de 
 
 **Status:** ⏳ **Futuro**
 
-**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e backend/ revisados; implementação e critérios de aceite permanecem pendentes.
+**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e api/backend/ revisados; implementação e critérios de aceite permanecem pendentes.
 
 **Escopo:** capacidade planejada; ativação por município/modalidade e permissões, após validar protocolo e destinatários. Não é dependência da visita vetorial básica ou do primeiro fechamento diário.
 
@@ -761,7 +761,7 @@ A solução deve interoperar com as bases de dados municipais e federais existen
 
 **Status:** ⏳ **Futuro**
 
-**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e backend/ revisados; implementação e critérios de aceite permanecem pendentes.
+**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e api/backend/ revisados; implementação e critérios de aceite permanecem pendentes.
 
 - Manter campanha, estratos, plano amostral, quarteirões selecionados, imóveis elegíveis, seleção executada e responsável pelo plano.
 - Aceitar plano gerado por ferramenta oficial externa; geração de sorteio própria depende de validação metodológica e não é requisito obrigatório do primeiro ciclo.
@@ -803,7 +803,7 @@ A plataforma deve gerar relatórios visuais consolidados com indicadores e temas
 
 **Status:** ⏳ **Futuro**
 
-**Evidência e lacunas:** [regra de recomendações](../backend/domain/priorizacao/recommendations.ts). recommendationsFor produz recomendações por risco demonstrativo; faltam análise real, decisões persistidas, encaminhamento e acompanhamento da equipe.
+**Evidência e lacunas:** [regra de recomendações](../api/backend/domain/priorizacao/recommendations.ts). recommendationsFor produz recomendações por risco demonstrativo; faltam análise real, decisões persistidas, encaminhamento e acompanhamento da equipe.
 
 O sistema deve traduzir o risco territorial em recomendações explicadas e datadas para revisão da coordenação. A decisão operacional e os parâmetros de intervenção pertencem ao responsável autorizado; a IA não prescreve dose de produto, não confirma foco laboratorial e não altera automaticamente ciclos ou atribuições.
 
@@ -821,7 +821,7 @@ O sistema deve permitir ao gestor simular o quantitativo de agentes (ACS/ACE) e 
 
 **Status:** ⏳ **Futuro**
 
-**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e backend/ revisados; implementação e critérios de aceite permanecem pendentes.
+**Evidência e lacunas:** Não foi identificado fluxo operacional completo ou protótipo específico deste requisito nos diretórios app/, components/ e api/backend/ revisados; implementação e critérios de aceite permanecem pendentes.
 
 **Responsável:** profissional gestor autorizado no município. Deve poder escolher um ou mais horários do dia para receber as predições e decidir se os dados serão apresentados diretamente à equipe/ACE ou somente à gestão para posterior comunicação.
 
@@ -884,7 +884,7 @@ O sistema deve aplicar correção estatística ao volume de notificações recen
 
 **Status:** ⏳ **Futuro**
 
-**Evidência e lacunas:** backend/infrastructure/mock-data/scenarios/territorios/demo-data.ts e components/vigilancia/overview-dashboard.tsx contêm valores e projeções ilustrativos; não foi identificado modelo preditivo executado ou validado.
+**Evidência e lacunas:** api/database/mock/data/scenarios/territorios/demo-data.ts e components/vigilancia/overview-dashboard.tsx contêm valores e projeções ilustrativos; não foi identificado modelo preditivo executado ou validado.
 
 O sistema deve gerar estimativas da probabilidade e magnitude de surtos epidêmicos com antecedência útil (de 2 a 4 semanas) separadamente por bairro/distrito.
 
@@ -892,7 +892,7 @@ O sistema deve gerar estimativas da probabilidade e magnitude de surtos epidêmi
 
 **Status:** ⏳ **Futuro**
 
-**Evidência e lacunas:** O atributo trigger em backend/infrastructure/mock-data/scenarios/territorios/demo-data.ts é estático; não foi identificado algoritmo de clusterização espacial.
+**Evidência e lacunas:** O atributo trigger em api/database/mock/data/scenarios/territorios/demo-data.ts é estático; não foi identificado algoritmo de clusterização espacial.
 
 O sistema deve executar algoritmos de clusterização espacial (ex.: DBSCAN, SaTScan) no histórico de dados do município para identificar bairros "gatilho" (áreas com reincidência histórica de início de epidemias).
 
@@ -1058,7 +1058,7 @@ O sistema deve adotar controle de acesso baseado em papéis (RBAC - _Role-Based 
 
 **Status:** ⏳ **Futuro**
 
-**Evidência e lacunas:** backend/infrastructure/mock-data/scenarios/territorios/demo-data.ts fixa um município demonstrativo; não há cadastro de clientes/prefeituras e unidades nem isolamento por cliente/unidade em API, banco ou armazenamento.
+**Evidência e lacunas:** api/database/mock/data/scenarios/territorios/demo-data.ts fixa um município demonstrativo; não há cadastro de clientes/prefeituras e unidades nem isolamento por cliente/unidade em API, banco ou armazenamento.
 
 A arquitetura deve suportar múltiplos clientes/prefeituras isolados e escaláveis. O tenant é identificado por `cliente_id`; a prefeitura é a organização cliente, e secretaria de saúde, educação, assistência social, departamentos e setores são unidades organizacionais vinculadas a ela. Município é referência geográfica (por exemplo, código IBGE) e não deve ser usado como identidade de autenticação/contrato ou única chave de isolamento.
 
