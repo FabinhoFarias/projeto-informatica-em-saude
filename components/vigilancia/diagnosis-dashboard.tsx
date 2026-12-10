@@ -43,33 +43,43 @@ function pointsFor(values: number[]) {
     .join(" ");
 }
 
-export function DiagnosisDashboard({
-  apiData,
-}: {
-  apiData?: unknown;
-}) {
+export function DiagnosisDashboard({ apiData }: { apiData?: unknown }) {
   const [sortKey, setSortKey] = useState<SortKey>("vectorFoci");
   const [ascending, setAscending] = useState(false);
   const [sensitivity, setSensitivity] = useState(60);
-  const response = apiData && typeof apiData === "object"
-    ? apiData as {
-        municipality?: MunicipalityConfiguration;
-        territories?: DiagnosisNeighborhood[];
-        weeklySeries?: { labels?: string[]; aps?: number[]; sinan?: number[] };
-        metrics?: { antecedenciaMediaDias?: number; atendimentosFebris7Dias?: number; notificacoesPendentes?: number };
-      }
-    : {};
+  const response =
+    apiData && typeof apiData === "object"
+      ? (apiData as {
+          municipality?: MunicipalityConfiguration;
+          territories?: DiagnosisNeighborhood[];
+          weeklySeries?: {
+            labels?: string[];
+            aps?: number[];
+            sinan?: number[];
+          };
+          metrics?: {
+            antecedenciaMediaDias?: number;
+            atendimentosFebris7Dias?: number;
+            notificacoesPendentes?: number;
+          };
+        })
+      : {};
   const activeNeighborhoods = useMemo(
-    () => Array.isArray(response.territories) ? response.territories : [],
+    () => (Array.isArray(response.territories) ? response.territories : []),
     [response.territories],
   );
-  const municipality = response.municipality ?? { name: "Prefeitura", state: "PE" };
+  const municipality = response.municipality ?? {
+    name: "Prefeitura",
+    state: "PE",
+  };
   const weekLabels = response.weeklySeries?.labels ?? [];
   const apsSeries = response.weeklySeries?.aps ?? [];
   const sinanSeries = response.weeklySeries?.sinan ?? [];
   const antecedencia = Number(response.metrics?.antecedenciaMediaDias ?? 0);
   const febris7Dias = Number(response.metrics?.atendimentosFebris7Dias ?? 0);
-  const pendingNotifications = Number(response.metrics?.notificacoesPendentes ?? 0);
+  const pendingNotifications = Number(
+    response.metrics?.notificacoesPendentes ?? 0,
+  );
 
   const sortedNeighborhoods = useMemo(
     () =>

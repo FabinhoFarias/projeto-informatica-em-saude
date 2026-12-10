@@ -23,11 +23,9 @@ export function positionInMap(
   bounds: MapBoundsDTO | null,
 ) {
   if (!bounds) return null;
-  const x =
-    (event.longitude - bounds.minLon) / (bounds.maxLon - bounds.minLon);
+  const x = (event.longitude - bounds.minLon) / (bounds.maxLon - bounds.minLon);
   const y =
-    1 -
-    (event.latitude - bounds.minLat) / (bounds.maxLat - bounds.minLat);
+    1 - (event.latitude - bounds.minLat) / (bounds.maxLat - bounds.minLat);
   if (
     !Number.isFinite(x) ||
     !Number.isFinite(y) ||
@@ -87,4 +85,3 @@ export function latestAgentPositions(
   }
   return [...latest.values()];
 }
-

@@ -1,4 +1,7 @@
-import type { MunicipalityConfiguration, Neighborhood } from "@/backend/domain/territorios/types";
+import type {
+  MunicipalityConfiguration,
+  Neighborhood,
+} from "@/backend/domain/territorios/types";
 
 export const municipality: MunicipalityConfiguration = {
   name: "Lagoa de Itaenga",

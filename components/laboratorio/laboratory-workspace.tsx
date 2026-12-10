@@ -25,8 +25,7 @@ export function LaboratoryWorkspace({
   initialSamples?: LaboratorySampleDTO[];
   primaryColor: string;
 }) {
-  const [samples, setSamples] =
-    useState<LaboratorySampleDTO[]>(initialSamples);
+  const [samples, setSamples] = useState<LaboratorySampleDTO[]>(initialSamples);
   const [selectedId, setSelectedId] = useState(samples[0]?.id ?? "");
   const [filter, setFilter] = useState<SampleFilter>("PENDENTES");
   const selected =

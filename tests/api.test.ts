@@ -947,7 +947,6 @@ describe("VIGIA+ API — segurança e contratos", () => {
       ["/v1/estoque/consumo", "array"],
       ["/v1/mapas/aces", "array"],
       ["/v1/priorizacao", "array"],
-      ["/v1/diagnostico", "array"],
       ["/v1/usuarios/aces", "array"],
     ] as const;
     const objects = [
@@ -960,6 +959,7 @@ describe("VIGIA+ API — segurança e contratos", () => {
       "/v1/relatorios/ciclo",
       "/v1/mapas",
       "/v1/ingestao",
+      "/v1/diagnostico",
     ];
     for (const [path, shape] of endpoints) {
       for (const [token, municipalityId] of [
@@ -1209,7 +1209,11 @@ describe("VIGIA+ API — segurança e contratos", () => {
         `imóveis devem apontar para ACEs de ${municipalityId}`,
       );
       assert.ok(
-        samples.data.every((row) => propertyIds.has(row.imovelId)),
+        samples.data.every((row) =>
+          propertyIds.has(
+            String((row.property as { id?: string } | undefined)?.id ?? ""),
+          ),
+        ),
         `amostras devem apontar para imóveis de ${municipalityId}`,
       );
       assert.ok(
@@ -1279,7 +1283,6 @@ describe("VIGIA+ API — segurança e contratos", () => {
       "/v1/fichas-manuais",
       "/v1/mapas/aces",
       "/v1/priorizacao",
-      "/v1/diagnostico",
     ];
     for (const path of collectionPaths) {
       const response = await request(path, {
@@ -1293,6 +1296,34 @@ describe("VIGIA+ API — segurança e contratos", () => {
         `${path} deve estar vazio para o tenant novo`,
       );
     }
+    const diagnosisResponse = await request("/v1/diagnostico", {
+      headers: { Authorization: `Bearer ${foreignToken}` },
+    });
+    assert.equal(diagnosisResponse.status, 200);
+    const diagnosisBody = (await diagnosisResponse.json()) as {
+      data: {
+        municipalityId: string;
+        territories: unknown[];
+        weeklySeries: { labels: string[]; aps: number[]; sinan: number[] };
+        metrics: {
+          antecedenciaMediaDias: number;
+          atendimentosFebris7Dias: number;
+          notificacoesPendentes: number;
+        };
+      };
+    };
+    assert.equal(diagnosisBody.data.municipalityId, "outra-prefeitura");
+    assert.deepEqual(diagnosisBody.data.territories, []);
+    assert.deepEqual(diagnosisBody.data.weeklySeries, {
+      labels: [],
+      aps: [],
+      sinan: [],
+    });
+    assert.deepEqual(diagnosisBody.data.metrics, {
+      antecedenciaMediaDias: 0,
+      atendimentosFebris7Dias: 0,
+      notificacoesPendentes: 0,
+    });
     for (const path of [
       "/v1/auth/me",
       "/v1/permissoes",
@@ -2009,5 +2040,4 @@ describe("VIGIA+ API — segurança e contratos", () => {
     const invalidDate = await request("/v1/relatorios/diario?data=2026-99-99");
     assert.equal(invalidDate.status, 400);
   });
-
 });

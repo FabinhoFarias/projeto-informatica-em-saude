@@ -10,7 +10,9 @@ import type { HotspotSnapshotDTO } from "@/app/api/contracts";
 const hasGoogleMapsKey = Boolean(process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY);
 
 export function MapsWorkspace({ apiData: _apiData }: { apiData?: unknown }) {
-  const apiHotspots = (_apiData as { hotspots?: HotspotSnapshotDTO } | undefined)?.hotspots;
+  const apiHotspots = (
+    _apiData as { hotspots?: HotspotSnapshotDTO } | undefined
+  )?.hotspots;
   const apiProperties = Array.isArray(
     (_apiData as { properties?: unknown[] } | undefined)?.properties,
   )

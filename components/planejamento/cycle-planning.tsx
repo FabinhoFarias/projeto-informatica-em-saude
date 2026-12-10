@@ -4,18 +4,43 @@ import { useState } from "react";
 import { PageHeading, Panel } from "@/components/plataforma/dashboard-ui";
 
 export function CyclePlanning({ apiData }: { apiData?: unknown }) {
-  const data = apiData && typeof apiData === "object" ? apiData as {
-    cycles?: Array<{ id: string; nome: string; status: string; inicio?: string; fim?: string; atividades?: string[] }>;
-    territories?: Array<{ id: string; name?: string; nome?: string }>;
-    actions?: Array<{ id?: string; nome?: string; name?: string; atividade?: string; activity?: string; territories?: string[]; territoryIds?: string[]; bairroId?: string }>;
-    activityCatalog?: string[];
-    municipality?: string;
-  } : {};
-  const options = Array.isArray(data.activityCatalog) ? data.activityCatalog : [];
+  const data =
+    apiData && typeof apiData === "object"
+      ? (apiData as {
+          cycles?: Array<{
+            id: string;
+            nome: string;
+            status: string;
+            inicio?: string;
+            fim?: string;
+            atividades?: string[];
+          }>;
+          territories?: Array<{ id: string; name?: string; nome?: string }>;
+          actions?: Array<{
+            id?: string;
+            nome?: string;
+            name?: string;
+            atividade?: string;
+            activity?: string;
+            territories?: string[];
+            territoryIds?: string[];
+            bairroId?: string;
+          }>;
+          activityCatalog?: string[];
+          municipality?: string;
+        })
+      : {};
+  const options = Array.isArray(data.activityCatalog)
+    ? data.activityCatalog
+    : [];
   const apiCycles = Array.isArray(data.cycles) ? data.cycles : [];
-  const currentCycle = apiCycles.find((cycle) => cycle.status === "ATIVO") ?? apiCycles[0];
+  const currentCycle =
+    apiCycles.find((cycle) => cycle.status === "ATIVO") ?? apiCycles[0];
   const municipalityName = data.municipality ?? "Prefeitura";
-  const mappedTerritories = (data.territories ?? []).map((item) => ({ id: item.id, name: item.name ?? item.nome ?? item.id }));
+  const mappedTerritories = (data.territories ?? []).map((item) => ({
+    id: item.id,
+    name: item.name ?? item.nome ?? item.id,
+  }));
   const [name, setName] = useState(currentCycle?.nome ?? "");
   const [start, setStart] = useState(currentCycle?.inicio ?? "");
   const [end, setEnd] = useState(currentCycle?.fim ?? "");
@@ -26,11 +51,17 @@ export function CyclePlanning({ apiData }: { apiData?: unknown }) {
   const [actionTerritories, setActionTerritories] = useState<string[]>([]);
   const [actions, setActions] = useState<
     Array<{ name: string; activity: string; territories: string[] }>
-  >((data.actions ?? []).map((action) => ({
-    name: action.nome ?? action.name ?? "Ação do ciclo",
-    activity: action.atividade ?? action.activity ?? "Atividade não informada",
-    territories: action.territories ?? action.territoryIds ?? (action.bairroId ? [action.bairroId] : []),
-  })));
+  >(
+    (data.actions ?? []).map((action) => ({
+      name: action.nome ?? action.name ?? "Ação do ciclo",
+      activity:
+        action.atividade ?? action.activity ?? "Atividade não informada",
+      territories:
+        action.territories ??
+        action.territoryIds ??
+        (action.bairroId ? [action.bairroId] : []),
+    })),
+  );
   const toggle = (activity: string) =>
     setActivities((current) =>
       current.includes(activity)

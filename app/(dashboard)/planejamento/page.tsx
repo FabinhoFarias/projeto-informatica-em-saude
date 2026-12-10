@@ -11,7 +11,13 @@ export default async function PlanejamentoPage() {
     activityCatalog?: string[];
   };
   const cycleId = Array.isArray(cycles)
-    ? String((cycles.find((cycle) => (cycle as { status?: string }).status === "ATIVO") as { id?: string } | undefined)?.id ?? "")
+    ? String(
+        (
+          cycles.find(
+            (cycle) => (cycle as { status?: string }).status === "ATIVO",
+          ) as { id?: string } | undefined
+        )?.id ?? "",
+      )
     : "";
   const actions = cycleId ? await apiServices.cycleActions(cycleId) : [];
   return (

@@ -188,7 +188,11 @@ function SchematicMap({
   );
 }
 
-export function HotspotWorkspace({ apiData }: { apiData?: HotspotSnapshotDTO }) {
+export function HotspotWorkspace({
+  apiData,
+}: {
+  apiData?: HotspotSnapshotDTO;
+}) {
   const initialEvents = apiData?.events ?? [];
   const mapBounds = apiData?.mapBounds ?? null;
   const [events, setEvents] = useState<AgentLocationEvent[]>(initialEvents);
@@ -370,7 +374,8 @@ export function HotspotWorkspace({ apiData }: { apiData?: HotspotSnapshotDTO }) 
             </h2>
             <p className="mt-2 text-sm leading-6 text-slate-600">
               Teste a visualização com um CSV autorizado. O conteúdo importado
-              substitui temporariamente os registros recebidos da API nesta tela.
+              substitui temporariamente os registros recebidos da API nesta
+              tela.
             </p>
             <label className="mt-4 flex min-h-11 cursor-pointer items-center justify-center border border-slate-300 px-4 text-sm font-semibold text-slate-800 hover:bg-slate-50">
               Selecionar CSV

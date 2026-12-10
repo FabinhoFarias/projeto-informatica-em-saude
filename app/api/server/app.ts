@@ -64,7 +64,10 @@ function isValidDateOnly(value: string) {
   );
 }
 
-function mockPropertyMapPosition(value: string | number, municipalityId: string) {
+function mockPropertyMapPosition(
+  value: string | number,
+  municipalityId: string,
+) {
   const number = Number(String(value).replace(/\D/g, "")) || 1;
   const recife = municipalityId === "recife";
   return {
@@ -118,8 +121,9 @@ export function createApi(
   app.use(requestContext);
   const listProperties = new ListPropertiesUseCase(repository);
   const getProperty = new GetPropertyUseCase(repository);
-  const getOperationalReportSnapshot =
-    new GetOperationalReportSnapshotUseCase(reportRepository);
+  const getOperationalReportSnapshot = new GetOperationalReportSnapshotUseCase(
+    reportRepository,
+  );
 
   const allowedOrigins = new Set(
     (process.env.API_ALLOWED_ORIGINS ?? "http://localhost:3000")
@@ -598,6 +602,7 @@ export function createApi(
 
     return {
       id: sample.id,
+      municipalityId: sample.municipalityId,
       code: String(sample.codigo ?? sample.id),
       status: normalizedStatus,
       property: {
@@ -615,8 +620,9 @@ export function createApi(
       ),
       tubeCount: Math.max(1, Number(form.quantidadeTubitos ?? 1)),
       sourceDeposit:
-        Object.entries(deposits).find(([, amount]) => Number(amount) > 0)?.[0] ??
-        "A1",
+        Object.entries(deposits).find(
+          ([, amount]) => Number(amount) > 0,
+        )?.[0] ?? "A1",
       receivedAt: sample.recebidaEm ?? null,
       receivedBy: sample.recebidaPor ?? null,
       analysisStartedAt: sample.analiseIniciadaEm ?? null,
@@ -770,17 +776,72 @@ export function createApi(
         (item) => item.municipalityId === municipalityId,
       );
       const moduleCatalog = [
-        ["painel", "Visão geral", "/painel", "Indicadores operacionais municipais."],
-        ["campo", "Operação de campo", "/visitas", "Imóveis, visitas, retornos e produção dos ACEs."],
-        ["digitacao", "Digitação e relatórios", "/digitacao-relatorios", "Transcrição de fichas e consolidados."],
-        ["mapas", "Mapas operacionais", "/mapas", "Camadas territoriais, imóveis e posições."],
-        ["hotspots", "Hotspots", "/mapas", "Concentração espacial de eventos de campo."],
-        ["laboratorio", "Laboratório", "/laboratorio", "Amostras, recebimento e resultados."],
-        ["priorizacao", "Priorização territorial", "/priorizacao-territorial", "Critérios territoriais para revisão."],
-        ["diagnostico", "Diagnóstico situacional", "/diagnostico", "Indicadores municipais agregados."],
-        ["ingestao", "Ingestão de dados", "/ingestao", "Importação de arquivos autorizados."],
-        ["simulacao", "Simulação e projeto piloto", "/simulacao", "Cenários de capacidade operacional."],
-        ["usuarios", "Gestão de usuários", "/usuarios", "Perfis e vínculos de profissionais."],
+        [
+          "painel",
+          "Visão geral",
+          "/painel",
+          "Indicadores operacionais municipais.",
+        ],
+        [
+          "campo",
+          "Operação de campo",
+          "/visitas",
+          "Imóveis, visitas, retornos e produção dos ACEs.",
+        ],
+        [
+          "digitacao",
+          "Digitação e relatórios",
+          "/digitacao-relatorios",
+          "Transcrição de fichas e consolidados.",
+        ],
+        [
+          "mapas",
+          "Mapas operacionais",
+          "/mapas",
+          "Camadas territoriais, imóveis e posições.",
+        ],
+        [
+          "hotspots",
+          "Hotspots",
+          "/mapas",
+          "Concentração espacial de eventos de campo.",
+        ],
+        [
+          "laboratorio",
+          "Laboratório",
+          "/laboratorio",
+          "Amostras, recebimento e resultados.",
+        ],
+        [
+          "priorizacao",
+          "Priorização territorial",
+          "/priorizacao-territorial",
+          "Critérios territoriais para revisão.",
+        ],
+        [
+          "diagnostico",
+          "Diagnóstico situacional",
+          "/diagnostico",
+          "Indicadores municipais agregados.",
+        ],
+        [
+          "ingestao",
+          "Ingestão de dados",
+          "/ingestao",
+          "Importação de arquivos autorizados.",
+        ],
+        [
+          "simulacao",
+          "Simulação e projeto piloto",
+          "/simulacao",
+          "Cenários de capacidade operacional.",
+        ],
+        [
+          "usuarios",
+          "Gestão de usuários",
+          "/usuarios",
+          "Perfis e vínculos de profissionais.",
+        ],
       ].map(([id, label, route, description]) => ({
         id,
         label,
@@ -803,7 +864,8 @@ export function createApi(
         id: unit.id,
         name: unit.nome,
       }));
-      const ibgeCode = municipalityId === "lagoa-de-itaenga" ? "2608503" : "2611606";
+      const ibgeCode =
+        municipalityId === "lagoa-de-itaenga" ? "2608503" : "2611606";
       response.json({
         data: {
           municipalityId,
@@ -855,8 +917,7 @@ export function createApi(
           ...territory,
           name: territory.nome,
           city: municipalityName(request.user!.municipalityId),
-          district:
-            territory.zona === "Rural" ? "Área Rural" : "Área Urbana",
+          district: territory.zona === "Rural" ? "Área Rural" : "Área Urbana",
           density: territory.population ? territory.population : 0,
         })),
       }),
@@ -2140,7 +2201,9 @@ export function createApi(
       const municipalityId = request.user!.municipalityId;
       const allowedAceIds = new Set(
         mockApiData.usuarios
-          .filter((user) => userInScope(request, user) && user.funcao === "CAMPO")
+          .filter(
+            (user) => userInScope(request, user) && user.funcao === "CAMPO",
+          )
           .map((user) => user.id),
       );
       const events = mockLocationEvents.filter(
@@ -2184,7 +2247,11 @@ export function createApi(
       const municipalityId = request.user!.municipalityId;
       const territories = await scopedTerritories(request);
       const properties = await getScopedProperties(request);
-      const snapshot = await operationalSnapshot(municipalityId, undefined, request);
+      const snapshot = await operationalSnapshot(
+        municipalityId,
+        undefined,
+        request,
+      );
       const data = territories.map((territory) => {
         const territoryProperties = properties.filter(
           (property) => property.neighborhood === territory.nome,
@@ -2196,12 +2263,19 @@ export function createApi(
         );
         return {
           id: territory.id,
+          municipalityId,
           nome: territory.nome,
           distrito: territory.zona === "Rural" ? "Área Rural" : "Área Urbana",
           notificacoesRecentes: Number(territory.suspectedCases ?? 0),
-          notificacoesAnteriores: Math.max(0, Number(territory.suspectedCases ?? 0) - 6),
+          notificacoesAnteriores: Math.max(
+            0,
+            Number(territory.suspectedCases ?? 0) - 6,
+          ),
           focosInformados: Number(territory.vectorFoci ?? 0),
-          imoveisPendentes: Math.max(0, territoryProperties.length - territoryVisits.length),
+          imoveisPendentes: Math.max(
+            0,
+            territoryProperties.length - territoryVisits.length,
+          ),
           imoveisTotal: territoryProperties.length,
           origem: "MOCK_API",
         };
@@ -2232,20 +2306,40 @@ export function createApi(
       }));
       return response.json({
         data: {
+          municipalityId,
           municipality: {
             name: municipalityName(municipalityId),
             state: "PE",
           },
           territories: data,
           weeklySeries: {
-            labels: ["SE 31", "SE 32", "SE 33", "SE 34", "SE 35", "SE 36", "SE 37", "SE 38", "SE 39", "SE 40", "SE 41", "SE 42"],
-            aps: [27, 29, 34, 31, 40, 47, 61, 70, 76, 89, 92, 104],
-            sinan: [18, 20, 21, 24, 25, 30, 36, 43, 48, 57, 63, 72],
+            labels: territories.length
+              ? [
+                  "SE 31",
+                  "SE 32",
+                  "SE 33",
+                  "SE 34",
+                  "SE 35",
+                  "SE 36",
+                  "SE 37",
+                  "SE 38",
+                  "SE 39",
+                  "SE 40",
+                  "SE 41",
+                  "SE 42",
+                ]
+              : [],
+            aps: territories.length
+              ? [27, 29, 34, 31, 40, 47, 61, 70, 76, 89, 92, 104]
+              : [],
+            sinan: territories.length
+              ? [18, 20, 21, 24, 25, 30, 36, 43, 48, 57, 63, 72]
+              : [],
           },
           metrics: {
-            antecedenciaMediaDias: 18,
-            atendimentosFebris7Dias: 38,
-            notificacoesPendentes: 6,
+            antecedenciaMediaDias: territories.length ? 18 : 0,
+            atendimentosFebris7Dias: territories.length ? 38 : 0,
+            notificacoesPendentes: territories.length ? 6 : 0,
           },
           origem: "MOCK_API",
         },
@@ -2295,7 +2389,10 @@ export function createApi(
       response.setHeader("X-Page-Size", String(limit));
       return response.json({
         data: pageItems.map((property) => {
-          const mapPosition = mockPropertyMapPosition(property.number, request.user!.municipalityId);
+          const mapPosition = mockPropertyMapPosition(
+            property.number,
+            request.user!.municipalityId,
+          );
           return {
             ...property,
             numero: property.number,
@@ -2354,7 +2451,10 @@ export function createApi(
       ) {
         return response.status(404).json({ error: "Imóvel não encontrado" });
       }
-      const mapPosition = mockPropertyMapPosition(property.number, request.user!.municipalityId);
+      const mapPosition = mockPropertyMapPosition(
+        property.number,
+        request.user!.municipalityId,
+      );
       return response.json({
         data: {
           ...property,

@@ -2,14 +2,6 @@ import crypto from "node:crypto";
 import type { NextFunction, Request, RequestHandler, Response } from "express";
 import { z } from "zod";
 
-declare global {
-  namespace Express {
-    interface Locals {
-      requestId?: string;
-    }
-  }
-}
-
 export const requestContext: RequestHandler = (request, response, next) => {
   const supplied = request.header("x-request-id") ?? "";
   const requestId = /^[A-Za-z0-9._:-]{1,100}$/.test(supplied)
@@ -99,6 +91,7 @@ export function apiErrorHandler(
   response: Response,
   _next: NextFunction,
 ) {
+  void _next;
   const status =
     typeof error === "object" && error !== null && "status" in error
       ? Number((error as { status?: unknown }).status)

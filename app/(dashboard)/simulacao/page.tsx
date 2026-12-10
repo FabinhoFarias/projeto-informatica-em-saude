@@ -8,6 +8,22 @@ export default async function SimulationPage() {
   const coverage = await apiServices.dashboard();
   const users = await apiServices.users();
   const stock = await apiServices.stock();
-  const municipality = await apiServices.municipalConfiguration() as { municipio: string; state: string };
-  return <SimulationDashboard apiData={{ territories, coverage, users, stock, municipality: { name: municipality.municipio, state: municipality.state } }} />;
+  const municipality = (await apiServices.municipalConfiguration()) as {
+    municipio: string;
+    state: string;
+  };
+  return (
+    <SimulationDashboard
+      apiData={{
+        territories,
+        coverage,
+        users,
+        stock,
+        municipality: {
+          name: municipality.municipio,
+          state: municipality.state,
+        },
+      }}
+    />
+  );
 }

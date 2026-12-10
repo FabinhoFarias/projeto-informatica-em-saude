@@ -1,70 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# VIGIA+
 
-## Getting Started
+Plataforma web de apoio à vigilância e ao controle de arboviroses. O projeto inclui uma interface para equipes municipais e uma API versionada em `/v1`. Atualmente, os dados operacionais da API são demonstrativos e armazenados em memória; não há banco de dados conectado.
 
-First, run the development server:
+## Começar localmente
+
+Instale as dependências, configure as variáveis locais a partir do exemplo e inicie o ambiente:
 
 ```bash
+npm install
+cp .env.example .env
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+O comando de desenvolvimento inicia a aplicação web, a API e o visualizador do DER. Os endereços locais são:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Web: <http://localhost:3000>
+- API: <http://localhost:4000>
+- DER: <http://localhost:4173/modelo_editor.html>
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Configure `API_JWT_SECRET` e, para habilitar o login demonstrativo, `SENHA_DEMO` no `.env`. Consulte [a documentação da API](app/api/docs/README.md) para as demais variáveis, autenticação, permissões e endpoints.
 
-## Learn More
+## Organização do código
 
-To learn more about Next.js, take a look at the following resources:
+| Diretório                 | Responsabilidade                                                                               |
+| ------------------------- | ---------------------------------------------------------------------------------------------- |
+| `app/`                    | Rotas do Next.js, páginas, chamadas server-side à API e BFF de autenticação.                   |
+| `components/`             | Componentes de interface agrupados por área funcional, como visitas, laboratório e vigilância. |
+| `backend/domain/`         | Conceitos e regras centrais do domínio, independentes da interface e dos dados mockados.       |
+| `backend/application/`    | Casos de uso e portas que definem as operações e dependências necessárias.                     |
+| `backend/infrastructure/` | Adaptadores, repositórios em memória e dados demonstrativos usados pela API.                   |
+| `app/api/server/`         | Composição do Express, rotas, autenticação, autorização e middlewares da API.                  |
+| `api/`                    | Ponto de entrada que publica a API Express como função Node na Vercel.                         |
+| `docs/`                   | Requisitos, arquitetura, entrevistas, análises e materiais do projeto.                         |
+| `tests/`                  | Testes automatizados de API e regras selecionadas.                                             |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Arquitetura em resumo
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+A aplicação segue uma separação inspirada em **Clean Architecture e DDD**. As páginas do Next consultam a API por meio de `app/api/services.ts`; os componentes recebem dados e exibem a interface. A API Express valida a requisição, autentica e autoriza o acesso, e encaminha operações para a camada de aplicação. Os casos de uso dependem de contratos do domínio; a infraestrutura fornece os adaptadores mockados.
 
-## Deploy on Vercel
+```text
+Navegador → páginas Next.js → serviços server-side do Next → API Express
+                                                        ↓
+                                      aplicação → domínio/portas
+                                                        ↓
+                                      infraestrutura mockada
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Essa divisão permite substituir os repositórios em memória por adaptadores de banco no futuro, preservando os contratos e os casos de uso. A persistência real, o schema Prisma e o PostgreSQL ainda não foram integrados.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-
-## Scripts de integração
-
-Os atalhos estão no `package.json`. `dev` usa `dotenv-cli` para carregar `.env.local`; `lint` usa ESLint porque `next lint` foi removido no Next.js instalado.
-
-O build atual continua em `npm run build`. A cadeia com Prisma e atualização de progresso está em `npm run build:integrations` até existirem o schema, a dependência Prisma e `scripts/update-progress.js`. O `postinstall` só executa `prisma generate` quando `prisma/schema.prisma` existe.
-
-Python/Uvicorn, Streamlit, Prisma, configuração financeira e testes da aplicação possuem atalhos preparados; seus módulos, arquivos e dependências ainda precisam ser implementados. Não executar os comandos de migração/push de banco antes de configurar o destino correto. Os atalhos Git só executam quando chamados explicitamente.
-
-## Fonte única de requisitos
-
-Consulte [docs/documento_de_requisitos.md](docs/documento_de_requisitos.md) para todo o escopo por papéis, campos, fluxos, regras, fontes do e-Visit@ e critérios de aceite. Os antigos arquivos de análise e especificação apenas redirecionam para esse documento.
-
-## Demonstração acadêmica do Marco 2
-
-Abra `/priorizacao-territorial` após `npm run dev` para demonstrar o fluxo de sinal territorial, explicação da regra e decisão da coordenação. O [roteiro do Marco 2](docs/marco2MvpSadc.md) separa entregas atuais, dados fictícios e tarefas restantes da apresentação. Não use os resultados exibidos no protótipo para decisões reais de saúde.
-
-A organização do front por contextos funcionais está descrita em [docs/arquitetura/frontDDD.md](docs/arquitetura/frontDDD.md).
-
-## VIGIA+: página inicial e mapa operacional
-
-A página pública está em `/`. A demonstração interna começa em `/painel`, e o mapa de concentração fica em `/hotspots`. O mapa usa uma representação esquemática e dados fictícios; a camada **Atividade ACE** conta posições registradas e a camada **Focos** conta eventos informados como foco. Nenhuma das duas, isoladamente, é uma estimativa validada de risco de dengue.
-
-Em `/hotspots`, é possível carregar localmente um CSV de até 2 MB e 5.000 registros com `agente_id,latitude,longitude,data_hora,tipo`, onde `tipo` é `posicao` ou `foco`. Use identificadores pseudônimos. O processamento ocorre no navegador, sem envio ao servidor. O recorte visual aceita apenas coordenadas aproximadas do Recife; linhas inválidas ou fora do recorte são ignoradas. O mapa não representa ruas ou limites oficiais. Para uso real, serão necessários base cartográfica validada, governança das posições dos agentes e integração com registros de campo autorizados.
-
-## Progresso dos requisitos
-
-Cada RF/RNF em `docs/documento_de_requisitos.md` tem um campo `Status` e uma justificativa em `Evidência e lacunas`. Após revisão manual, execute:
+## Comandos úteis
 
 ```bash
-npm run progress
+npm run build        # build de produção e atualização do progresso dos requisitos
+npm run test          # testes automatizados
+npm run lint          # análise estática
+npm run typecheck     # checagem TypeScript
+npm run format:check  # verifica formatação
 ```
 
-A barra e os totais são atualizados no próprio documento. Apenas requisitos com status Implementado entram no numerador; referências repetidas, legenda e exemplos de código não são contados. O comando não consulta o serviço da imagem nem avalia automaticamente o código. Para verificar o cálculo: `node --test scripts/update-progress.test.js`.
+Para entender o estado e os contratos da API, comece por [app/api/docs/README.md](app/api/docs/README.md). O documento de integração do front registra o uso dos endpoints por rota em [app/api/docs/integracao-front-pendencias.md](app/api/docs/integracao-front-pendencias.md).

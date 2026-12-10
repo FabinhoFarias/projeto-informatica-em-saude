@@ -1,7 +1,7 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { FormEvent, Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   getRoleHomeRoute,
   roleLabels,
@@ -10,18 +10,22 @@ import {
 } from "@/app/shared/identidade/permissions";
 
 export default function LoginPage() {
+  return (
+    <Suspense fallback={<main className="min-h-screen bg-slate-100" />}>
+      <LoginForm />
+    </Suspense>
+  );
+}
+
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState<Role>("GESTOR");
+  const [role, setRole] = useState<Role>(() =>
+    searchParams.get("redirect") === "/simulacao" ? "ADMIN" : "GESTOR",
+  );
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    const redirect = new URLSearchParams(window.location.search).get(
-      "redirect",
-    );
-    if (redirect === "/simulacao") setRole("ADMIN");
-  }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -44,9 +48,7 @@ export default function LoginPage() {
       if (!response.ok || !body.data?.user?.id) {
         throw new Error(body.error ?? "Não foi possível entrar na plataforma.");
       }
-      const redirect = new URLSearchParams(window.location.search).get(
-        "redirect",
-      );
+      const redirect = searchParams.get("redirect");
       const safeRedirect =
         redirect?.startsWith("/") && !redirect.startsWith("//")
           ? redirect
