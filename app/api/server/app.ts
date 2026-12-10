@@ -602,6 +602,7 @@ export function createApi(
 
     return {
       id: sample.id,
+      municipalityId: sample.municipalityId,
       code: String(sample.codigo ?? sample.id),
       status: normalizedStatus,
       property: {
@@ -2262,6 +2263,7 @@ export function createApi(
         );
         return {
           id: territory.id,
+          municipalityId,
           nome: territory.nome,
           distrito: territory.zona === "Rural" ? "Área Rural" : "Área Urbana",
           notificacoesRecentes: Number(territory.suspectedCases ?? 0),
@@ -2304,33 +2306,40 @@ export function createApi(
       }));
       return response.json({
         data: {
+          municipalityId,
           municipality: {
             name: municipalityName(municipalityId),
             state: "PE",
           },
           territories: data,
           weeklySeries: {
-            labels: [
-              "SE 31",
-              "SE 32",
-              "SE 33",
-              "SE 34",
-              "SE 35",
-              "SE 36",
-              "SE 37",
-              "SE 38",
-              "SE 39",
-              "SE 40",
-              "SE 41",
-              "SE 42",
-            ],
-            aps: [27, 29, 34, 31, 40, 47, 61, 70, 76, 89, 92, 104],
-            sinan: [18, 20, 21, 24, 25, 30, 36, 43, 48, 57, 63, 72],
+            labels: territories.length
+              ? [
+                  "SE 31",
+                  "SE 32",
+                  "SE 33",
+                  "SE 34",
+                  "SE 35",
+                  "SE 36",
+                  "SE 37",
+                  "SE 38",
+                  "SE 39",
+                  "SE 40",
+                  "SE 41",
+                  "SE 42",
+                ]
+              : [],
+            aps: territories.length
+              ? [27, 29, 34, 31, 40, 47, 61, 70, 76, 89, 92, 104]
+              : [],
+            sinan: territories.length
+              ? [18, 20, 21, 24, 25, 30, 36, 43, 48, 57, 63, 72]
+              : [],
           },
           metrics: {
-            antecedenciaMediaDias: 18,
-            atendimentosFebris7Dias: 38,
-            notificacoesPendentes: 6,
+            antecedenciaMediaDias: territories.length ? 18 : 0,
+            atendimentosFebris7Dias: territories.length ? 38 : 0,
+            notificacoesPendentes: territories.length ? 6 : 0,
           },
           origem: "MOCK_API",
         },
