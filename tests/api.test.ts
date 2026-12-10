@@ -2009,5 +2009,4 @@ describe("VIGIA+ API — segurança e contratos", () => {
     const invalidDate = await request("/v1/relatorios/diario?data=2026-99-99");
     assert.equal(invalidDate.status, 400);
   });
-
 });

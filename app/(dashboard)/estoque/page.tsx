@@ -11,7 +11,11 @@ export default async function InventoryPage() {
   ]);
   return (
     <InventoryWorkspace
-      apiData={{ stock: Array.isArray(stock) ? stock : [], movements, consumption }}
+      apiData={{
+        stock: Array.isArray(stock) ? stock : [],
+        movements,
+        consumption,
+      }}
     />
   );
 }

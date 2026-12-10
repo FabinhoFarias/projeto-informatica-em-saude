@@ -93,7 +93,9 @@ export function TerritorialPrioritization({
         />
       </div>
 
-      <TerritoryHousesPanel apiData={{ territories: demoTerritories, properties }} />
+      <TerritoryHousesPanel
+        apiData={{ territories: demoTerritories, properties }}
+      />
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
         <section

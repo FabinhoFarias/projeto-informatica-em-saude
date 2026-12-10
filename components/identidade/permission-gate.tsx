@@ -1,7 +1,10 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { hasPermission, type Permission } from "@/app/shared/identidade/permissions";
+import {
+  hasPermission,
+  type Permission,
+} from "@/app/shared/identidade/permissions";
 import { useRole } from "@/components/identidade/rbac-context";
 
 export function PermissionGate({

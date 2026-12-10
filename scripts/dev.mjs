@@ -119,13 +119,17 @@ for (const service of services) {
   forwardOutput(service, service.child.stdout, process.stdout);
   forwardOutput(service, service.child.stderr, process.stderr);
   service.child.on("error", (error) => {
-    process.stderr.write(`${label(service)} Falha ao iniciar: ${error.message}\n`);
+    process.stderr.write(
+      `${label(service)} Falha ao iniciar: ${error.message}\n`,
+    );
     stop(1);
   });
   service.child.on("exit", (code, signal) => {
     if (!stopping && code !== 0) {
       const reason = signal ?? `código ${code}`;
-      process.stderr.write(`${label(service)} Encerrou inesperadamente (${reason}).\n`);
+      process.stderr.write(
+        `${label(service)} Encerrou inesperadamente (${reason}).\n`,
+      );
       stop(code ?? 1);
     }
   });

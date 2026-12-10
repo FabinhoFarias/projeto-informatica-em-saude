@@ -111,9 +111,8 @@ export const recifeUsers: UserAccountRecord[] = [
   },
 ];
 
-export const recifePrioritization: TerritoryPrioritizationInput[] = recifeNeighborhoods
-  .slice(0, 4)
-  .map((territory) => ({
+export const recifePrioritization: TerritoryPrioritizationInput[] =
+  recifeNeighborhoods.slice(0, 4).map((territory) => ({
     id: territory.id,
     nome: territory.name,
     distrito: territory.district,

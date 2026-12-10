@@ -6,12 +6,12 @@ import {
   PageHeading,
   Panel,
 } from "@/components/plataforma/dashboard-ui";
-import { roleLabels, roles, type Role } from "@/app/shared/identidade/permissions";
-import type {
-  AccountStatus,
-  UserAccount,
-  UserForm,
-} from "@/app/api/contracts";
+import {
+  roleLabels,
+  roles,
+  type Role,
+} from "@/app/shared/identidade/permissions";
+import type { AccountStatus, UserAccount, UserForm } from "@/app/api/contracts";
 import {
   operationalFunctions,
   type OperationalFunction,

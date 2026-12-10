@@ -4,7 +4,10 @@ import { apiServerFetch } from "@/app/api/client";
 
 export const instant = false;
 
-type ApiTerritory = Omit<ManagerDashboardData["neighborhoods"][number], "name"> & {
+type ApiTerritory = Omit<
+  ManagerDashboardData["neighborhoods"][number],
+  "name"
+> & {
   name?: string;
   nome?: string;
   zona?: string;
@@ -50,9 +53,8 @@ export default async function OverviewPage({
   const blocks = await apiServerFetch<ApiBlock[]>(
     `/v1/quarteiroes${cycleQuery}`,
   );
-  const neighborhoodCatalog = await apiServerFetch<ApiTerritory[]>(
-    "/v1/territorios",
-  );
+  const neighborhoodCatalog =
+    await apiServerFetch<ApiTerritory[]>("/v1/territorios");
   const configuration = await apiServerFetch<{
     municipio: string;
     state: string;
@@ -63,17 +65,14 @@ export default async function OverviewPage({
   const visits = await apiServerFetch<Array<Record<string, unknown>>>(
     `/v1/visitas${cycleQuery}`,
   );
-  const synchronizations = await apiServerFetch<Array<Record<string, unknown>>>(
-    "/v1/sincronizacao",
-  );
+  const synchronizations =
+    await apiServerFetch<Array<Record<string, unknown>>>("/v1/sincronizacao");
   const returns = await apiServerFetch<Array<Record<string, unknown>>>(
     `/v1/retornos${cycleQuery}`,
   );
 
   const uniqueVisitedPropertyIds = new Set(
-    visits
-      .map((visit) => String(visit.imovelId ?? ""))
-      .filter(Boolean),
+    visits.map((visit) => String(visit.imovelId ?? "")).filter(Boolean),
   );
   const statusCounts = visits.reduce<ManagerDashboardData["statusCounts"]>(
     (counts, visit) => {
@@ -102,14 +101,16 @@ export default async function OverviewPage({
     );
   }
 
-  const territoryRows: ManagerDashboardData["territories"] = territories.map((territory) => ({
-    id: territory.id,
-    name: territory.name ?? territory.nome ?? territory.id,
-    district: territory.district ?? territory.zona,
-    properties: Number(territory.atribuidos ?? 0),
-    visited: Number(territory.visitados ?? 0),
-    cobertura: Number(territory.cobertura ?? 0),
-  }));
+  const territoryRows: ManagerDashboardData["territories"] = territories.map(
+    (territory) => ({
+      id: territory.id,
+      name: territory.name ?? territory.nome ?? territory.id,
+      district: territory.district ?? territory.zona,
+      properties: Number(territory.atribuidos ?? 0),
+      visited: Number(territory.visitados ?? 0),
+      cobertura: Number(territory.cobertura ?? 0),
+    }),
+  );
   const neighborhoods: ManagerDashboardData["neighborhoods"] =
     neighborhoodCatalog.map((territory) => {
       return {

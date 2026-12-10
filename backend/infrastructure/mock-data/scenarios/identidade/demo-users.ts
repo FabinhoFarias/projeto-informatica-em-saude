@@ -1,4 +1,7 @@
-import { mappedTerritories, municipality } from "@/backend/infrastructure/mock-data/scenarios/territorios/demo-data";
+import {
+  mappedTerritories,
+  municipality,
+} from "@/backend/infrastructure/mock-data/scenarios/territorios/demo-data";
 import type { UserAccountRecord } from "@/backend/domain/identity/user";
 
 export const initialUsers: UserAccountRecord[] = [

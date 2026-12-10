@@ -4,6 +4,13 @@ import type { LaboratorySampleDTO } from "@/app/api/contracts";
 
 export default async function LaboratoryPage() {
   const samples = await apiServerFetch<LaboratorySampleDTO[]>("/v1/amostras");
-  const configuration = await apiServerFetch<{ branding?: { primaryColor?: string } }>("/v1/configuracao-municipal");
-  return <LaboratoryWorkspace initialSamples={samples} primaryColor={configuration.branding?.primaryColor ?? "#006b4f"} />;
+  const configuration = await apiServerFetch<{
+    branding?: { primaryColor?: string };
+  }>("/v1/configuracao-municipal");
+  return (
+    <LaboratoryWorkspace
+      initialSamples={samples}
+      primaryColor={configuration.branding?.primaryColor ?? "#006b4f"}
+    />
+  );
 }

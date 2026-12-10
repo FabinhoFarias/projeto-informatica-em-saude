@@ -25,11 +25,16 @@ test("a regra didática só prioriza aumento combinado com foco ou pendência", 
     evaluateTerritoryPriority(demoTerritories[0]).nivel,
     "Revisão prioritária",
   );
-  assert.equal(evaluateTerritoryPriority(demoTerritories[1]).nivel, "Acompanhar");
+  assert.equal(
+    evaluateTerritoryPriority(demoTerritories[1]).nivel,
+    "Acompanhar",
+  );
   assert.equal(evaluateTerritoryPriority(demoTerritories[3]).nivel, "Rotina");
   assert.equal(
-    evaluateTerritoryPriority({ ...demoTerritories[0], notificacoesAnteriores: 0 })
-      .nivel,
+    evaluateTerritoryPriority({
+      ...demoTerritories[0],
+      notificacoesAnteriores: 0,
+    }).nivel,
     "Acompanhar",
   );
 });

@@ -6,7 +6,10 @@
  * deste arquivo representa endereço ou pessoa real.
  */
 import { initialUsers } from "@/backend/infrastructure/mock-data/scenarios/identidade/demo-users";
-import { demoHeaders, demoRows } from "@/backend/infrastructure/mock-data/scenarios/ingestao/demo-data";
+import {
+  demoHeaders,
+  demoRows,
+} from "@/backend/infrastructure/mock-data/scenarios/ingestao/demo-data";
 import { demoTerritories } from "@/backend/infrastructure/mock-data/scenarios/priorizacao/demo-data";
 import { sectorPropertiesDemo } from "@/backend/infrastructure/mock-data/scenarios/visitas/demo-data";
 import { casasTerritoriaisDemo } from "@/backend/infrastructure/mock-data/scenarios/territorios/casas-demo";

@@ -51,9 +51,7 @@ export class MockOperationalReportRepository
       ) as OperationalReportSnapshot["returns"];
 
     return {
-      properties: properties.filter((property) =>
-        propertyIds.has(property.id),
-      ),
+      properties: properties.filter((property) => propertyIds.has(property.id)),
       visits,
       returns,
     };
