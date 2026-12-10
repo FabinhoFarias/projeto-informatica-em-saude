@@ -13,8 +13,8 @@ const entities = [...source.matchAll(/^entity "([^"]+)" as (\w+) \{\n(.*?)^\}/gm
     .map((a) => ({ name: a[1], id: a[2], type: a[3], key: Boolean(a[4]) })) }));
 const relationships = [...source.matchAll(/^relationship "([^"]+)" as (\w+) \{\n\}/gm)]
   .map((m) => ({ label: m[1], id: m[2] }));
-const edges = [...source.matchAll(/^(REL_\d+) -\((\d+,(?:\d+|N))\)- (\w+)$/gm)]
-  .map((m) => ({ relation: m[1], cardinality: m[2].replace('N', 'n'), entity: m[3] }));
+const edges = [...source.matchAll(/^(REL_\d+) -(1|N)- (\w+)$/gm)]
+  .map((m) => ({ relation: m[1], cardinality: m[2], entity: m[3] }));
 const ids = new Set(entities.map((e) => e.id));
 if (ids.size !== entities.length || !entities.length) throw new Error('Entidades ausentes ou duplicadas.');
 if (edges.length !== relationships.length * 2 || edges.some((e) => !ids.has(e.entity))) throw new Error('Relacionamento inválido.');
@@ -43,10 +43,11 @@ for (const e of entities) {
 for (const r of relationships) {
   const pair = edges.filter((e) => e.relation === r.id);
   if (pair.length !== 2) throw new Error(`Cardinalidade incompleta: ${r.id}`);
+  const ratio = (cardinality) => cardinality;
   dot.push(`${r.id} [shape=diamond, label=${quote(r.label)}, margin="0.03,0.02"];`);
   // Em Chen, a cardinalidade fica junto ao vértice do losango.
-  dot.push(`${pair[0].entity} -- ${r.id} [headlabel=${quote(`(${pair[0].cardinality})`)}];`);
-  dot.push(`${r.id} -- ${pair[1].entity} [taillabel=${quote(`(${pair[1].cardinality})`)}];`);
+  dot.push(`${pair[0].entity} -- ${r.id} [headlabel=${quote(ratio(pair[0].cardinality))}, labeldistance=0.7, labelangle=0];`);
+  dot.push(`${r.id} -- ${pair[1].entity} [taillabel=${quote(ratio(pair[1].cardinality))}, labeldistance=0.7, labelangle=0];`);
 }
 dot.push('}');
 const svg = viz.renderString(dot.join('\n'), { format: 'svg', engine: 'dot' });
@@ -138,5 +139,4 @@ header{grid-column:1/-1;padding:14px 18px;border-bottom:1px solid #dbe1e8;displa
 aside{border-right:1px solid #dbe1e8;display:flex;flex-direction:column;padding:12px;min-height:0;gap:10px}input{font:inherit;padding:10px;border:1px solid #94a3b8;width:100%}label{font-weight:bold}#results,#related{overflow:auto;display:flex;flex-direction:column;gap:4px}#results button,#related button{text-align:left;font-size:12px;overflow-wrap:anywhere}#count,#selected{font-size:12px;color:#475569;overflow-wrap:anywhere}#show-related{width:100%;text-align:left;font-size:12px;font-weight:bold}#related{max-height:240px}.related-item{background:#f8fafc}#canvas{overflow:hidden;min-width:0;min-height:0}#canvas svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab}g.selected polygon{fill:#dbeafe;stroke:#1d4ed8;stroke-width:3}#canvas svg:active{cursor:grabbing}a{color:#1d4ed8}
 @media(max-width:700px){body{grid-template-columns:190px 1fr}h1{font-size:16px}header{padding:10px}aside{padding:8px}.controls{margin-left:0}}
 </style></head><body><header><h1>Denguinhos — banco consolidado</h1><p>${entities.length} entidades · ${entities.reduce((n, e) => n + e.attributes.length, 0)} atributos · ${relationships.length} relacionamentos<br>Retângulo: entidade · losango: relação · elipse: atributo · tipo pendente: A_DEFINIR</p><div class="controls"><button id="in" aria-label="Aumentar zoom">+</button><button id="out" aria-label="Diminuir zoom">−</button><button id="fit">Ver tudo</button></div></header><aside><label for="search">Buscar entidade</label><input id="search" placeholder="Ex.: visita, cliente, amostra" autocomplete="off"><div id="count"></div><div id="selected" role="status">Selecione uma entidade para ampliar. Arraste para mover o desenho.</div><button id="show-related" type="button" hidden>Ver entidades relacionadas</button><div id="related" hidden></div><div id="results"></div></aside><main id="canvas" aria-label="Diagrama completo do banco">${svg.slice(svg.indexOf('<svg'))}</main><script>${viewerScript}</script></body></html>`;
-writeFileSync(resolve(root, 'modelo_completo.html'), viewer);
-console.log('Visualizador autocontido com busca, zoom e pan exportado.');
+console.log('SVG exportado. Use docs/arquitetura/banco/modelo_editor.html para editar e visualizar o PUML.');

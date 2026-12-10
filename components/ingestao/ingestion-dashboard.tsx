@@ -3,16 +3,24 @@
 import { useRef, useState } from "react";
 import { readSheet } from "read-excel-file/browser";
 import { PageHeading, Panel } from "@/components/plataforma/dashboard-ui";
-import { parseCsv, resolveNeighborhood } from "@/lib/ingestao/processor";
-import type { ImportResult } from "@/lib/ingestao/types";
+import { parseCsv, resolveNeighborhood } from "@/app/shared/ingestao/processor";
+import type { ImportResult } from "@/app/shared/ingestao/types";
 
 export function IngestionDashboard({
-  apiData: _apiData,
+  apiData,
 }: {
-  apiData?: unknown;
+  apiData: {
+    municipalityId: string;
+    municipalityName: string;
+    sources: string[];
+    territories: Array<{ id: string; name: string }>;
+    status: string;
+  };
 }) {
+  const sources = apiData.sources;
+  const territories = apiData.territories;
   const inputRef = useRef<HTMLInputElement>(null);
-  const [source, setSource] = useState("e-SUS PEC");
+  const [source, setSource] = useState(sources[0] ?? "");
   const [file, setFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -86,7 +94,10 @@ export function IngestionDashboard({
           return;
         }
         if (locationIndex >= 0 && row[locationIndex]) {
-          const officialName = resolveNeighborhood(row[locationIndex]);
+          const officialName = resolveNeighborhood(
+            row[locationIndex],
+            territories,
+          );
           if (officialName !== row[locationIndex]) {
             row[locationIndex] = officialName;
             correctedLocations += 1;
@@ -134,7 +145,7 @@ export function IngestionDashboard({
   return (
     <div>
       <PageHeading
-        eyebrow="Prefeitura de Lagoa de Itaenga · Entrada de dados"
+        eyebrow={`${apiData.municipalityName} · Entrada de dados`}
         title="Ingestão de dados"
         description="Importe planilhas de e-SUS APS, SINAN ou SIM e confira o esquema e a qualidade dos registros antes da consolidação."
       />
@@ -157,9 +168,9 @@ export function IngestionDashboard({
               onChange={(event) => setSource(event.target.value)}
               className="mb-5 min-h-11 w-full border border-slate-200 bg-white px-3 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
             >
-              <option>e-SUS PEC</option>
-              <option>SINAN</option>
-              <option>SIM</option>
+              {sources.map((item) => (
+                <option key={item}>{item}</option>
+              ))}
             </select>
 
             <input

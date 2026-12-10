@@ -4,151 +4,146 @@ import { apiServerFetch } from "@/app/api/client";
 
 export const instant = false;
 
+type ApiTerritory = Omit<ManagerDashboardData["neighborhoods"][number], "name"> & {
+  name?: string;
+  nome?: string;
+  zona?: string;
+};
+type ApiCoverageTerritory = ManagerDashboardData["territories"][number] & {
+  nome?: string;
+  zona?: string;
+  atribuidos?: number;
+  visitados?: number;
+  pendentes?: number;
+};
+type ApiAce = ManagerDashboardData["aces"][number] & {
+  atribuidos?: number;
+  visitados?: number;
+  pendentes?: number;
+};
+type ApiBlock = ManagerDashboardData["blocks"][number];
+
 export default async function OverviewPage({
   searchParams,
 }: {
   searchParams: Promise<{ cicloId?: string }>;
 }) {
   const query = await searchParams;
-  const cicloId = query.cicloId ?? "ciclo-2026-6";
-  // Em desenvolvimento, consultas sequenciais evitam picos de CPU/memória no Mac.
-  const coverage = await apiServerFetch<ManagerDashboardData["coverage"]>(
-    `/v1/cobertura?cicloId=${cicloId}`,
-  );
-  const territories = await apiServerFetch<ManagerDashboardData["territories"]>(
-    `/v1/cobertura/territorios?cicloId=${cicloId}`,
-  );
-  const aces = await apiServerFetch<ManagerDashboardData["aces"]>(
-    `/v1/cobertura/aces?cicloId=${cicloId}`,
-  );
-  const blocks =
-    await apiServerFetch<ManagerDashboardData["blocks"]>("/v1/quarteiroes");
-  const properties = await apiServerFetch<Array<Record<string, unknown>>>(
-    "/v1/imoveis?limit=2000",
-  );
-  const neighborhoods =
-    await apiServerFetch<ManagerDashboardData["neighborhoods"]>(
-      "/v1/territorios",
-    );
-  const dailyReport = await apiServerFetch<Record<string, unknown>>(
-    `/v1/relatorios/diario?cicloId=${cicloId}`,
-  );
-  const visits = await apiServerFetch<Array<Record<string, unknown>>>(
-    `/v1/visitas?cicloId=${cicloId}`,
-  );
-  const synchronizations =
-    await apiServerFetch<Array<Record<string, unknown>>>("/v1/sincronizacao");
-  const assignments =
-    await apiServerFetch<Array<Record<string, unknown>>>("/v1/atribuicoes");
   const cycles = await apiServerFetch<Array<Record<string, unknown>>>(
     "/v1/planejamento/ciclos",
   );
-  const returns = await apiServerFetch<Array<Record<string, unknown>>>(
-    `/v1/retornos?cicloId=${cicloId}`,
+  const activeCycle = cycles.find((cycle) => cycle.status === "ATIVO");
+  const cicloId = query.cicloId ?? String(activeCycle?.id ?? "");
+  const cycleQuery = cicloId ? `?cicloId=${encodeURIComponent(cicloId)}` : "";
+
+  // Cada indicador vem do endpoint agregado; o painel não baixa a lista inteira
+  // de imóveis para recalcular totais incompletos no servidor do Next.
+  const coverage = await apiServerFetch<ManagerDashboardData["coverage"]>(
+    `/v1/cobertura${cycleQuery}`,
   );
-  const aceHistories: Record<string, Record<string, unknown>> = {};
-  for (const ace of aces) {
-    aceHistories[ace.id] = await apiServerFetch<Record<string, unknown>>(
-      `/v1/usuarios/aces/${ace.id}/historico?cicloId=${cicloId}`,
-    );
-  }
-  const normalizedProperties = properties
-    .filter((property) => property.assignedAceId)
-    .map((property) => ({
-      id: String(property.id ?? property.codigoLocal ?? ""),
-      neighborhood: String(property.territorioId ?? ""),
-      quarteirao: String(property.quarteirao ?? ""),
-      lastVisitStatus: (() => {
-        const visit = visits.find(
-          (item) => String(item.imovelId ?? "") === String(property.id ?? ""),
-        );
-        return visit ? String(visit.acesso ?? "REALIZADO") : undefined;
-      })(),
-    }));
-  const propertiesByTerritory = new Map<string, typeof normalizedProperties>();
-  const statusCounts = normalizedProperties.reduce(
-    (counts, property) => {
-      const status = String(property.lastVisitStatus ?? "SEM_VISITA");
-      if (status === "REALIZADO") counts.realizado += 1;
-      else if (status === "RECUSA") counts.recusa += 1;
-      else if (status === "FECHADO") counts.fechado += 1;
-      else counts.semVisita += 1;
+  const territories = await apiServerFetch<ApiCoverageTerritory[]>(
+    `/v1/cobertura/territorios${cycleQuery}`,
+  );
+  const aces = await apiServerFetch<ApiAce[]>(
+    `/v1/cobertura/aces${cycleQuery}`,
+  );
+  const blocks = await apiServerFetch<ApiBlock[]>(
+    `/v1/quarteiroes${cycleQuery}`,
+  );
+  const neighborhoodCatalog = await apiServerFetch<ApiTerritory[]>(
+    "/v1/territorios",
+  );
+  const configuration = await apiServerFetch<{
+    municipio: string;
+    state: string;
+  }>("/v1/configuracao-municipal");
+  const dailyReport = await apiServerFetch<Record<string, unknown>>(
+    `/v1/relatorios/diario${cycleQuery}`,
+  );
+  const visits = await apiServerFetch<Array<Record<string, unknown>>>(
+    `/v1/visitas${cycleQuery}`,
+  );
+  const synchronizations = await apiServerFetch<Array<Record<string, unknown>>>(
+    "/v1/sincronizacao",
+  );
+  const returns = await apiServerFetch<Array<Record<string, unknown>>>(
+    `/v1/retornos${cycleQuery}`,
+  );
+
+  const uniqueVisitedPropertyIds = new Set(
+    visits
+      .map((visit) => String(visit.imovelId ?? ""))
+      .filter(Boolean),
+  );
+  const statusCounts = visits.reduce<ManagerDashboardData["statusCounts"]>(
+    (counts, visit) => {
+      const access = String(visit.acesso ?? "");
+      if (access === "REALIZADO") counts.realizado += 1;
+      else if (access === "RECUSA") counts.recusa += 1;
+      else if (access === "FECHADO") counts.fechado += 1;
       return counts;
     },
-    { realizado: 0, recusa: 0, fechado: 0, semVisita: 0 },
-  );
-  normalizedProperties.forEach((property) => {
-    const key = property.neighborhood.toLocaleLowerCase("pt-BR");
-    const current = propertiesByTerritory.get(key) ?? [];
-    current.push(property);
-    propertiesByTerritory.set(key, current);
-  });
-  const territoryRows = territories.map((territory) => {
-    const territoryName = String(
-      territory.name ?? (territory as { nome?: string }).nome ?? territory.id,
-    );
-    const territoryProperties =
-      propertiesByTerritory.get(territoryName.toLocaleLowerCase("pt-BR")) ?? [];
-    return {
-      ...territory,
-      name: String(
-        territory.name ?? (territory as { nome?: string }).nome ?? territory.id,
+    {
+      realizado: 0,
+      recusa: 0,
+      fechado: 0,
+      semVisita: Math.max(
+        0,
+        Number(coverage.atribuidos ?? 0) - uniqueVisitedPropertyIds.size,
       ),
-      district: String(territory.district ?? "Área Urbana"),
-      properties: territoryProperties.length,
-      visited: territoryProperties.filter(
-        (property) => property.lastVisitStatus,
-      ).length,
-    };
-  });
-  const aceRows = aces.map((ace) => {
-    const assignedBlocks = new Set(
-      assignments
-        .filter(
-          (assignment) =>
-            String(assignment.aceId ?? assignment.usuarioId ?? "") === ace.id,
-        )
-        .map((assignment) =>
-          String(assignment.quarteirao ?? assignment.block ?? ""),
-        ),
+      retornos: returns.length,
+    },
+  );
+
+  const aceHistories: ManagerDashboardData["aceHistories"] = {};
+  for (const ace of aces) {
+    aceHistories[ace.id] = await apiServerFetch<Record<string, unknown>>(
+      `/v1/usuarios/aces/${ace.id}/historico${cycleQuery}`,
     );
-    const assigned = assignedBlocks.size
-      ? normalizedProperties.filter((property) =>
-          assignedBlocks.has(String(property.quarteirao)),
-        ).length
-      : Number((ace as { atribuidos?: number }).atribuidos ?? 0);
-    const visitedByAce = visits.filter(
-      (visit) => String(visit.aceId ?? visit.autorId ?? "") === ace.id,
-    ).length;
-    const assignedFromApi = Number(
-      (ace as { atribuidos?: number }).atribuidos ?? assigned,
-    );
-    const visitedFromApi = Number(
-      (ace as { visitados?: number }).visitados ?? visitedByAce,
-    );
-    return {
-      ...ace,
-      assigned: assignedFromApi,
-      visited: visitedFromApi,
-      pending: Math.max(0, assignedFromApi - visitedFromApi),
-      cobertura: assignedFromApi
-        ? Math.round((visitedFromApi / assignedFromApi) * 100)
-        : ace.cobertura,
-    };
-  });
+  }
+
+  const territoryRows: ManagerDashboardData["territories"] = territories.map((territory) => ({
+    id: territory.id,
+    name: territory.name ?? territory.nome ?? territory.id,
+    district: territory.district ?? territory.zona,
+    properties: Number(territory.atribuidos ?? 0),
+    visited: Number(territory.visitados ?? 0),
+    cobertura: Number(territory.cobertura ?? 0),
+  }));
+  const neighborhoods: ManagerDashboardData["neighborhoods"] =
+    neighborhoodCatalog.map((territory) => {
+      return {
+        id: territory.id,
+        name: territory.name ?? territory.nome ?? territory.id,
+        district: territory.zona ?? territory.district ?? "",
+        population: Number(territory.population ?? 0),
+        suspectedCases: Number(territory.suspectedCases ?? 0),
+        forecastCases: Number(territory.forecastCases ?? 0),
+        ratePer100k: Number(territory.ratePer100k ?? 0),
+        incidenceProbability: Number(territory.incidenceProbability ?? 0),
+        risk: territory.risk,
+        vectorFoci: Number(territory.vectorFoci ?? 0),
+        apsCases: Number(territory.apsCases ?? 0),
+        apsStatus: territory.apsStatus ?? "",
+      };
+    });
   const apiData: ManagerDashboardData = {
     coverage,
     territories: territoryRows,
-    aces: aceRows,
+    aces: aces.map((ace) => ({
+      ...ace,
+      assigned: Number(ace.atribuidos ?? 0),
+      visited: Number(ace.visitados ?? 0),
+      pending: Number(ace.pendentes ?? 0),
+    })),
     blocks,
     propertiesTotal: Number(coverage.atribuidos ?? 0),
     municipality: {
-      name: "Lagoa de Itaenga",
-      state: "PE",
-      prefeitura: "Prefeitura de Lagoa de Itaenga",
+      name: configuration.municipio,
+      state: configuration.state,
+      prefeitura: `Prefeitura de ${configuration.municipio}`,
     },
     neighborhoods,
-    properties: normalizedProperties,
     dailyReport: {
       dates: Array.isArray(dailyReport.datasDisponiveis)
         ? dailyReport.datasDisponiveis.map(String)
@@ -162,11 +157,11 @@ export default async function OverviewPage({
       },
     },
     fieldSummary: {
-      assigned: normalizedProperties.length,
+      assigned: Number(coverage.atribuidos ?? 0),
       received: synchronizations.length,
       pending: Number(coverage.pendentes ?? 0),
     },
-    statusCounts: { ...statusCounts, retornos: returns.length },
+    statusCounts,
     cycleId: cicloId,
     cycles: cycles.map((cycle) => ({
       id: String(cycle.id ?? ""),
@@ -175,5 +170,6 @@ export default async function OverviewPage({
     })),
     aceHistories,
   };
+
   return <OverviewDashboard managerData={apiData} />;
 }

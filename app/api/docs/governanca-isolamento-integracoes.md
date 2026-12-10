@@ -6,6 +6,15 @@ Este documento define os cuidados necessários para evoluir a API como uma caixa
 
 ## Estado atual
 
+**Revisado em 07/12/2026.** O isolamento municipal, por secretaria e por
+unidade foi implementado nos mocks e coberto por testes HTTP. Todo endpoint
+protegido está sob `/v1/:municipalityId`; o middleware responde `404` se o
+segmento divergir do município do JWT. O JWT contém as secretarias e unidades
+concedidas à identidade. Imóveis, territórios, usuários, visitas e os dados
+derivados são filtrados pelo contexto. A suíte cobre Lagoa de Itaenga, Recife,
+um terceiro tenant vazio, uma conta de gestor limitada a uma unidade e uma
+secretaria de Obras sem acesso aos dados da Saúde.
+
 A API possui uma base de autenticação e autorização:
 
 - Express com TypeScript;
@@ -13,28 +22,81 @@ A API possui uma base de autenticação e autorização:
 - JWT com assinatura, expiração, emissor e audiência;
 - perfis e permissões por rota;
 - CORS, Helmet e rate limit;
-- contexto inicial de usuário com `municipalityId`;
-- repositórios e casos de uso preparados para injeção de dependência.
+- contexto autenticado com `municipalityId`, `secretariaIds` e `unidadeIds`;
+- porta `IdentityProvider` com adaptador de demonstração sem banco;
+- tokens web, mobile e integração com tipo de cliente, escopos, validade e `jti`;
+- escopos de integração fixados no cadastro server-side, não no payload do cliente;
+- logs estruturados de acesso, com referência pseudonimizada do ator;
+- repositórios e casos de uso de imóveis que exigem o município explicitamente;
+- rotas protegidas com prefixo municipal validado contra o JWT.
 
-O isolamento de dados ainda é parcial. Os dados são mockados em memória e várias rotas retornam estruturas globais sem filtrar município, organização, secretaria ou unidade.
+### Sessão do navegador e chamadas API
+
+O navegador autentica pelo BFF Next (`/api/auth/login`): o JWT vai somente em
+cookie `HttpOnly`, `SameSite=Lax` e `Secure` em produção. O JSON e o
+`localStorage` não recebem o token. A sessão não é criada automaticamente em
+renderização server-side: sem cookie, `apiServerFetch` falha fechado. As
+respostas da API e as chamadas autenticadas não usam cache compartilhado.
+Endpoints não são secretos: chamadas feitas pelo navegador podem ser vistas no
+DevTools. O BFF mantém a URL do servidor fora do bundle; as páginas atuais
+consultam os domínios no lado servidor do Next.
+
+O login web passa pelo BFF e valida `Origin`. Mobile recebe Bearer curto; cliente
+servidor usa `client_credentials`. CORS só regula navegadores. Todos os clientes
+precisam autenticar e passar por autorização e escopo em cada chamada.
+
+O limite de cinco falhas por IP em 15 minutos aplica bloqueio progressivo de
+15, 30, 60 minutos e assim por diante, até 24 horas, quando ciclos de abuso se
+repetem. O evento `identity_rate_limited` é registrado no logger de auditoria.
+O limite usa `LoginAttemptStore`. O adaptador presente é em memória e só protege uma instância. A porta aceita um store compartilhado,
+mas ele ainda não foi ligado; antes de autenticação real em produção, injetar e
+testar Redis ou proteção equivalente na borda. Revogação de JWT também é local
+ao processo e requer persistência compartilhada para efeito imediato em várias
+instâncias.
+
+Os mocks têm dados apenas para Lagoa de Itaenga e Recife. Essa lista limita os
+dados de demonstração, mas não o contrato da API: qualquer prefeitura vinculada
+por um provedor de identidade confiável pode usar as mesmas rotas. Se ainda não
+houver registros para ela, as consultas retornam coleções vazias. Os escopos de
+secretaria e unidade hoje são fixtures de teste e serão substituídos por
+vínculos persistentes e concessões administrativas quando o banco e a
+identidade de produção forem conectados.
 
 ## Riscos identificados
 
-### Município não aplicado em todas as consultas
+### Identidade municipal de produção ainda não conectada
 
-O token contém `municipalityId`, mas as rotas de usuários, territórios, quarteirões, cobertura, relatórios, mapas, estoque e saneamento ainda podem retornar dados globais.
+O login atual é demonstrativo. `MockIdentityProvider` usa senha compartilhada e
+papel escolhido no login, portanto não autentica usuários reais. A porta
+`IdentityProvider` permite trocar a implementação por OIDC/IdP confiável; esse
+provedor deve resolver a prefeitura a partir de vínculo administrativo, nunca
+de uma escolha livre do cliente.
 
-### Operações de escrita aceitam contexto do cliente
+### Validação de payload e auditoria persistente pendentes
+
+O usuário e o município das gravações são derivados do JWT; referências a
+imóvel, ciclo, ACE, visita e amostra são verificadas no escopo municipal.
+Ainda falta padronizar a validação de payload de todos os POSTs e enviar os
+eventos de auditoria estruturados para um repositório durável com retenção,
+controle de acesso e monitoramento antes de operar com dados reais.
 
 Rotas como `POST /v1/visitas` e `POST /v1/atribuicoes` não devem confiar em `aceId`, `municipalityId`, `autorId`, `status` ou `origem enviados pelo front-end.
 
-### Relatórios utilizam snapshot amplo
+### Materializar os escopos no banco antes de dados reais
 
-Os relatórios devem ser filtrados por município, unidade, ciclo, ACE e escopo do usuário. Um ACE deve visualizar apenas seus próprios registros.
+Os mocks já vinculam usuários, imóveis, territórios e produtos a secretarias e
+unidades. Ao migrar, o banco precisa persistir esses vínculos e as concessões
+do gestor. As consultas devem manter os filtros compostos e receber também
+RLS, FKs compostas e testes com dois municípios, duas secretarias e duas
+unidades. Não se deve converter automaticamente os arrays do JWT em acesso
+amplo: a sessão precisa ser revogada ou atualizada quando a concessão mudar.
 
-### Autorização por recurso não está centralizada
+### Revisar cada endpoint novo contra a política central de escopo
 
-Algumas rotas verificam atribuição territorial, mas a regra ainda depende de cada handler lembrar de aplicá-la.
+O mock usa verificações comuns de recurso e aplica-as nos handlers existentes.
+Cada rota nova ainda precisa de teste de permissão e escopo, especialmente para
+novas entidades filhas, exportações e agregações. Não retornar dados só porque
+o usuário tem a permissão nominal do domínio.
 
 ## Modelo obrigatório de contexto
 
@@ -45,9 +107,8 @@ type RequestContext = {
   userId: string;
   role: ApiRole;
   municipalityId: string;
-  organizationId?: string;
-  secretariaId?: string;
-  unidadeId?: string;
+  secretariaIds: string[];
+  unidadeIds: string[];
   permissions: ApiPermission[];
 };
 ```
@@ -67,8 +128,8 @@ Preferir:
 ```ts
 repository.list({
   municipalityId: context.municipalityId,
-  organizationId: context.organizationId,
-  unidadeId: context.unidadeId,
+  secretariaIds: context.secretariaIds,
+  unidadeIds: context.unidadeIds,
 });
 ```
 
@@ -117,9 +178,7 @@ Aplicar sempre:
 reportsService.generate({
   municipalityId: context.municipalityId,
   unidadeId: context.unidadeId,
-  aceId: context.role === "AGENTE_CAMPO"
-    ? context.userId
-    : requestedAceId,
+  aceId: context.role === "AGENTE_CAMPO" ? context.userId : requestedAceId,
 });
 ```
 
@@ -207,15 +266,23 @@ Antes de liberar parceiros:
 
 ## Ordem recomendada de implementação
 
-1. Criar `RequestContext` após autenticação.
-2. Adicionar `municipalityId` aos repositórios e casos de uso.
-3. Aplicar filtros de tenant em todas as rotas GET.
-4. Validar escopo nas rotas POST, PATCH e DELETE.
-5. Remover confiança em IDs sensíveis enviados pelo front.
+1. Formalizar um `RequestContext` compartilhado após autenticação; hoje o
+   contexto mockado já inclui município, papel, secretarias e unidades; falta
+   mover sua resolução para a identidade e os vínculos persistentes.
+2. **Concluído para imóveis:** repositório e casos de uso exigem
+   `municipalityId`; os demais domínios também filtram pelo município do JWT.
+3. **Concluído na API mockada:** todas as rotas protegidas exigem o prefixo
+   municipal, conferido contra o JWT, e as leituras GET são testadas por tenant.
+4. **Concluído na API mockada:** escritas usam o tenant autenticado e validam
+   referências municipais nos domínios cobertos.
+5. **Concluído na API mockada:** IDs sensíveis de visita usam o usuário
+   autenticado ou são verificados dentro do município.
 6. Implementar auditoria persistente.
-7. Criar testes negativos de isolamento.
+7. **Concluído para a API mockada:** testes negativos cobrem mismatch no
+   caminho, referências cruzadas, tenant sem dados, matriz dos seis perfis e
+   limites por secretaria/unidade.
 8. Publicar OpenAPI e sandbox.
-9. Integrar banco persistente sem alterar os contratos públicos.
+9. Integrar banco persistente e RLS sem alterar os contratos públicos.
 
 ## Testes obrigatórios
 
@@ -225,6 +292,8 @@ Cada novo domínio deve testar:
 - usuário sem permissão recebe `403`;
 - usuário de outro município não encontra o recurso;
 - ACE não acessa imóvel de outro ACE;
+- gestor não acessa unidade fora das concessões;
+- secretaria não acessa recursos de outra secretaria;
 - parceiro não acessa município não autorizado;
 - payload com `municipalityId` falso é rejeitado;
 - relatório respeita o escopo do usuário;
@@ -232,19 +301,27 @@ Cada novo domínio deve testar:
 
 ## Classificação atual
 
-| Área | Situação |
-| --- | --- |
-| JWT | Implementado |
-| Perfis | Implementado |
-| Permissões | Implementado |
-| Isolamento por município | Parcial |
-| Isolamento por organização | Pendente |
-| Isolamento por unidade | Pendente |
-| Isolamento de visitas | Parcial |
-| Isolamento de relatórios | Parcial |
-| Auditoria persistente | Pendente |
-| Multi-tenant real | Pendente |
-| OpenAPI público | Pendente |
+| Área                                     | Situação               |
+| ---------------------------------------- | ---------------------- |
+| JWT                                      | Implementado           |
+| Perfis                                   | Implementado           |
+| Permissões                               | Implementado           |
+| Isolamento por município na API mockada  | Implementado e testado |
+| Isolamento por secretaria na API mockada | Implementado e testado |
+| Isolamento por unidade na API mockada    | Implementado e testado |
+| Isolamento de visitas na API mockada     | Implementado e testado |
+| Isolamento de relatórios na API mockada  | Implementado e testado |
+| Auditoria persistente                    | Pendente               |
+| Persistência e RLS multi-tenant          | Pendente               |
+| OpenAPI público                          | Pendente               |
+
+## Próxima etapa para produção
+
+O P0 da API mockada está implementado. Antes de usar dados reais, substituir a
+resolução de escopos de demonstração por vínculos persistidos, aplicar FKs
+compostas e RLS no PostgreSQL, guardar concessões revogáveis e adicionar testes
+com dados persistidos de duas prefeituras, secretarias e unidades. O mock não
+substitui essa etapa.
 
 ## Regra de governança
 

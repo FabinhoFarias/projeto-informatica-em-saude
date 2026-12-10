@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { evaluateDemoTerritory } from "../lib/priorizacao/rules.ts";
+import { evaluateTerritoryPriority } from "../backend/domain/priorizacao/evaluate-territory.ts";
 
 const territory = (overrides = {}) => ({
   id: "territorio-teste",
@@ -22,13 +22,13 @@ const demoTerritories = [
 
 test("a regra didática só prioriza aumento combinado com foco ou pendência", () => {
   assert.equal(
-    evaluateDemoTerritory(demoTerritories[0]).nivel,
+    evaluateTerritoryPriority(demoTerritories[0]).nivel,
     "Revisão prioritária",
   );
-  assert.equal(evaluateDemoTerritory(demoTerritories[1]).nivel, "Acompanhar");
-  assert.equal(evaluateDemoTerritory(demoTerritories[3]).nivel, "Rotina");
+  assert.equal(evaluateTerritoryPriority(demoTerritories[1]).nivel, "Acompanhar");
+  assert.equal(evaluateTerritoryPriority(demoTerritories[3]).nivel, "Rotina");
   assert.equal(
-    evaluateDemoTerritory({ ...demoTerritories[0], notificacoesAnteriores: 0 })
+    evaluateTerritoryPriority({ ...demoTerritories[0], notificacoesAnteriores: 0 })
       .nivel,
     "Acompanhar",
   );

@@ -3,31 +3,34 @@
 import { useState } from "react";
 import { PageHeading, Panel } from "@/components/plataforma/dashboard-ui";
 
-const options = [
-  "Levantamento de índice",
-  "Tratamento",
-  "Recuperação",
-  "Ponto estratégico",
-];
-
-export function CyclePlanning({ apiData: _apiData }: { apiData?: unknown }) {
-  const apiCycles = Array.isArray(_apiData) ? _apiData : [];
-  const municipalityName = "Lagoa de Itaenga";
-  const mappedTerritories = apiCycles
-    .map((cycle) => (cycle as Record<string, unknown>).territories)
-    .flatMap((territories) => (Array.isArray(territories) ? territories : []))
-    .map((item) => ({ id: String(item), name: String(item) }));
-  const [name, setName] = useState("Ciclo operacional 2026.2");
-  const [start, setStart] = useState("2026-06-01");
-  const [end, setEnd] = useState("2026-07-31");
-  const [activities, setActivities] = useState(options.slice(0, 3));
-  const [published, setPublished] = useState(false);
+export function CyclePlanning({ apiData }: { apiData?: unknown }) {
+  const data = apiData && typeof apiData === "object" ? apiData as {
+    cycles?: Array<{ id: string; nome: string; status: string; inicio?: string; fim?: string; atividades?: string[] }>;
+    territories?: Array<{ id: string; name?: string; nome?: string }>;
+    actions?: Array<{ id?: string; nome?: string; name?: string; atividade?: string; activity?: string; territories?: string[]; territoryIds?: string[]; bairroId?: string }>;
+    activityCatalog?: string[];
+    municipality?: string;
+  } : {};
+  const options = Array.isArray(data.activityCatalog) ? data.activityCatalog : [];
+  const apiCycles = Array.isArray(data.cycles) ? data.cycles : [];
+  const currentCycle = apiCycles.find((cycle) => cycle.status === "ATIVO") ?? apiCycles[0];
+  const municipalityName = data.municipality ?? "Prefeitura";
+  const mappedTerritories = (data.territories ?? []).map((item) => ({ id: item.id, name: item.name ?? item.nome ?? item.id }));
+  const [name, setName] = useState(currentCycle?.nome ?? "");
+  const [start, setStart] = useState(currentCycle?.inicio ?? "");
+  const [end, setEnd] = useState(currentCycle?.fim ?? "");
+  const [activities, setActivities] = useState(currentCycle?.atividades ?? []);
+  const [published, setPublished] = useState(currentCycle?.status === "ATIVO");
   const [actionName, setActionName] = useState("");
-  const [actionActivity, setActionActivity] = useState(options[0]);
+  const [actionActivity, setActionActivity] = useState(options[0] ?? "");
   const [actionTerritories, setActionTerritories] = useState<string[]>([]);
   const [actions, setActions] = useState<
     Array<{ name: string; activity: string; territories: string[] }>
-  >([]);
+  >((data.actions ?? []).map((action) => ({
+    name: action.nome ?? action.name ?? "Ação do ciclo",
+    activity: action.atividade ?? action.activity ?? "Atividade não informada",
+    territories: action.territories ?? action.territoryIds ?? (action.bairroId ? [action.bairroId] : []),
+  })));
   const toggle = (activity: string) =>
     setActivities((current) =>
       current.includes(activity)

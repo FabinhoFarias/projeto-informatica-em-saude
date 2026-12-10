@@ -4,8 +4,10 @@ import {
   type TerritoryReviewBlock,
 } from "@/components/gestao/territory-review";
 import { apiServerFetch } from "@/app/api/client";
-import type { TerritoryReviewItem } from "@/lib/gestao/operations-data";
-import type { SectorPropertyMock } from "@/lib/visitas/demo-data";
+import type {
+  SectorPropertyDTO,
+  TerritoryReviewItemDTO,
+} from "@/app/api/contracts";
 
 export const instant = false;
 
@@ -34,7 +36,7 @@ export default async function TerritoryReviewPage() {
   const apiBlocks = await apiServerFetch<ApiBlock[]>("/v1/quarteiroes");
   const apiAssignments =
     await apiServerFetch<ApiAssignment[]>("/v1/atribuicoes");
-  const properties = await apiServerFetch<SectorPropertyMock[]>(
+  const properties = await apiServerFetch<SectorPropertyDTO[]>(
     "/v1/imoveis?page=1&limit=200",
   );
 
@@ -55,7 +57,7 @@ export default async function TerritoryReviewPage() {
       neighborhood: block.bairro,
       territoryId: territory?.id ?? block.bairro,
       zone: territory?.zona ?? "Urbana",
-      properties: count || 33,
+      properties: count,
     };
   });
   const initialAssignments = Object.fromEntries(
@@ -63,7 +65,7 @@ export default async function TerritoryReviewPage() {
       .filter((item) => item.quarteiraoId && item.aceId)
       .map((item) => [item.quarteiraoId!, item.aceId!]),
   );
-  const initialItems: TerritoryReviewItem[] = properties
+  const initialItems: TerritoryReviewItemDTO[] = properties
     .slice(0, 50)
     .map((property) => ({
       id: property.id,

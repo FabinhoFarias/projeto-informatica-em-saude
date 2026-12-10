@@ -1,72 +1,33 @@
-const legacyTerritories = [
-  {
-    id: "centro",
-    nome: "Centro",
-    zona: "Urbana",
-    population: 2800,
-    suspectedCases: 8,
-    forecastCases: 13,
-    ratePer100k: 74,
-    incidenceProbability: 24,
-    risk: "Baixo",
-    vectorFoci: 2.1,
-    apsVisits: 90,
-    apsCases: 12,
-    apsStatus: "Em observação",
-    trigger: true,
-  },
-  {
-    id: "nova-itaenga",
-    nome: "Nova Itaenga",
-    zona: "Urbana",
-    population: 3210,
-    suspectedCases: 15,
-    forecastCases: 20,
-    ratePer100k: 105,
-    incidenceProbability: 33,
-    risk: "Médio",
-    vectorFoci: 3.5,
-    apsVisits: 107,
-    apsCases: 13,
-    apsStatus: "Em observação",
-    trigger: false,
-  },
-  {
-    id: "vila-boa-esperanca",
-    nome: "Vila Boa Esperança",
-    zona: "Urbana",
-    population: 3620,
-    suspectedCases: 22,
-    forecastCases: 27,
-    ratePer100k: 136,
-    incidenceProbability: 42,
-    risk: "Alto",
-    vectorFoci: 4.9,
-    apsVisits: 124,
-    apsCases: 14,
-    apsStatus: "Atenção",
-    trigger: false,
-  },
-  {
-    id: "bom-jesus",
-    nome: "Bom Jesus",
-    zona: "Urbana",
-    population: 4030,
-    suspectedCases: 29,
-    forecastCases: 34,
-    ratePer100k: 167,
-    incidenceProbability: 51,
-    risk: "Alto",
-    vectorFoci: 6.3,
-    apsVisits: 141,
-    apsCases: 15,
-    apsStatus: "Atenção",
-    trigger: false,
-  },
-];
+import { secretaryForUnit, unitScopeForTerritory } from "./organization";
+
 export const mockCycles = [
-  { id: "ciclo-2026-6", nome: "novembro–dezembro / 2026", status: "ATIVO" },
-  { id: "ciclo-2026-5", nome: "setembro–outubro / 2026", status: "ENCERRADO" },
+  {
+    id: "ciclo-2026-6",
+    municipalityId: "lagoa-de-itaenga",
+    nome: "novembro–dezembro / 2026",
+    inicio: "2026-11-01",
+    fim: "2026-12-31",
+    atividades: ["Levantamento de índice", "Tratamento", "Recuperação"],
+    status: "ATIVO",
+  },
+  {
+    id: "ciclo-2026-5",
+    municipalityId: "lagoa-de-itaenga",
+    nome: "setembro–outubro / 2026",
+    inicio: "2026-09-01",
+    fim: "2026-10-31",
+    atividades: ["Levantamento de índice", "Tratamento"],
+    status: "ENCERRADO",
+  },
+  {
+    id: "recife-ciclo-2026-6",
+    municipalityId: "recife",
+    nome: "novembro–dezembro / 2026",
+    inicio: "2026-11-01",
+    fim: "2026-12-31",
+    atividades: ["Levantamento de índice", "Tratamento"],
+    status: "ATIVO",
+  },
 ];
 
 const territoryNames = [
@@ -126,8 +87,21 @@ export const mockTerritories = territoryNames.map((nome, index) => {
   const vectorFoci = Number((1.2 + ((index * 1.1) % 8)).toFixed(1));
   return {
     id: nome.toLocaleLowerCase("pt-BR").replaceAll(" ", "-"),
+    municipalityId: "lagoa-de-itaenga",
     nome,
     zona: territoryZones[nome] ?? "Urbana",
+    unidadeId:
+      unitScopeForTerritory(
+        "lagoa-de-itaenga",
+        territoryZones[nome] ?? "Urbana",
+      ) ?? "",
+    secretariaId:
+      secretaryForUnit(
+        unitScopeForTerritory(
+          "lagoa-de-itaenga",
+          territoryZones[nome] ?? "Urbana",
+        ) ?? "",
+      ) ?? "",
     population,
     suspectedCases,
     forecastCases: suspectedCases + 4 + (index % 9),
@@ -148,3 +122,18 @@ export const mockTerritories = territoryNames.map((nome, index) => {
     trigger: index % 5 === 0,
   };
 });
+const recifeTerritoryNames = ["Boa Viagem", "Casa Amarela", "Várzea", "Ibura"];
+export const mockRecifeTerritories = mockTerritories
+  .slice(0, recifeTerritoryNames.length)
+  .map((territory, index) => ({
+    ...territory,
+    id: `recife-${recifeTerritoryNames[index].toLocaleLowerCase("pt-BR").replaceAll(" ", "-")}`,
+    nome: recifeTerritoryNames[index],
+    municipalityId: "recife",
+    unidadeId: unitScopeForTerritory("recife", territory.zona) ?? "",
+    secretariaId:
+      secretaryForUnit(unitScopeForTerritory("recife", territory.zona) ?? "") ??
+      "",
+    population: territory.population * 100,
+    suspectedCases: territory.suspectedCases * 2,
+  }));

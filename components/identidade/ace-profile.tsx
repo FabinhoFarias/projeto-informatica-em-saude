@@ -8,7 +8,7 @@ import {
   MetricCard,
 } from "@/components/plataforma/dashboard-ui";
 import { VisitsWorkspace } from "@/components/visitas/visits-workspace";
-import type { SectorPropertyMock } from "@/lib/visitas/demo-data";
+import type { SectorPropertyDTO } from "@/app/api/contracts";
 
 export function AceProfile({
   ace,
@@ -23,7 +23,7 @@ export function AceProfile({
     cobertura: number;
     retornos: unknown[];
   };
-  properties: SectorPropertyMock[];
+  properties: SectorPropertyDTO[];
 }) {
   if (!ace)
     return (

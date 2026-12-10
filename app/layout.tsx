@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LegacyTokenCleanup } from "@/app/auth/legacy-token-cleanup";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -10,7 +11,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR" className="h-full antialiased">
-      <body className="flex flex-col ">{children}</body>
+      <body className="flex flex-col ">
+        <LegacyTokenCleanup />
+        {children}
+      </body>
     </html>
   );
 }

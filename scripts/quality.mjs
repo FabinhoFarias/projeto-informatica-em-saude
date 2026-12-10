@@ -5,11 +5,11 @@ import { join } from "node:path";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const lock = join(root, ".quality.lock");
-const source = ["app", "components", "lib", "scripts", "tests"];
+const source = ["app", "backend", "components", "scripts", "tests"];
 const formatFiles = [
   "app/**/*.{ts,tsx,css}",
+  "backend/**/*.{ts,tsx}",
   "components/**/*.{ts,tsx}",
-  "lib/**/*.{ts,tsx}",
   "scripts/*.{mjs,js,ts}",
   "tests/*.{mjs,js,ts}",
   "*.{json,md,mjs,ts}",
@@ -33,6 +33,8 @@ const commands = {
     "--test",
     "--test-concurrency=1",
     "tests/api.test.ts",
+    "tests/operational-report-repository.test.ts",
+    "tests/openapi-contract.test.mjs",
     "tests/hotspots.test.mjs",
     "tests/marco-dois-rules.test.mjs",
     "tests/update-progress.test.js",

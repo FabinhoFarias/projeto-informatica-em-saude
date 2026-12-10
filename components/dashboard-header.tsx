@@ -4,9 +4,9 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Bell, Camera, ChevronDown, LogOut, Mail } from "lucide-react";
 import Image from "next/image";
-import { riskColors } from "@/lib/territorios/risk";
-import { roleLabels, roles, type Role } from "@/lib/identidade/permissions";
-import { getRouteLabel } from "@/lib/plataforma/route-labels";
+import { riskColors } from "@/components/territorios/risk-colors";
+import { roleLabels, roles, type Role } from "@/app/shared/identidade/permissions";
+import { getRouteLabel } from "@/app/shared/plataforma/route-labels";
 
 function ProfileActions({
   role,
@@ -14,11 +14,13 @@ function ProfileActions({
   onLogout,
 }: {
   role: Role;
-  onRoleChange: (role: Role) => void;
+  onRoleChange: (role: Role) => Promise<void>;
   onLogout: () => void;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [roleError, setRoleError] = useState("");
+  const [changingRole, setChangingRole] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -133,7 +135,21 @@ function ProfileActions({
                 <select
                   id="header-role"
                   value={role}
-                  onChange={(event) => onRoleChange(event.target.value as Role)}
+                  disabled={changingRole}
+                  onChange={(event) => {
+                    const nextRole = event.target.value as Role;
+                    setRoleError("");
+                    setChangingRole(true);
+                    void onRoleChange(nextRole)
+                      .catch((error: unknown) => {
+                        setRoleError(
+                          error instanceof Error
+                            ? error.message
+                            : "Não foi possível trocar de perfil.",
+                        );
+                      })
+                      .finally(() => setChangingRole(false));
+                  }}
                   aria-label="Escolher perfil para testar o protótipo"
                   className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-600"
                 >
@@ -143,6 +159,11 @@ function ProfileActions({
                     </option>
                   ))}
                 </select>
+                {roleError && (
+                  <p role="alert" className="mt-2 px-3 text-xs text-red-700">
+                    {roleError}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -173,7 +194,7 @@ export function DashboardHeader({
   onLogout,
 }: {
   role: Role;
-  onRoleChange: (role: Role) => void;
+  onRoleChange: (role: Role) => Promise<void>;
   onLogout: () => void;
 }) {
   const [showNotifications, setShowNotifications] = useState(false);

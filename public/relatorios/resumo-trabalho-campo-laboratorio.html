@@ -5,7 +5,7 @@
     <title>Resumo do trabalho de campo e laboratório</title>
     <link rel="stylesheet" href="/relatorios/boletins.css" />
   </head>
-  <body>
+  <body class="report-loading">
     <!--
       MAPA DE EDIÇÃO DESTE TEMPLATE
       1. Primeiro .summary-block: consolidação do trabalho de campo.
@@ -16,9 +16,10 @@
     -->
 
     <!-- Botão visível somente na interface; não aparece no papel. -->
-    <button class="print-button" type="button" onclick="window.print()">
+    <button class="print-button" type="button" onclick="window.print()" disabled>
       Imprimir
     </button>
+    <p id="api-report-status" role="status" aria-live="polite">Carregando relatório da API…</p>
 
     <!-- Folha completa; tamanho e rotação são controlados por boletins.css. -->
     <main class="sheet summary-page">
@@ -347,7 +348,7 @@
         const row = document.getElementById(id);
         for (let index = 0; index < count; index++) {
           const cell = document.createElement("td");
-          cell.contentEditable = "true";
+          cell.contentEditable = "false";
           row.appendChild(cell);
         }
       }
@@ -364,13 +365,19 @@
       }
 
       async function loadFieldSummary() {
-        // A data é compartilhada com o relatório diário por query string.
-        const date = new URLSearchParams(window.location.search).get("data");
+        document.querySelectorAll("[contenteditable]").forEach((element) => {
+          element.removeAttribute("contenteditable");
+        });
+        // Os filtros selecionados são enviados ao BFF e encaminhados à API.
+        const filters = new URLSearchParams(window.location.search);
         const endpoint = new URL(
           "/api/relatorios/resumo-diario",
           location.origin,
         );
-        if (date) endpoint.searchParams.set("data", date);
+        for (const key of ["data", "cicloId", "aceId"]) {
+          const value = filters.get(key);
+          if (value) endpoint.searchParams.set(key, value);
+        }
 
         try {
           // Recupera a mesma consolidação usada pelo registro diário.
@@ -378,6 +385,9 @@
           if (!response.ok) throw new Error("Resumo de campo indisponível");
           const report = await response.json();
           const field = report.fieldSummary;
+          if (!field || !Array.isArray(field.propertiesByType)) {
+            throw new Error("A API retornou um resumo de campo incompleto.");
+          }
           // Primeira e segunda linhas do resumo do trabalho de campo.
           fillRow("imoveis-trabalhados", field.propertiesByType);
           fillRow("imoveis-resumo", field.properties);
@@ -391,10 +401,14 @@
             field.workedBlocks || "—";
           document.getElementById("quarteiroes-concluidos").textContent =
             field.completedBlocks || "—";
+          document.querySelector(".print-button").disabled = false;
+          document.getElementById("api-report-status").hidden = true;
+          document.body.classList.remove("report-loading");
+          document.body.classList.add("report-ready");
         } catch (error) {
-          // Mantém os demais campos editáveis mesmo quando a API falhar.
-          document.getElementById("quarteiroes-trabalhados").textContent =
-            "Não foi possível carregar os registros de campo.";
+          const status = document.getElementById("api-report-status");
+          status.textContent = error instanceof Error ? error.message : "Não foi possível carregar o resumo da API.";
+          document.querySelector(".print-button").disabled = true;
           console.error(error);
         }
       }

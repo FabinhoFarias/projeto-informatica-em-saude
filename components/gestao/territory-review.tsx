@@ -6,9 +6,9 @@ import {
   Panel,
 } from "@/components/plataforma/dashboard-ui";
 import {
-  type TerritoryReviewItem,
+  type TerritoryReviewItemDTO,
   type TerritoryReviewStatus,
-} from "@/lib/gestao/operations-data";
+} from "@/app/api/contracts";
 
 export interface TerritoryReviewAce {
   id: string;
@@ -36,7 +36,7 @@ export function TerritoryReview({
   blocks,
   initialAssignments,
 }: {
-  initialItems: TerritoryReviewItem[];
+  initialItems: TerritoryReviewItemDTO[];
   aces: TerritoryReviewAce[];
   blocks: TerritoryReviewBlock[];
   initialAssignments: Record<string, string>;

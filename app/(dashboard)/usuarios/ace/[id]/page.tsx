@@ -1,6 +1,6 @@
 import { AceProfile } from "@/components/identidade/ace-profile";
 import { apiServerFetch } from "@/app/api/client";
-import type { SectorPropertyMock } from "@/lib/visitas/demo-data";
+import type { SectorPropertyDTO } from "@/app/api/contracts";
 
 // Esta rota depende do identificador do ACE para carregar o histórico correto.
 // O modo instantâneo não é aplicável a páginas dinâmicas desse tipo.
@@ -23,7 +23,7 @@ export default async function AceProfilePage({
     cobertura: number;
     retornos: unknown[];
   }>(`/v1/usuarios/aces/${id}/historico`);
-  const properties = await apiServerFetch<SectorPropertyMock[]>(
+  const properties = await apiServerFetch<SectorPropertyDTO[]>(
     `/v1/usuarios/aces/${id}/imoveis`,
   );
   return (

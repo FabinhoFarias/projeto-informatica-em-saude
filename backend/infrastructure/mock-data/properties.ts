@@ -1,4 +1,5 @@
 import type { Property } from "../../domain/entities/property";
+import { secretaryForUnit, unitScopeForBlock } from "./organization";
 
 const streets = ["Rua das Palmeiras", "Travessa do Sol", "Rua do Açude"];
 const types: Property["type"][] = [
@@ -10,6 +11,7 @@ const types: Property["type"][] = [
   "IGREJA",
 ];
 const aceIds = ["u-4", "u-5", "u-8", "u-10"];
+const recifeAceIds = ["recife-u-4", "recife-u-5"];
 const neighborhoods = [
   "Centro",
   "Nova Itaenga",
@@ -35,25 +37,43 @@ const neighborhoods = [
   "Sítio Amarelado",
   "Sítio Angicos",
 ];
+const recifeNeighborhoods = ["Boa Viagem", "Casa Amarela", "Várzea", "Ibura"];
+const municipalityIds = ["lagoa-de-itaenga", "recife"] as const;
 
 export const properties: Property[] = Array.from(
-  { length: 3000 },
+  { length: 6000 },
   (_, index) => {
     const number = index + 1;
-    const block = Math.floor(index / 33) + 1;
+    const municipalityOffset = index < 3000 ? 0 : 3000;
+    const municipalityIndex = index - municipalityOffset;
+    const block = Math.floor(municipalityIndex / 33) + 1;
     return {
       id: `property-${number}`,
+      municipalityId: municipalityIds[index < 3000 ? 0 : 1],
+      unidadeId:
+        unitScopeForBlock(municipalityIds[index < 3000 ? 0 : 1], block) ?? "",
+      secretariaId:
+        secretaryForUnit(
+          unitScopeForBlock(municipalityIds[index < 3000 ? 0 : 1], block) ?? "",
+        ) ?? "",
       number: String(number),
       street: streets[index % streets.length],
-      neighborhood: neighborhoods[index % neighborhoods.length],
+      neighborhood:
+        index >= 3000
+          ? recifeNeighborhoods[municipalityIndex % recifeNeighborhoods.length]
+          : neighborhoods[municipalityIndex % neighborhoods.length],
       sector: `Setor ${String((index % 10) + 1).padStart(2, "0")}`,
       block,
       type: types[index % types.length],
       // O ciclo atual cobre 60 quarteirões em áreas de tamanhos diferentes.
       assignedAceId:
-        block <= 60
-          ? aceIds[block <= 12 ? 0 : block <= 27 ? 1 : block <= 44 ? 2 : 3]
-          : null,
+        index >= 3000
+          ? block <= 60
+            ? recifeAceIds[block <= 46 ? 0 : 1]
+            : null
+          : block <= 60
+            ? aceIds[block <= 12 ? 0 : block <= 27 ? 1 : block <= 44 ? 2 : 3]
+            : null,
     };
   },
 );

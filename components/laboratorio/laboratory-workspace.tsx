@@ -11,20 +11,22 @@ import { SampleTimeline } from "@/components/laboratorio/sample-timeline";
 import { MetricCard, PageHeading } from "@/components/plataforma/dashboard-ui";
 import {
   type LaboratoryPhase,
-  type LaboratorySampleMock,
+  type LaboratorySampleDTO,
   type LaboratorySpecies,
-} from "@/lib/laboratorio/demo-data";
+} from "@/app/api/contracts";
 
 const LABORATORY_USER = "João Silva · ACE Laboratorista";
 const finishedStatuses = ["CONCLUIDA", "INCONCLUSIVA"];
 
 export function LaboratoryWorkspace({
   initialSamples = [],
+  primaryColor,
 }: {
-  initialSamples?: LaboratorySampleMock[];
+  initialSamples?: LaboratorySampleDTO[];
+  primaryColor: string;
 }) {
   const [samples, setSamples] =
-    useState<LaboratorySampleMock[]>(initialSamples);
+    useState<LaboratorySampleDTO[]>(initialSamples);
   const [selectedId, setSelectedId] = useState(samples[0]?.id ?? "");
   const [filter, setFilter] = useState<SampleFilter>("PENDENTES");
   const selected =
@@ -42,7 +44,7 @@ export function LaboratoryWorkspace({
   );
 
   const updateSelected = (
-    change: (sample: LaboratorySampleMock) => LaboratorySampleMock,
+    change: (sample: LaboratorySampleDTO) => LaboratorySampleDTO,
   ) =>
     setSamples((current) =>
       current.map((sample) =>
@@ -135,6 +137,7 @@ export function LaboratoryWorkspace({
       <div className="grid gap-5 xl:grid-cols-[minmax(20rem,0.85fr)_minmax(0,1.5fr)]">
         <SampleQueue
           samples={visibleSamples}
+          primaryColor={primaryColor}
           selectedId={selected.id}
           filter={filter}
           onFilterChange={setFilter}

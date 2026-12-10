@@ -8,7 +8,7 @@ import {
 } from "@/components/plataforma/dashboard-ui";
 import { RiskBadge } from "@/components/territorios/risk-badge";
 import { PermissionGate } from "@/components/identidade/permission-gate";
-import { formatNumber } from "@/lib/plataforma/format";
+import { formatNumber } from "@/app/shared/plataforma/format";
 
 type DiagnosisNeighborhood = {
   id: string;
@@ -28,28 +28,12 @@ type DiagnosisNeighborhood = {
 };
 type MunicipalityConfiguration = { name: string; state: string };
 
-const weekLabels = [
-  "SE 31",
-  "SE 32",
-  "SE 33",
-  "SE 34",
-  "SE 35",
-  "SE 36",
-  "SE 37",
-  "SE 38",
-  "SE 39",
-  "SE 40",
-  "SE 41",
-  "SE 42",
-];
-const apsSeries = [27, 29, 34, 31, 40, 47, 61, 70, 76, 89, 92, 104];
-const sinanSeries = [18, 20, 21, 24, 25, 30, 36, 43, 48, 57, 63, 72];
-
 type SortKey = "name" | "population" | "vectorFoci" | "apsCases" | "trigger";
 
 function pointsFor(values: number[]) {
+  if (values.length < 2) return "";
   const min = 0;
-  const max = 110;
+  const max = Math.max(1, ...values);
   return values
     .map((value, index) => {
       const x = 48 + index * (580 / (values.length - 1));
@@ -60,18 +44,32 @@ function pointsFor(values: number[]) {
 }
 
 export function DiagnosisDashboard({
-  apiData: _apiData,
+  apiData,
 }: {
   apiData?: unknown;
 }) {
   const [sortKey, setSortKey] = useState<SortKey>("vectorFoci");
   const [ascending, setAscending] = useState(false);
   const [sensitivity, setSensitivity] = useState(60);
+  const response = apiData && typeof apiData === "object"
+    ? apiData as {
+        municipality?: MunicipalityConfiguration;
+        territories?: DiagnosisNeighborhood[];
+        weeklySeries?: { labels?: string[]; aps?: number[]; sinan?: number[] };
+        metrics?: { antecedenciaMediaDias?: number; atendimentosFebris7Dias?: number; notificacoesPendentes?: number };
+      }
+    : {};
   const activeNeighborhoods = useMemo(
-    () => (Array.isArray(_apiData) ? _apiData : []) as DiagnosisNeighborhood[],
-    [_apiData],
+    () => Array.isArray(response.territories) ? response.territories : [],
+    [response.territories],
   );
-  const municipality = { name: "Lagoa de Itaenga", state: "PE" };
+  const municipality = response.municipality ?? { name: "Prefeitura", state: "PE" };
+  const weekLabels = response.weeklySeries?.labels ?? [];
+  const apsSeries = response.weeklySeries?.aps ?? [];
+  const sinanSeries = response.weeklySeries?.sinan ?? [];
+  const antecedencia = Number(response.metrics?.antecedenciaMediaDias ?? 0);
+  const febris7Dias = Number(response.metrics?.atendimentosFebris7Dias ?? 0);
+  const pendingNotifications = Number(response.metrics?.notificacoesPendentes ?? 0);
 
   const sortedNeighborhoods = useMemo(
     () =>
@@ -89,9 +87,10 @@ export function DiagnosisDashboard({
   const triggerCount = activeNeighborhoods.filter(
     (item) => item.trigger,
   ).length;
-  const averageVectorFoci =
-    activeNeighborhoods.reduce((sum, item) => sum + item.vectorFoci, 0) /
-    activeNeighborhoods.length;
+  const averageVectorFoci = activeNeighborhoods.length
+    ? activeNeighborhoods.reduce((sum, item) => sum + item.vectorFoci, 0) /
+      activeNeighborhoods.length
+    : 0;
   const totalApsCases = activeNeighborhoods.reduce(
     (sum, item) => sum + item.apsCases,
     0,
@@ -143,9 +142,9 @@ export function DiagnosisDashboard({
       <section className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard
           label="Antecedência média do sinal APS"
-          value="18 dias"
+          value={`${antecedencia} dias`}
           detail="Antes do crescimento das notificações SINAN"
-          trend="Sinal precoce"
+          trend={antecedencia > 0 ? "Sinal precoce" : "Sem dados"}
         />
         <MetricCard
           label="Bairros gatilho identificados"
@@ -176,13 +175,13 @@ export function DiagnosisDashboard({
               <div className="grid gap-3 sm:grid-cols-2">
                 <MetricCard
                   label="Atendimentos febris · 7 dias"
-                  value="38"
+                  value={String(febris7Dias)}
                   detail="Registros agregados das unidades vinculadas"
                   trend="+12% na semana"
                 />
                 <MetricCard
                   label="Notificações pendentes"
-                  value="6"
+                  value={String(pendingNotifications)}
                   detail="Verificar completude e encaminhamento"
                 />
               </div>
@@ -297,7 +296,7 @@ export function DiagnosisDashboard({
                   fontSize="9"
                   fill="#1e40af"
                 >
-                  ~18 dias
+                  ~{antecedencia} dias
                 </text>
                 <text
                   x="18"

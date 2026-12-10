@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { PageHeading } from "@/components/plataforma/dashboard-ui";
-import type { SectorPropertyMock } from "@/lib/visitas/demo-data";
+import type { SectorPropertyDTO } from "@/app/api/contracts";
 
 type Outcome = "VISITADO" | "RECUSA" | "FECHADO" | "NAO_VISITADO";
 type Grouping = "quarteirao" | "rua";
@@ -56,14 +56,14 @@ function cycleOptions() {
   });
 }
 
-function visitInCycle(property: SectorPropertyMock, cycle: string) {
+function visitInCycle(property: SectorPropertyDTO, cycle: string) {
   const visit = property.ultimaVisita;
   if (!visit || cycleKey(new Date(`${visit.dataAtividade}T12:00:00`)) !== cycle)
     return null;
   return visit;
 }
 
-function outcome(property: SectorPropertyMock, cycle: string): Outcome {
+function outcome(property: SectorPropertyDTO, cycle: string): Outcome {
   const visit = visitInCycle(property, cycle);
   if (!visit) return "NAO_VISITADO";
   if (visit.acesso === "REALIZADO") return "VISITADO";
@@ -93,8 +93,8 @@ const outcomePriority: Record<Outcome, number> = {
   VISITADO: 3,
 };
 
-function propertyType(type: SectorPropertyMock["tipo"]) {
-  const labels: Record<SectorPropertyMock["tipo"], string> = {
+function propertyType(type: SectorPropertyDTO["tipo"]) {
+  const labels: Record<SectorPropertyDTO["tipo"], string> = {
     RESIDENCIAL: "Residência",
     PREDIO: "Prédio",
     COMERCIAL: "Comércio",
@@ -109,8 +109,8 @@ function propertyType(type: SectorPropertyMock["tipo"]) {
   return labels[type];
 }
 
-function propertyTypeIcon(type: SectorPropertyMock["tipo"]): LucideIcon {
-  const icons: Record<SectorPropertyMock["tipo"], LucideIcon> = {
+function propertyTypeIcon(type: SectorPropertyDTO["tipo"]): LucideIcon {
+  const icons: Record<SectorPropertyDTO["tipo"], LucideIcon> = {
     RESIDENCIAL: House,
     PREDIO: Building2,
     COMERCIAL: Store,
@@ -142,7 +142,7 @@ export function VisitsWorkspace({
   title?: string;
   description?: string;
   eyebrow?: string;
-  properties?: SectorPropertyMock[];
+  properties?: SectorPropertyDTO[];
 } = {}) {
   const cycles = useMemo(() => cycleOptions(), []);
   const properties = initialProperties;
@@ -182,7 +182,7 @@ export function VisitsWorkspace({
   }, [cycle, properties, search, visitFilter]);
 
   const groups = useMemo(() => {
-    const grouped = new Map<string, SectorPropertyMock[]>();
+    const grouped = new Map<string, SectorPropertyDTO[]>();
     for (const property of filtered) {
       const key =
         grouping === "quarteirao" ? property.quarteirao : property.logradouro;

@@ -2,6 +2,9 @@
 export const mockStock = [
   {
     id: "bti-granulado",
+    municipalityId: "lagoa-de-itaenga",
+    secretariaId: "li-saude",
+    unidadeId: "li-vigilancia-urbana",
     nome: "Larvicida biológico Bti",
     categoria: "LARVICIDA",
     saldo: 840,
@@ -13,6 +16,9 @@ export const mockStock = [
   },
   {
     id: "diflubenzuron",
+    municipalityId: "lagoa-de-itaenga",
+    secretariaId: "li-saude",
+    unidadeId: "li-vigilancia-urbana",
     nome: "Diflubenzuron",
     categoria: "LARVICIDA",
     saldo: 180,
@@ -24,6 +30,9 @@ export const mockStock = [
   },
   {
     id: "pyriproxyfen",
+    municipalityId: "lagoa-de-itaenga",
+    secretariaId: "li-saude",
+    unidadeId: "li-vigilancia-urbana",
     nome: "Pyriproxyfen",
     categoria: "LARVICIDA",
     saldo: 96,
@@ -35,6 +44,9 @@ export const mockStock = [
   },
   {
     id: "oleo-mineral",
+    municipalityId: "lagoa-de-itaenga",
+    secretariaId: "li-saude",
+    unidadeId: "li-vigilancia-urbana",
     nome: "Óleo mineral para tratamento perifocal",
     categoria: "TRATAMENTO",
     saldo: 34,
@@ -46,6 +58,9 @@ export const mockStock = [
   },
   {
     id: "tubitos",
+    municipalityId: "lagoa-de-itaenga",
+    secretariaId: "li-saude",
+    unidadeId: "li-vigilancia-urbana",
     nome: "Tubitos para coleta de larvas",
     categoria: "COLETA",
     saldo: 420,
@@ -57,6 +72,9 @@ export const mockStock = [
   },
   {
     id: "pipetas",
+    municipalityId: "lagoa-de-itaenga",
+    secretariaId: "li-saude",
+    unidadeId: "li-vigilancia-urbana",
     nome: "Pipetas descartáveis",
     categoria: "COLETA",
     saldo: 175,
@@ -68,6 +86,9 @@ export const mockStock = [
   },
   {
     id: "luvas",
+    municipalityId: "lagoa-de-itaenga",
+    secretariaId: "li-saude",
+    unidadeId: "li-vigilancia-urbana",
     nome: "Luvas nitrílicas descartáveis",
     categoria: "EPI",
     saldo: 18,
@@ -79,6 +100,9 @@ export const mockStock = [
   },
   {
     id: "sacos-coleta",
+    municipalityId: "lagoa-de-itaenga",
+    secretariaId: "li-saude",
+    unidadeId: "li-vigilancia-urbana",
     nome: "Sacos para descarte de resíduos",
     categoria: "APOIO",
     saldo: 260,
@@ -89,3 +113,10 @@ export const mockStock = [
     validade: "2029-12-31",
   },
 ];
+export const mockRecifeStock = mockStock.map((item) => ({
+  ...item,
+  id: `recife-${item.id}`,
+  municipalityId: "recife",
+  secretariaId: "recife-saude",
+  unidadeId: "recife-vigilancia-urbana",
+}));

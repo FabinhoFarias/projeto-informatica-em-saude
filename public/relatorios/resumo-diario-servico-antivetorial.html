@@ -5,7 +5,7 @@
     <title>Registro diário do serviço antivetorial</title>
     <link rel="stylesheet" href="/relatorios/boletins.css" />
   </head>
-  <body>
+  <body class="report-loading">
     <!--
       MAPA DE EDIÇÃO DESTE TEMPLATE
       1. .print-button: botão da interface.
@@ -18,9 +18,10 @@
     -->
 
     <!-- Botão visível somente na interface; o CSS o oculta na impressão. -->
-    <button class="print-button" type="button" onclick="window.print()">
+    <button class="print-button" type="button" onclick="window.print()" disabled>
       Imprimir
     </button>
+    <p id="api-report-status" role="status" aria-live="polite">Carregando relatório da API…</p>
 
     <!--
       FOLHA DO RELATÓRIO
@@ -42,25 +43,24 @@
         <!--
           METADADOS DO SERVIÇO
           Os IDs são preenchidos pela função loadDailyReport() no final.
-          contenteditable permite corrigir manualmente antes de imprimir.
+          os valores são carregados exclusivamente da API antes de imprimir.
         -->
         <div class="daily-meta">
           <!-- Identificação territorial. -->
           <label
-            >Município<span id="municipio" contenteditable="true"
-              >Lagoa de Itaenga</span
+            >Município<span id="municipio"
+              ></span
             ></label
           >
           <label
             >Código e nome da localidade<span
               id="localidade"
-              contenteditable="true"
             ></span
           ></label>
           <label
-            >Categ. localid.<span id="categoria" contenteditable="true"></span
+            >Categ. localid.<span id="categoria"></span
           ></label>
-          <label>Zona<span id="zona" contenteditable="true"></span></label>
+          <label>Zona<span id="zona"></span></label>
           <label
             >Tipo<span id="tipo" class="choices"
               >1–sede<br />2–outros</span
@@ -73,12 +73,12 @@
           >
           <!-- Identificação temporal da atividade. -->
           <label
-            >Data da atividade<span id="data-atividade" contenteditable="true"
+            >Data da atividade<span id="data-atividade"
               >&nbsp;/&nbsp;/&nbsp;</span
             ></label
           >
           <label
-            >Ciclo/ano<span id="ciclo-ano" contenteditable="true"
+            >Ciclo/ano<span id="ciclo-ano"
               >&nbsp;/&nbsp;</span
             ></label
           >
@@ -190,10 +190,10 @@
 
       <!-- TOTAIS calculados pela API para a data escolhida. -->
       <div class="daily-total" aria-label="Totais">
-        <span id="total-imoveis" contenteditable="true"></span
-        ><span id="total-depositos" contenteditable="true"></span
-        ><span id="total-amostras" contenteditable="true"></span
-        ><span id="total-tratados" contenteditable="true"></span>
+        <span id="total-imoveis"></span
+        ><span id="total-depositos"></span
+        ><span id="total-amostras"></span
+        ><span id="total-tratados"></span>
       </div>
 
       <!-- RODAPÉ: assinaturas e legenda dos códigos utilizados na tabela. -->
@@ -201,12 +201,10 @@
         <label
           >Assinatura do Agente<span
             id="agente"
-            contenteditable="true"
           ></span></label
         ><label
           >Assinatura do Supervisor<span
             id="supervisor"
-            contenteditable="true"
           ></span
         ></label>
         <div class="report-code-legend">
@@ -258,7 +256,7 @@
             const tr = document.createElement("tr");
             for (let column = 0; column < 31; column++) {
               const td = document.createElement("td");
-              td.contentEditable = "true";
+              td.contentEditable = "false";
               td.textContent = values[column] ?? "";
               const normalizedValue = String(values[column] ?? "").trim();
               if (/^-?\d+(?:[.,]\d+)?$/.test(normalizedValue)) {
@@ -281,19 +279,28 @@
       }
 
       async function loadDailyReport() {
-        // Exemplo: ?data=2026-11-06. Sem data, a API usa o dia demonstrativo.
-        const date = new URLSearchParams(window.location.search).get("data");
+        document.querySelectorAll("[contenteditable]").forEach((element) => {
+          element.removeAttribute("contenteditable");
+        });
+        // Os filtros selecionados são enviados ao BFF e encaminhados à API.
+        const filters = new URLSearchParams(window.location.search);
         const endpoint = new URL(
           "/api/relatorios/resumo-diario",
           location.origin,
         );
-        if (date) endpoint.searchParams.set("data", date);
+        for (const key of ["data", "cicloId", "aceId"]) {
+          const value = filters.get(key);
+          if (value) endpoint.searchParams.set(key, value);
+        }
 
         try {
           // Busca o relatório consolidado pelo backend da aplicação.
           const response = await fetch(endpoint, { cache: "no-store" });
           if (!response.ok) throw new Error("Relatório indisponível");
           const report = await response.json();
+          if (!Array.isArray(report.rows) || !report.metadata || !report.totals) {
+            throw new Error("A API retornou um relatório incompleto.");
+          }
           const metadata = report.metadata || {};
           const totals = report.totals || {};
           // Renderiza as linhas primeiro: mesmo que algum campo opcional do
@@ -321,18 +328,18 @@
           );
           fill("total-amostras", `Tubitos: ${totals.samples ?? 0}`);
           fill("total-tratados", `Imóveis tratados: ${totals.treated ?? 0}`);
+          document.querySelector(".print-button").disabled = false;
+          document.getElementById("api-report-status").hidden = true;
+          document.body.classList.remove("report-loading");
+          document.body.classList.add("report-ready");
         } catch (error) {
-          // Mantém a folha editável e informa a falha sem quebrar o template.
-          createRows();
-          fill(
-            "total-imoveis",
-            "Não foi possível carregar os registros do dia.",
-          );
+          // Sem resposta válida da API não habilita uma impressão enganosa.
+          const status = document.getElementById("api-report-status");
+          status.textContent = error instanceof Error ? error.message : "Não foi possível carregar o relatório da API.";
           console.error(error);
         }
       }
 
-      createRows();
       loadDailyReport();
     </script>
   </body>

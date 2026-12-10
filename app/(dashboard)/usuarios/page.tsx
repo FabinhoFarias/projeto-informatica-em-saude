@@ -1,15 +1,14 @@
 import { UsersDashboard } from "@/components/identidade/users-dashboard";
 import { apiServerFetch } from "@/app/api/client";
-import type { UserAccount } from "@/lib/identidade/types";
+import type { UserAccount } from "@/app/api/contracts";
 
 export const instant = false;
 
-interface ApiUser {
-  id: string;
-  nome: string;
-  funcao: string;
+type ApiUser = Omit<UserAccount, "status" | "role" | "operationalFunctions"> & {
   status: string;
-}
+  role: string;
+  operationalFunctions?: string[];
+};
 
 export default async function UsersPage() {
   const users = await apiServerFetch<ApiUser[]>("/v1/usuarios");
@@ -17,24 +16,26 @@ export default async function UsersPage() {
     await apiServerFetch<Array<{ name?: string; nome?: string }>>(
       "/v1/territorios",
     );
-  const normalized: UserAccount[] = users.map((user, index) => ({
-    id: user.id,
-    name: user.nome,
-    email: `${user.id}@lagoadeitaenga.pe.gov.br`,
-    cpf: "",
-    role: user.funcao === "CAMPO" ? "AGENTE_CAMPO" : "DIGITADOR",
-    territory: "Lagoa de Itaenga",
-    municipality: "Lagoa de Itaenga",
-    mfa: true,
+  const configuration = await apiServerFetch<{
+    municipio: string;
+    state: string;
+    secretariats?: Array<{ name: string }>;
+    units?: Array<{ name: string }>;
+  }>("/v1/configuracao-municipal");
+  const normalized = users.map((user) => ({
+    ...user,
     status: user.status === "ATIVO" ? "Ativo" : "Inativo",
-    lastAccess: "Não informado",
-    lastSync: index % 2 === 0 ? "22/11/2026, 09:00" : undefined,
-    operationalFunctions: user.funcao === "CAMPO" ? ["CAMPO"] : ["DIGITACAO"],
-  }));
+  })) as UserAccount[];
   return (
     <UsersDashboard
       initialUsers={normalized}
-      territoryNames={territories.map((item) => item.name ?? item.nome ?? "")}
+      municipalityName={configuration.municipio}
+      municipalityState={configuration.state}
+      territoryNames={[
+        ...territories.map((item) => item.name ?? item.nome ?? ""),
+        ...(configuration.secretariats ?? []).map((item) => item.name),
+        ...(configuration.units ?? []).map((item) => item.name),
+      ].filter(Boolean)}
     />
   );
 }

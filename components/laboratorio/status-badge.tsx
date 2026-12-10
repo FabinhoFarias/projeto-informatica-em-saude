@@ -1,4 +1,4 @@
-import type { LaboratorySampleStatus } from "@/lib/laboratorio/demo-data";
+import type { LaboratorySampleStatus } from "@/app/api/contracts";
 
 const statusPresentation: Record<
   LaboratorySampleStatus,

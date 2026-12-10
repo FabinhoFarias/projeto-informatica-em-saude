@@ -1,29 +1,57 @@
-# Organização do front por domínio
+# Organização DDD do front e da API
 
-O front usa contextos funcionais para agrupar interfaces e componentes. As páginas em `app/(dashboard)/` definem apenas a rota e compõem a tela. Os contratos, regras e dados de demonstração ficam em `lib/<contexto>/`; os componentes visuais ficam em `components/<contexto>/` com os mesmos nomes de contexto. Isso organiza o protótipo sem afirmar que já existe um backend ou persistência DDD.
+**Revisado em:** 08/12/2026
 
-| Contexto | Responsabilidade | Código de domínio/aplicação | Interface |
-|---|---|---|---|
-| `territorios` | Município, bairro, indicadores e nível territorial | `lib/territorios/types.ts`, `demo-data.ts`, `risk.ts` | `components/territorios/risk-badge.tsx` |
-| `priorizacao` | Regra de sinal, motivos e sugestão para revisão | `lib/priorizacao/types.ts`, `rules.ts`, `recommendations.ts`, `demo-data.ts` | `components/priorizacao/priorizacao-territorial.tsx` |
-| `vigilancia` | Leitura situacional e visão geral | Consome contratos territoriais e indicadores de demonstração | `components/vigilancia/` |
-| `ingestao` | Leitura, normalização e resultado de planilha no navegador | `lib/ingestao/types.ts`, `processor.ts`, `demo-data.ts` | `components/ingestao/` |
-| `planejamento` | Cenários ilustrativos de alocação de recursos | Lógica local da tela; ainda não é um simulador epidemiológico validado | `components/planejamento/` |
-| `identidade` | Perfis, permissões e usuários fictícios | `lib/identidade/permissions.ts`, `types.ts`, `demo-users.ts` | `components/identidade/` |
-| `operacao` | Posições dos agentes, focos informados e concentração por célula | `lib/operacao/hotspots.ts`, `import-locations.ts` | `components/operacao/hotspot-workspace.tsx` |
-| `plataforma` | Navegação, layout e apresentação genérica | `lib/plataforma/navigation.ts`, `format.ts` | `components/plataforma/` |
+O projeto não mantém mais uma pasta `lib/` genérica. A organização separa o domínio e os casos de uso da infraestrutura mock, os contratos HTTP consumidos pelo front e os helpers de apresentação.
 
-## Regras de dependência
+## Camadas e dependências
 
-1. `app` importa a interface do contexto e não contém regra de negócio.
-2. `components/<contexto>` pode importar contratos e serviços de `lib/<contexto>` e de contextos dos quais depende; regras puras não devem importar React.
-3. `plataforma` concentra estrutura e componentes genéricos. Um elemento específico de risco territorial pertence a `territorios`, mesmo que seja usado em várias telas.
-4. `priorizacao` pode consultar `territorios`; `territorios` não depende de `priorizacao`.
-5. Dados fictícios ficam em arquivos `demo-data.ts` para serem identificados e substituídos por adaptadores reais no futuro.
-6. Interfaces de tipos descrevem contratos locais da UI; não são contratos de API oficial, RNDS ou banco municipal.
+```text
+app/(dashboard) — páginas e ações: carregam dados e chamam a API
+        ↓
+app/api — cliente HTTP, serviços e contratos públicos
+        ↓
+backend/application — casos de uso e coordenação de operações
+        ↓
+backend/domain — entidades, regras e portas/repositórios
+        ↑
+backend/infrastructure — adaptadores e dados mockados por domínio
 
-## Ao adicionar uma funcionalidade
+components — exibe props recebidas e emite eventos/callbacks
+app/shared — helpers sem estado de negócio, usados pelo front
+```
 
-Defina primeiro o contexto e o tipo da informação em `lib/<contexto>/types.ts`; implemente a regra pura e teste-a; adicione os dados de demonstração somente se a tela ainda não tiver fonte real; crie o componente em `components/<contexto>/`; por último, conecte a rota em `app`. Se dois contextos compartilharem um contrato, mova apenas o contrato comum para um módulo explícito, sem recriar um arquivo genérico que acumule todos os dados do painel.
+O código de `backend/domain` não importa componentes, Next.js, Express ou dados mockados. Os casos de uso recebem dependências por interfaces; a infraestrutura implementa essas interfaces. O front importa contratos HTTP e não importa dados da infraestrutura.
 
-Esta organização prepara a evolução do protótipo. A autorização por perfil ainda é demonstrativa, a decisão da priorização não persiste e o processamento de planilhas permanece no navegador. Esses limites constam no [roteiro do Marco 2](../marco2MvpSadc.md) e no [documento de requisitos](../documento_de_requisitos.md).
+## Diretórios
+
+| Caminho | Responsabilidade |
+| --- | --- |
+| `backend/domain/<domínio>` | Tipos e regras de negócio independentes de framework e armazenamento. |
+| `backend/application/use-cases` | Operações da aplicação; coordenam domínio e portas. |
+| `backend/domain/repositories` | Portas que descrevem consultas e persistência necessárias aos casos de uso. |
+| `backend/infrastructure/repositories` | Implementações mockadas ou em memória dessas portas. |
+| `backend/infrastructure/mock-data/<domínio>.ts` | Fixtures atualmente usadas pelos endpoints da API. |
+| `backend/infrastructure/mock-data/scenarios/<domínio>` | Cenários demonstrativos migrados de `lib/`, agrupados por contexto. Não são importados pelo front. |
+| `app/api/contracts.ts` | DTOs públicos e tipos de payload/resposta usados pelo front. |
+| `app/api/services.ts` e `client.ts` | Chamadas da API realizadas pelas páginas e ações em `app/`. |
+| `app/shared/<domínio>` | Helpers client-safe de parsing/apresentação sem fixtures. |
+| `components/<domínio>` | Componentes de interface; recebem dados por props e emitem eventos. |
+
+## Fixtures e fonte dos dados
+
+As fixtures que estavam em `lib/**/demo-data.ts`, `demo-users.ts`, `operations-data.ts`, `casas-demo.ts` e `mockups/` foram transferidas para `backend/infrastructure/mock-data/scenarios/`, separadas por contexto. Os dados ativos da API continuam nos módulos `backend/infrastructure/mock-data/<domínio>.ts` e nos repositórios mockados. Ao substituir o mock pelo banco, a rota e o componente devem continuar usando o mesmo caso de uso e contrato; troca-se a implementação do repositório.
+
+O diretório `scenarios/` preserva cenários demonstrativos completos que não são a fonte de leitura das rotas atuais. Evite conectá-los diretamente a páginas ou componentes. Para alterar o que a API realmente entrega, altere a fixture canônica usada pelo repositório/API do domínio ou conecte um novo adaptador.
+
+## Regras para novas funcionalidades
+
+1. Defina entidades e invariantes em `backend/domain/<domínio>`.
+2. Defina a porta de leitura/escrita no domínio e implemente o caso de uso em `backend/application/use-cases`.
+3. Se a implementação atual for demonstrativa, coloque os dados em `backend/infrastructure/mock-data/<domínio>.ts` e injete o repositório mockado.
+4. Exponha ou atualize o DTO em `app/api/contracts.ts` e o endpoint em `app/api/server`.
+5. Faça a chamada somente na página ou Server Action em `app/`; passe a resposta ao componente.
+6. O componente não importa fixture, repositório, módulo de `backend/` ou helper de domínio. Ele apresenta props e comunica eventos.
+7. Helpers usados pelo navegador ficam em `app/shared/`, sem importar `backend/infrastructure`.
+
+Os dados dos diretórios `mock-data` e `scenarios` são demonstrativos e em memória. Eles não equivalem a persistência nem a informação oficial de saúde.

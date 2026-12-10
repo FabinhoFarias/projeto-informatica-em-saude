@@ -1,7 +1,6 @@
 import { Panel } from "@/components/plataforma/dashboard-ui";
 import { SampleStatusBadge } from "@/components/laboratorio/status-badge";
-import type { LaboratorySampleMock } from "@/lib/laboratorio/demo-data";
-import { municipalClientsDemo } from "@/lib/administracao/demo-data";
+import type { LaboratorySampleDTO } from "@/app/api/contracts";
 
 export type SampleFilter = "PENDENTES" | "CONCLUIDAS" | "TODAS";
 
@@ -13,20 +12,19 @@ const filters: Array<{ id: SampleFilter; label: string }> = [
 
 export function SampleQueue({
   samples,
+  primaryColor,
   selectedId,
   filter,
   onFilterChange,
   onSelect,
 }: {
-  samples: LaboratorySampleMock[];
+  samples: LaboratorySampleDTO[];
+  primaryColor: string;
   selectedId: string;
   filter: SampleFilter;
   onFilterChange: (filter: SampleFilter) => void;
   onSelect: (id: string) => void;
 }) {
-  const primaryColor =
-    municipalClientsDemo.find((client) => client.id === "lagoa-de-itaenga")
-      ?.branding.primaryColor ?? "#006b4f";
   return (
     <Panel
       title="Fila de amostras"

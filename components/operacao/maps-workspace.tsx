@@ -5,10 +5,12 @@ import { HotspotWorkspace } from "@/components/operacao/hotspot-workspace";
 import { GoogleMapViewport } from "@/components/operacao/google-map-viewport";
 import { MapViewport } from "@/components/operacao/map-viewport";
 import { PageHeading } from "@/components/plataforma/dashboard-ui";
+import type { HotspotSnapshotDTO } from "@/app/api/contracts";
 
 const hasGoogleMapsKey = Boolean(process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY);
 
 export function MapsWorkspace({ apiData: _apiData }: { apiData?: unknown }) {
+  const apiHotspots = (_apiData as { hotspots?: HotspotSnapshotDTO } | undefined)?.hotspots;
   const apiProperties = Array.isArray(
     (_apiData as { properties?: unknown[] } | undefined)?.properties,
   )
@@ -24,8 +26,8 @@ export function MapsWorkspace({ apiData: _apiData }: { apiData?: unknown }) {
       quarteirao: String(row.quarteirao ?? ""),
       sequenciaPercurso: Number(row.sequenciaPercurso ?? index + 1),
       pontoMapa: (row.pontoMapa as { x: number; y: number } | undefined) ?? {
-        x: 10 + ((index * 17) % 80),
-        y: 15 + ((index * 29) % 70),
+        x: 0,
+        y: 0,
       },
     };
   });
@@ -65,7 +67,7 @@ export function MapsWorkspace({ apiData: _apiData }: { apiData?: unknown }) {
         </button>
       </div>
       {layer === "hotspots" ? (
-        <HotspotWorkspace />
+        <HotspotWorkspace apiData={apiHotspots} />
       ) : (
         <section className="min-w-0 overflow-hidden border border-slate-200 bg-white p-2 sm:p-4">
           <MapViewport

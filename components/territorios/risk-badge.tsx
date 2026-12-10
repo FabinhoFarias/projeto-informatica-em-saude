@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
-import { riskColors } from "@/lib/territorios/risk";
-import type { RiskLevel } from "@/lib/territorios/types";
+import { riskColors } from "@/components/territorios/risk-colors";
+import type { RiskLevel } from "@/app/api/contracts";
 
 export function RiskBadge({ risk }: { risk: RiskLevel }) {
   const colors = riskColors[risk];

@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, type ReactNode } from "react";
-import type { Role } from "@/lib/identidade/permissions";
+import type { Role } from "@/app/shared/identidade/permissions";
 
 const RoleContext = createContext<Role>("GESTOR");
 

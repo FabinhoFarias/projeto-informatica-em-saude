@@ -1,40 +1,57 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import {
+  getRoleHomeRoute,
+  roleLabels,
+  roles,
+  type Role,
+} from "@/app/shared/identidade/permissions";
 
 export default function LoginPage() {
   const router = useRouter();
   const [password, setPassword] = useState("");
+  const [role, setRole] = useState<Role>("GESTOR");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const redirect = new URLSearchParams(window.location.search).get(
+      "redirect",
+    );
+    if (redirect === "/simulacao") setRole("ADMIN");
+  }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
     setError("");
     try {
-      const response = await fetch("/v1/auth/login", {
+      const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email: "vigia@email.com",
           password,
-          role: "GESTOR",
+          role,
         }),
       });
       const body = (await response.json()) as {
-        data?: { accessToken?: string };
+        data?: { user?: { id: string } };
         error?: string;
       };
-      if (!response.ok || !body.data?.accessToken) {
+      if (!response.ok || !body.data?.user?.id) {
         throw new Error(body.error ?? "Não foi possível entrar na plataforma.");
       }
-      localStorage.setItem("vigia.accessToken", body.data.accessToken);
       const redirect = new URLSearchParams(window.location.search).get(
         "redirect",
       );
-      router.push(redirect || "/painel");
+      const safeRedirect =
+        redirect?.startsWith("/") && !redirect.startsWith("//")
+          ? redirect
+          : getRoleHomeRoute(role);
+      router.replace(safeRedirect);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Falha ao entrar.");
     } finally {
@@ -62,6 +79,20 @@ export default function LoginPage() {
               value="vigia@email.com"
               className="mt-1 h-11 w-full border border-slate-300 bg-slate-50 px-3 text-slate-700"
             />
+          </label>
+          <label className="block text-sm font-semibold text-slate-700">
+            Perfil inicial
+            <select
+              value={role}
+              onChange={(event) => setRole(event.target.value as Role)}
+              className="mt-1 h-11 w-full border border-slate-300 bg-white px-3"
+            >
+              {roles.map((option) => (
+                <option key={option} value={option}>
+                  {roleLabels[option]}
+                </option>
+              ))}
+            </select>
           </label>
           <label className="block text-sm font-semibold text-slate-700">
             Senha

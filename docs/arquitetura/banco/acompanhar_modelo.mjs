@@ -45,5 +45,5 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
   });
 }
 
-console.log('Acompanhando modelo_completo.puml. Salve para atualizar HTML e SVG. Ctrl+C encerra.');
+console.log('Acompanhando modelo_completo.puml. Salve para atualizar o SVG; o editor HTML lê o PUML diretamente. Ctrl+C encerra.');
 render();

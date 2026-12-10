@@ -27,6 +27,9 @@ export interface ManagerDashboardData {
     id: string;
     name: string;
     district?: string;
+    atribuidos?: number;
+    visitados?: number;
+    pendentes?: number;
     cobertura?: number;
     status?: string;
     coverage?: number;
@@ -49,6 +52,10 @@ export interface ManagerDashboardData {
     numero: number;
     bairro: string;
     aceId?: string | null;
+    imoveisTotal?: number;
+    visitados?: number;
+    pendentes?: number;
+    cobertura?: number;
   }>;
   propertiesTotal: number;
   municipality: { name: string; state: string; prefeitura: string };
@@ -65,12 +72,6 @@ export interface ManagerDashboardData {
     vectorFoci: number;
     apsCases: number;
     apsStatus: string;
-  }>;
-  properties: Array<{
-    id: string;
-    neighborhood: string;
-    quarteirao?: number | string;
-    lastVisitStatus?: string;
   }>;
   dailyReport: {
     dates: string[];
@@ -141,25 +142,12 @@ export function ManagerOperationsDashboard({
   );
   const blockRows = useMemo(
     () =>
-      apiData.blocks.map((block) => {
-        const properties = apiData.properties.filter(
-          (property) => Number(property.quarteirao) === block.numero,
-        ).length;
-        const visited = apiData.properties.filter(
-          (property) =>
-            Number(property.quarteirao) === block.numero &&
-            property.lastVisitStatus,
-        ).length;
-        const coverage = properties
-          ? Math.round((visited / properties) * 100)
-          : 0;
-        return {
-          number: block.numero,
-          properties,
-          coverage,
-          visited,
-        };
-      }),
+      apiData.blocks.map((block) => ({
+        number: block.numero,
+        properties: block.imoveisTotal ?? 0,
+        coverage: block.cobertura ?? 0,
+        visited: block.visitados ?? 0,
+      })),
     [apiData],
   );
   const filteredBlocks = blockRows.filter((block) =>
@@ -582,7 +570,7 @@ export function ManagerOperationsDashboard({
             calculados a partir das atribuições e sincronizações da API.
           </p>
           <p className="mt-4 text-xs text-slate-500">
-            Imóveis retornados pela API: {apiData.propertiesTotal}
+            Imóveis atribuídos no ciclo: {apiData.propertiesTotal}
           </p>
         </Panel>
       </div>

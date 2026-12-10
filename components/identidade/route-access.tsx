@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { canAccessPath } from "@/lib/identidade/permissions";
+import { canAccessPath } from "@/app/shared/identidade/permissions";
 import { useRole } from "@/components/identidade/rbac-context";
 
 export function RouteAccess({ children }: { children: ReactNode }) {
