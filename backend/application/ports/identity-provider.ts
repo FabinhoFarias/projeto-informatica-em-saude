@@ -37,6 +37,10 @@ export interface IdentityProvider {
   authenticateDemoUser(
     credentials: DemoUserCredentials,
   ): Promise<IssuedIdentitySession | null>;
+  switchDemoUserRole(
+    principal: IdentityPrincipal,
+    role: string,
+  ): Promise<IssuedIdentitySession | null>;
   authenticateIntegrationClient(
     credentials: IntegrationClientCredentials,
   ): Promise<IssuedIdentitySession | null>;

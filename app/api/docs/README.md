@@ -98,6 +98,8 @@ Em produção:
 
 `GET /health` é público. O navegador autentica-se pelo BFF `POST /api/auth/login`. O provedor de identidade emite a sessão e o BFF entrega o JWT somente em cookie `HttpOnly`, `SameSite=Lax`, `Secure` em produção e com expiração de 30 minutos. O JSON de login contém somente dados públicos de sessão, nunca o token. A rota também valida `Origin` e limita a cinco falhas por IP em uma janela de 15 minutos. Repetir ciclos de falha aumenta o bloqueio progressivamente (15, 30, 60 minutos, até 24 horas); sucesso limpa a contagem daquele IP.
 
+No ambiente demonstrativo, a tela de login permite escolher o perfil inicial. Depois de autenticado, `POST /api/auth/switch-role` troca o perfil sem solicitar a senha novamente: exige o cookie de sessão válido, valida a origem, emite outro token com as permissões do novo perfil e substitui o cookie `HttpOnly`. Em produção, esse fluxo permanece disponível somente enquanto `API_DEMO_MODE=true`; não representa a troca de papel de uma identidade real.
+
 O Express mantém `POST /v1/auth/login` para clientes web de desenvolvimento e testes; também emite o JWT somente em cookie, não no JSON. Em produção, o navegador não deve chamar diretamente esse endpoint nem conhecer `API_BASE_URL`; os dados das páginas passam por chamadas server-side do Next. Endpoints HTTP não são secretos e continuam visíveis para qualquer cliente que os consuma: a proteção é autenticação, autorização, escopo e validação, não ocultação de URL.
 
 ```http

@@ -70,6 +70,10 @@ const scopedUsers: Record<string, Record<string, OrganizationScope>> = {
       unidadeIds: ["li-vigilancia-urbana", "li-vigilancia-rural"],
     },
     "u-8": { secretariaIds: ["li-saude"], unidadeIds: ["li-vigilancia-rural"] },
+    "u-9": {
+      secretariaIds: ["li-saude"],
+      unidadeIds: ["li-vigilancia-urbana", "li-vigilancia-rural"],
+    },
     "u-10": {
       secretariaIds: ["li-saude"],
       unidadeIds: ["li-vigilancia-rural"],
@@ -82,6 +86,10 @@ const scopedUsers: Record<string, Record<string, OrganizationScope>> = {
       unidadeIds: ["recife-vigilancia-urbana", "recife-vigilancia-rural"],
     },
     "recife-epi": {
+      secretariaIds: ["recife-saude"],
+      unidadeIds: ["recife-vigilancia-urbana", "recife-vigilancia-rural"],
+    },
+    "recife-aps": {
       secretariaIds: ["recife-saude"],
       unidadeIds: ["recife-vigilancia-urbana", "recife-vigilancia-rural"],
     },

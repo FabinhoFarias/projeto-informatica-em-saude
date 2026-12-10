@@ -56,7 +56,19 @@ export function DashboardShell({
 
   const handleLogout = () => setLoggedOut(true);
   const handleResume = () => setLoggedOut(false);
-  const handleRoleChange = (nextRole: Role) => {
+  const handleRoleChange = async (nextRole: Role) => {
+    if (nextRole === role) return;
+    const response = await fetch("/api/auth/switch-role", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify({ role: nextRole }),
+    });
+    const body = (await response.json()) as { error?: string };
+    if (!response.ok) {
+      throw new Error(body.error ?? "Não foi possível trocar de perfil.");
+    }
+
     setRole(nextRole);
     setLoggedOut(false);
 

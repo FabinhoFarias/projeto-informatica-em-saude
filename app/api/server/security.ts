@@ -11,6 +11,7 @@ export type ApiRole =
   | "LABORATORISTA"
   | "DIGITADOR"
   | "EPIDEMIOLOGISTA"
+  | "PROFISSIONAL_APS"
   | "INTEGRATION";
 
 export type AuthenticatedUser = IdentityPrincipal & { role: ApiRole };
@@ -107,6 +108,12 @@ export const permissions: Record<ApiRole, ApiPermission[]> = {
     "reports:export",
     "maps:read",
     "prioritization:read",
+    "diagnosis:read",
+  ],
+  PROFISSIONAL_APS: [
+    "territory:read",
+    "visits:read",
+    "reports:read",
     "diagnosis:read",
   ],
   INTEGRATION: [],

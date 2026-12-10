@@ -20,6 +20,7 @@ const loginSchema = z.object({
     "LABORATORISTA",
     "DIGITADOR",
     "EPIDEMIOLOGISTA",
+    "PROFISSIONAL_APS",
   ]),
 });
 

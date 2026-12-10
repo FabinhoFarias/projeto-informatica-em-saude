@@ -137,6 +137,31 @@ export class MockIdentityProvider implements IdentityProvider {
     };
   }
 
+  async switchDemoUserRole(
+    principal: IdentityPrincipal,
+    role: string,
+  ): Promise<IssuedIdentitySession | null> {
+    if (principal.clientType !== "WEB") return null;
+    const result = createDemoLogin(
+      principal.email,
+      process.env.SENHA_DEMO ?? "vigia-demo-local",
+      role,
+      "WEB",
+    );
+    if (!result.ok) {
+      if (result.status === 503) {
+        throw new IdentityProviderUnavailableError(result.message);
+      }
+      return null;
+    }
+    return {
+      principal: result.user,
+      accessToken: result.token,
+      tokenType: "Bearer",
+      expiresIn: 1800,
+    };
+  }
+
   async authenticateIntegrationClient(
     credentials: IntegrationClientCredentials,
   ): Promise<IssuedIdentitySession | null> {

@@ -18,6 +18,7 @@ const roles: DemoRole[] = [
   "LABORATORISTA",
   "DIGITADOR",
   "EPIDEMIOLOGISTA",
+  "PROFISSIONAL_APS",
 ];
 
 export type DemoLoginResult =
@@ -80,6 +81,7 @@ export function createDemoLogin(
     LABORATORISTA: "u-6",
     DIGITADOR: "u-7",
     EPIDEMIOLOGISTA: "u-3",
+    PROFISSIONAL_APS: "u-9",
   };
   const recifeIds: Record<DemoRole, string> = {
     ADMIN: "recife-admin",
@@ -88,6 +90,7 @@ export function createDemoLogin(
     LABORATORISTA: "recife-lab",
     DIGITADOR: "recife-digitador",
     EPIDEMIOLOGISTA: "recife-epi",
+    PROFISSIONAL_APS: "recife-aps",
   };
   const id = municipalityId === "recife" ? recifeIds[role] : lagoaIds[role];
   const user: AuthenticatedUser = {
