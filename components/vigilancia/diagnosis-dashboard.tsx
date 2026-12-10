@@ -46,7 +46,6 @@ function pointsFor(values: number[]) {
 export function DiagnosisDashboard({ apiData }: { apiData?: unknown }) {
   const [sortKey, setSortKey] = useState<SortKey>("vectorFoci");
   const [ascending, setAscending] = useState(false);
-  const [sensitivity, setSensitivity] = useState(60);
   const response =
     apiData && typeof apiData === "object"
       ? (apiData as {
@@ -327,46 +326,6 @@ export function DiagnosisDashboard({ apiData }: { apiData?: unknown }) {
               agregados.
             </p>
           </Panel>
-
-          <PermissionGate permission="model:calibrate">
-            <Panel
-              title="Calibração do modelo"
-              description={`Ajuste demonstrativo da sensibilidade para sinalização territorial em ${municipality.name}.`}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <p className="text-sm font-medium text-slate-800">
-                    Sensibilidade do alerta antecipado
-                  </p>
-                  <p className="mt-1 text-xs text-slate-500">
-                    Valores maiores sinalizam mais territórios para revisão
-                    epidemiológica.
-                  </p>
-                </div>
-                <span className="text-lg font-bold text-slate-900">
-                  {sensitivity}%
-                </span>
-              </div>
-              <input
-                aria-label="Sensibilidade do modelo"
-                type="range"
-                min={20}
-                max={90}
-                step={5}
-                value={sensitivity}
-                onChange={(event) => setSensitivity(Number(event.target.value))}
-                className="mt-4 h-2 w-full cursor-pointer accent-blue-700"
-              />
-              <p role="status" className="mt-2 text-xs text-slate-600">
-                Pré-visualização:{" "}
-                {Math.min(
-                  activeNeighborhoods.length,
-                  Math.round((activeNeighborhoods.length * sensitivity) / 100),
-                )}{" "}
-                territórios sinalizados para validação.
-              </p>
-            </Panel>
-          </PermissionGate>
 
           <Panel
             title="Matriz de vulnerabilidade territorial"

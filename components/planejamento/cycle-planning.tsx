@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
 import { PageHeading, Panel } from "@/components/plataforma/dashboard-ui";
 
 export function CyclePlanning({ apiData }: { apiData?: unknown }) {
@@ -15,6 +16,8 @@ export function CyclePlanning({ apiData }: { apiData?: unknown }) {
             fim?: string;
             atividades?: string[];
           }>;
+          selectedCycleId?: string;
+          year?: number;
           territories?: Array<{ id: string; name?: string; nome?: string }>;
           actions?: Array<{
             id?: string;
@@ -35,7 +38,12 @@ export function CyclePlanning({ apiData }: { apiData?: unknown }) {
     : [];
   const apiCycles = Array.isArray(data.cycles) ? data.cycles : [];
   const currentCycle =
-    apiCycles.find((cycle) => cycle.status === "ATIVO") ?? apiCycles[0];
+    apiCycles.find((cycle) => cycle.id === data.selectedCycleId) ??
+    apiCycles.find((cycle) => cycle.status === "ATIVO") ??
+    apiCycles[0];
+  const year = data.year ?? new Date().getFullYear();
+  const cycleIsOpen =
+    currentCycle?.status === "ATIVO" || currentCycle?.status === "ABERTO";
   const municipalityName = data.municipality ?? "Prefeitura";
   const mappedTerritories = (data.territories ?? []).map((item) => ({
     id: item.id,
@@ -49,19 +57,32 @@ export function CyclePlanning({ apiData }: { apiData?: unknown }) {
   const [actionName, setActionName] = useState("");
   const [actionActivity, setActionActivity] = useState(options[0] ?? "");
   const [actionTerritories, setActionTerritories] = useState<string[]>([]);
-  const [actions, setActions] = useState<
-    Array<{ name: string; activity: string; territories: string[] }>
-  >(
-    (data.actions ?? []).map((action) => ({
-      name: action.nome ?? action.name ?? "Ação do ciclo",
-      activity:
-        action.atividade ?? action.activity ?? "Atividade não informada",
-      territories:
-        action.territories ??
-        action.territoryIds ??
-        (action.bairroId ? [action.bairroId] : []),
-    })),
+  const cycleActionRows = data.actions ?? [];
+  const initialActions = useMemo(
+    () =>
+      cycleActionRows.map((action) => ({
+        name: action.nome ?? action.name ?? "Ação do ciclo",
+        activity:
+          action.atividade ?? action.activity ?? "Atividade não informada",
+        territories:
+          action.territories ??
+          action.territoryIds ??
+          (action.bairroId ? [action.bairroId] : []),
+      })),
+    [cycleActionRows],
   );
+  const [actions, setActions] = useState(initialActions);
+
+  useEffect(() => {
+    setName(currentCycle?.nome ?? "");
+    setStart(currentCycle?.inicio ?? "");
+    setEnd(currentCycle?.fim ?? "");
+    setActivities(currentCycle?.atividades ?? []);
+    setPublished(cycleIsOpen);
+    setActions(initialActions);
+    setActionTerritories([]);
+    setActionName("");
+  }, [currentCycle, cycleIsOpen, initialActions]);
   const toggle = (activity: string) =>
     setActivities((current) =>
       current.includes(activity)
@@ -92,12 +113,63 @@ export function CyclePlanning({ apiData }: { apiData?: unknown }) {
       <PageHeading
         eyebrow={`${municipalityName} · gestão operacional`}
         title="Planejamento por ciclo"
-        description="Organize um único ciclo com várias atividades, territórios e ACEs antes da publicação do trabalho de campo."
+        description="Os seis ciclos bimestrais do ano já ficam disponíveis. Selecione um para consultar o planejamento e as ações registradas."
       />
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+      <Panel
+        title={`Ciclos de ${year}`}
+        description="Selecione um ciclo para consultar suas atividades, territórios e ações."
+      >
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {apiCycles.map((cycle) => {
+            const isOpen =
+              cycle.status === "ATIVO" || cycle.status === "ABERTO";
+            const isSelected = cycle.id === currentCycle?.id;
+            const href = `/planejamento?ano=${year}&ciclo=${encodeURIComponent(cycle.id)}`;
+            return (
+              <Link
+                key={cycle.id}
+                href={href}
+                aria-current={isSelected ? "page" : undefined}
+                className={`flex min-h-24 items-start justify-between gap-3 border p-4 transition-colors ${
+                  isSelected
+                    ? "border-emerald-800 bg-emerald-50"
+                    : "border-slate-200 bg-white hover:border-emerald-700"
+                }`}
+              >
+                <span>
+                  <span className="block font-semibold text-slate-900">
+                    {cycle.nome}
+                  </span>
+                  <span className="mt-1 block text-xs text-slate-500">
+                    {cycle.inicio} a {cycle.fim}
+                  </span>
+                </span>
+                <span
+                  className={`shrink-0 rounded-full px-2 py-1 text-xs font-semibold ${
+                    isOpen
+                      ? "bg-emerald-100 text-emerald-800"
+                      : "bg-slate-100 text-slate-600"
+                  }`}
+                >
+                  {isOpen ? "Aberto" : "Fechado"}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </Panel>
+      <div className="mt-5 grid gap-5 xl:grid-cols-2">
         <Panel
-          title="Configuração do ciclo"
-          description="As atividades ocorrem dentro do mesmo ciclo e podem compartilhar os imóveis atribuídos."
+          title={
+            currentCycle
+              ? `Planejamento: ${currentCycle.nome}`
+              : "Planejamento do ciclo"
+          }
+          description={
+            cycleIsOpen
+              ? "Edite as atividades e ações do ciclo aberto."
+              : "Ciclo fechado: os dados ficam disponíveis somente para consulta."
+          }
         >
           <div className="space-y-4">
             <label className="block text-sm font-semibold text-slate-700">
@@ -105,7 +177,8 @@ export function CyclePlanning({ apiData }: { apiData?: unknown }) {
               <input
                 value={name}
                 onChange={(event) => setName(event.target.value)}
-                className="mt-1 min-h-10 w-full border border-slate-300 px-3 font-normal"
+                disabled={!cycleIsOpen}
+                className="mt-1 min-h-10 w-full border border-slate-300 px-3 font-normal disabled:bg-slate-100 disabled:text-slate-500"
               />
             </label>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -115,7 +188,8 @@ export function CyclePlanning({ apiData }: { apiData?: unknown }) {
                   type="date"
                   value={start}
                   onChange={(event) => setStart(event.target.value)}
-                  className="mt-1 min-h-10 w-full border border-slate-300 px-3 font-normal"
+                  disabled={!cycleIsOpen}
+                  className="mt-1 min-h-10 w-full border border-slate-300 px-3 font-normal disabled:bg-slate-100 disabled:text-slate-500"
                 />
               </label>
               <label className="text-sm font-semibold text-slate-700">
@@ -124,7 +198,8 @@ export function CyclePlanning({ apiData }: { apiData?: unknown }) {
                   type="date"
                   value={end}
                   onChange={(event) => setEnd(event.target.value)}
-                  className="mt-1 min-h-10 w-full border border-slate-300 px-3 font-normal"
+                  disabled={!cycleIsOpen}
+                  className="mt-1 min-h-10 w-full border border-slate-300 px-3 font-normal disabled:bg-slate-100 disabled:text-slate-500"
                 />
               </label>
             </div>
@@ -142,6 +217,7 @@ export function CyclePlanning({ apiData }: { apiData?: unknown }) {
                       type="checkbox"
                       checked={activities.includes(activity)}
                       onChange={() => toggle(activity)}
+                      disabled={!cycleIsOpen}
                       className="h-4 w-4 accent-emerald-800"
                     />
                     {activity}
@@ -152,104 +228,82 @@ export function CyclePlanning({ apiData }: { apiData?: unknown }) {
             <button
               type="button"
               onClick={() => setPublished(true)}
-              className="min-h-10 w-full bg-emerald-800 px-4 text-sm font-semibold text-white hover:bg-emerald-900"
+              disabled={!cycleIsOpen}
+              className="min-h-10 w-full bg-emerald-800 px-4 text-sm font-semibold text-white hover:bg-emerald-900 disabled:cursor-not-allowed disabled:bg-slate-300"
             >
-              {published ? "Ciclo publicado para os ACEs" : "Publicar ciclo"}
+              {!cycleIsOpen
+                ? "Ciclo fechado — somente leitura"
+                : published
+                  ? "Ciclo publicado para os ACEs"
+                  : "Publicar ciclo"}
             </button>
-            <div className="border-t border-slate-200 pt-4">
-              <p className="mb-1 text-sm font-semibold text-slate-700">
-                Ações específicas por bairro
-              </p>
-              <p className="mb-3 text-xs leading-5 text-slate-500">
-                Crie uma ação direcionada a um ou mais bairros dentro deste
-                mesmo ciclo.
-              </p>
-              <div className="space-y-3">
-                <input
-                  value={actionName}
-                  onChange={(event) => setActionName(event.target.value)}
-                  placeholder="Ex.: Mutirão de recuperação"
-                  className="min-h-10 w-full border border-slate-300 px-3 text-sm"
-                />
-                <select
-                  value={actionActivity}
-                  onChange={(event) => setActionActivity(event.target.value)}
-                  className="min-h-10 w-full border border-slate-300 bg-white px-3 text-sm"
-                >
-                  {options.map((item) => (
-                    <option key={item}>{item}</option>
-                  ))}
-                </select>
-                <div className="grid max-h-32 gap-2 overflow-y-auto sm:grid-cols-2">
-                  {mappedTerritories.slice(0, 12).map((territory) => (
-                    <label
-                      key={territory.id}
-                      className="flex items-center gap-2 text-xs text-slate-700"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={actionTerritories.includes(territory.name)}
-                        onChange={() => toggleTerritory(territory.name)}
-                        className="h-4 w-4 accent-emerald-800"
-                      />
-                      {territory.name}
-                    </label>
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  onClick={addAction}
-                  disabled={
-                    !actionName.trim() || actionTerritories.length === 0
-                  }
-                  className="min-h-9 w-full border border-emerald-800 px-3 text-xs font-semibold text-emerald-800 enabled:hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  Adicionar ação ao ciclo
-                </button>
-              </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
+              <span>
+                {published ? "Ciclo publicado" : "Revisão antes da publicação"}
+              </span>
+              <span>
+                {start} a {end} · {activities.length} atividades ·{" "}
+                {mappedTerritories.length} territórios
+              </span>
             </div>
           </div>
         </Panel>
+
         <Panel
-          title={published ? "Ciclo publicado" : "Revisão antes da publicação"}
-          description="Confira o escopo e as atribuições que serão disponibilizadas aos agentes."
+          title="Ações específicas por bairro"
+          description="Direcione uma ação a um ou mais bairros dentro deste ciclo."
         >
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="border border-slate-200 p-4">
-              <p className="text-xs uppercase tracking-wide text-slate-500">
-                Período
-              </p>
-              <p className="mt-2 font-semibold text-slate-950">
-                {start} a {end}
-              </p>
-            </div>
-            <div className="border border-slate-200 p-4">
-              <p className="text-xs uppercase tracking-wide text-slate-500">
-                Atividades
-              </p>
-              <p className="mt-2 font-semibold text-slate-950">
-                {activities.length} no mesmo ciclo
-              </p>
-            </div>
-          </div>
-          <div className="mt-4">
-            <p className="mb-2 text-sm font-semibold text-slate-700">
-              Territórios atribuídos
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {mappedTerritories.slice(0, 8).map((territory) => (
-                <span
+          <div className="space-y-3">
+            <input
+              value={actionName}
+              onChange={(event) => setActionName(event.target.value)}
+              placeholder="Ex.: Mutirão de recuperação"
+              disabled={!cycleIsOpen}
+              className="min-h-10 w-full border border-slate-300 px-3 text-sm disabled:bg-slate-100"
+            />
+            <select
+              value={actionActivity}
+              onChange={(event) => setActionActivity(event.target.value)}
+              disabled={!cycleIsOpen}
+              className="min-h-10 w-full border border-slate-300 bg-white px-3 text-sm disabled:bg-slate-100"
+            >
+              {options.map((item) => (
+                <option key={item}>{item}</option>
+              ))}
+            </select>
+            <div className="grid max-h-40 gap-2 overflow-y-auto sm:grid-cols-2">
+              {mappedTerritories.slice(0, 12).map((territory) => (
+                <label
                   key={territory.id}
-                  className="border border-emerald-200 bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-800"
+                  className="flex items-center gap-2 text-xs text-slate-700"
                 >
+                  <input
+                    type="checkbox"
+                    checked={actionTerritories.includes(territory.name)}
+                    onChange={() => toggleTerritory(territory.name)}
+                    disabled={!cycleIsOpen}
+                    className="h-4 w-4 accent-emerald-800"
+                  />
                   {territory.name}
-                </span>
+                </label>
               ))}
             </div>
+            <button
+              type="button"
+              onClick={addAction}
+              disabled={
+                !cycleIsOpen ||
+                !actionName.trim() ||
+                actionTerritories.length === 0
+              }
+              className="min-h-9 w-full border border-emerald-800 px-3 text-xs font-semibold text-emerald-800 enabled:hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Adicionar ação ao ciclo
+            </button>
           </div>
           <div className="mt-5 border-t border-slate-200 pt-4">
             <p className="mb-2 text-sm font-semibold text-slate-700">
-              Ações específicas ({actions.length})
+              Ações cadastradas ({actions.length})
             </p>
             {actions.length === 0 ? (
               <p className="text-xs text-slate-500">
@@ -273,11 +327,6 @@ export function CyclePlanning({ apiData }: { apiData?: unknown }) {
               </div>
             )}
           </div>
-          <p className="mt-5 border-l-4 border-amber-500 bg-amber-50 p-3 text-sm leading-6 text-amber-900">
-            No ciclo, levantamento, tratamento, recuperação e pontos
-            estratégicos podem acontecer em conjunto. A ordem e o registro de
-            cada atividade continuam separados na ficha da visita.
-          </p>
         </Panel>
       </div>
     </div>

@@ -58,7 +58,8 @@ export const apiServices = {
     if (aceId) query.set("aceId", aceId);
     return apiServerFetch(`/v1/relatorios/periodo?${query.toString()}`);
   },
-  cycles: () => apiServerFetch("/v1/planejamento/ciclos"),
+  cycles: (year = new Date().getFullYear()) =>
+    apiServerFetch(`/v1/planejamento/ciclos?ano=${year}`),
   cycleActions: (id: string) =>
     apiServerFetch(`/v1/planejamento/ciclos/${id}/acoes`),
   maps: () => apiServerFetch("/v1/mapas"),

@@ -3,27 +3,41 @@ import { apiServices } from "@/app/api/services";
 
 export const instant = false;
 
-export default async function PlanejamentoPage() {
-  const cycles = await apiServices.cycles();
+type PlanningSearchParams = Promise<{ ciclo?: string; ano?: string }>;
+
+export default async function PlanejamentoPage({
+  searchParams,
+}: {
+  searchParams: PlanningSearchParams;
+}) {
+  const params = await searchParams;
+  const requestedYear = Number(params.ano ?? new Date().getFullYear());
+  const year = Number.isInteger(requestedYear)
+    ? requestedYear
+    : new Date().getFullYear();
+  const cycles = (await apiServices.cycles(year)) as Array<{
+    id: string;
+    status: string;
+  }>;
+  const selectedCycle =
+    cycles.find((cycle) => cycle.id === params.ciclo) ??
+    cycles.find((cycle) => cycle.status === "ATIVO") ??
+    cycles[0];
   const territories = await apiServices.territories();
   const configuration = (await apiServices.municipalConfiguration()) as {
     municipio: string;
     activityCatalog?: string[];
   };
-  const cycleId = Array.isArray(cycles)
-    ? String(
-        (
-          cycles.find(
-            (cycle) => (cycle as { status?: string }).status === "ATIVO",
-          ) as { id?: string } | undefined
-        )?.id ?? "",
-      )
-    : "";
-  const actions = cycleId ? await apiServices.cycleActions(cycleId) : [];
+  const actions = selectedCycle
+    ? await apiServices.cycleActions(selectedCycle.id)
+    : [];
+
   return (
     <CyclePlanning
       apiData={{
         cycles,
+        selectedCycleId: selectedCycle?.id,
+        year,
         territories,
         actions,
         municipality: configuration.municipio,

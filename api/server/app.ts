@@ -2127,12 +2127,72 @@ export function createApi(
   app.get(
     "/v1/:municipalityId/planejamento/ciclos",
     requirePermission("planning:read"),
-    (request, response) =>
-      response.json({
-        data: mockApiData.ciclos.filter(
-          (cycle) => cycle.municipalityId === request.user!.municipalityId,
-        ),
-      }),
+    (request, response) => {
+      const requestedYear = Number(
+        request.query.ano ?? new Date().getFullYear(),
+      );
+      if (
+        !Number.isInteger(requestedYear) ||
+        requestedYear < 2000 ||
+        requestedYear > 2100
+      ) {
+        return response.status(400).json({
+          error: { code: "INVALID_YEAR", message: "Informe um ano válido." },
+        });
+      }
+
+      const municipalityId = request.user!.municipalityId;
+      const periods = [
+        [
+          1,
+          "janeiro–fevereiro",
+          "01-01",
+          `02-${new Date(requestedYear, 2, 0).getDate()}`,
+        ],
+        [2, "março–abril", "03-01", "04-30"],
+        [3, "maio–junho", "05-01", "06-30"],
+        [4, "julho–agosto", "07-01", "08-31"],
+        [5, "setembro–outubro", "09-01", "10-31"],
+        [6, "novembro–dezembro", "11-01", "12-31"],
+      ] as const;
+      for (const [number, label, start, end] of periods) {
+        const inicio = `${requestedYear}-${start}`;
+        const fim = `${requestedYear}-${end}`;
+        const exists = mockApiData.ciclos.some(
+          (cycle) =>
+            cycle.municipalityId === municipalityId && cycle.inicio === inicio,
+        );
+        if (!exists) {
+          const today = new Intl.DateTimeFormat("sv-SE", {
+            timeZone: "America/Recife",
+          }).format(new Date());
+          const status =
+            today >= inicio && today <= fim
+              ? "ATIVO"
+              : today > fim
+                ? "ENCERRADO"
+                : "PLANEJADO";
+          mockApiData.ciclos.push({
+            id: `${municipalityId}-ciclo-${requestedYear}-${number}`,
+            municipalityId,
+            nome: `${label} / ${requestedYear}`,
+            inicio,
+            fim,
+            atividades: [],
+            status,
+          } as unknown as (typeof mockApiData.ciclos)[number]);
+        }
+      }
+
+      const cycles = mockApiData.ciclos
+        .filter(
+          (cycle) =>
+            cycle.municipalityId === municipalityId &&
+            cycle.inicio.startsWith(`${requestedYear}-`),
+        )
+        .sort((left, right) => left.inicio.localeCompare(right.inicio));
+      return response.json({ data: cycles });
+    },
   );
   app.get(
     "/v1/:municipalityId/planejamento/ciclos/:id/acoes",
