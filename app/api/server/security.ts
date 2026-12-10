@@ -124,8 +124,11 @@ export const allApiPermissions = Object.freeze(
 );
 
 const configuredSecret = process.env.API_JWT_SECRET;
+const isNextProductionBuild =
+  process.env.NEXT_PHASE === "phase-production-build";
 if (
   process.env.NODE_ENV === "production" &&
+  !isNextProductionBuild &&
   (!configuredSecret || configuredSecret.length < 32)
 ) {
   throw new Error(
