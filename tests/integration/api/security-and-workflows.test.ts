@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { after, before, describe, test } from "node:test";
 
 Reflect.set(process.env, "NODE_ENV", "test");
@@ -177,6 +178,141 @@ before(async () => {
 after(() => server.close());
 
 describe("VIGIA+ API — segurança e contratos", () => {
+  test("todas as rotas municipais documentadas exigem autenticação", async () => {
+    const specification = JSON.parse(
+      readFileSync("api/openapi-v1.json", "utf8"),
+    ) as {
+      paths: Record<string, Record<string, unknown>>;
+    };
+    const methods = new Set(["get", "post", "put", "patch", "delete"]);
+    const routes = Object.entries(specification.paths).flatMap(
+      ([template, operations]) =>
+        template.includes("{municipalityId}")
+          ? Object.keys(operations)
+              .filter((method) => methods.has(method))
+              .map((method) => ({ method, template }))
+          : [],
+    );
+    assert.ok(
+      routes.length >= 50,
+      "a matriz precisa cobrir todas as rotas municipais",
+    );
+
+    for (const { method, template } of routes) {
+      const path = template
+        .replaceAll("{municipalityId}", "lagoa-de-itaenga")
+        .replaceAll("{id}", "route-test-id")
+        .replaceAll("{operationUuid}", "route-test-operation");
+      const response = await fetch(`${baseUrl}${path}`, {
+        method: method.toUpperCase(),
+        ...(method === "post" || method === "patch" || method === "put"
+          ? {
+              headers: { "Content-Type": "application/json" },
+              body: "{}",
+            }
+          : {}),
+      });
+      assert.equal(response.status, 401, `${method.toUpperCase()} ${path}`);
+      assert.match(response.headers.get("cache-control") ?? "", /no-store/i);
+      await response.body?.cancel();
+    }
+  });
+
+  test("troca de perfil revoga a sessão anterior e mantém o escopo municipal", async () => {
+    const loginResponse = await fetch(`${baseUrl}/v1/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: "gestor-troca@vigia.local",
+        password: "vigia123",
+        role: "GESTOR",
+      }),
+    });
+    assert.equal(loginResponse.status, 200);
+    const priorToken = accessTokenFromCookie(loginResponse);
+
+    const switchResponse = await requestWithUnscopedPath(
+      "/v1/auth/switch-role",
+      priorToken,
+      {
+        method: "POST",
+        body: JSON.stringify({ role: "AGENTE_CAMPO" }),
+      },
+    );
+    assert.equal(switchResponse.status, 200);
+    const nextToken = accessTokenFromCookie(switchResponse);
+    const identity = await requestWithUnscopedPath(
+      "/v1/lagoa-de-itaenga/auth/me",
+      nextToken,
+    );
+    assert.equal(identity.status, 200);
+    const identityBody = (await identity.json()) as {
+      data: { role: string; municipalityId: string };
+    };
+    assert.equal(identityBody.data.role, "AGENTE_CAMPO");
+    assert.equal(identityBody.data.municipalityId, "lagoa-de-itaenga");
+
+    const revokedIdentity = await requestWithUnscopedPath(
+      "/v1/lagoa-de-itaenga/auth/me",
+      priorToken,
+    );
+    assert.equal(revokedIdentity.status, 401);
+  });
+
+  test("ciclos bimestrais anteriores têm visitas e histórico por imóvel", async () => {
+    const cyclesResponse = await request("/v1/planejamento/ciclos?ano=2026");
+    assert.equal(cyclesResponse.status, 200);
+    const cyclesBody = (await cyclesResponse.json()) as {
+      data: Array<{ id: string; status: string }>;
+    };
+    for (let cycleNumber = 1; cycleNumber <= 6; cycleNumber += 1) {
+      const cycleId = `ciclo-2026-${cycleNumber}`;
+      assert.ok(cyclesBody.data.some((cycle) => cycle.id === cycleId));
+      const visitsResponse = await request(`/v1/visitas?cicloId=${cycleId}`);
+      assert.equal(visitsResponse.status, 200);
+      const visitsBody = (await visitsResponse.json()) as {
+        data: Array<{
+          imovelId: string;
+          dataAtividade: string;
+          cicloId: string;
+          formulario: { depositos: Record<string, number> };
+        }>;
+      };
+      assert.ok(
+        visitsBody.data.length > 0,
+        `o ciclo ${cycleId} deve ter registros demonstrativos`,
+      );
+      assert.ok(visitsBody.data.every((visit) => visit.cicloId === cycleId));
+      assert.ok(
+        visitsBody.data.every((visit) =>
+          /^2026-\d{2}-\d{2}$/.test(visit.dataAtividade),
+        ),
+      );
+      assert.ok(
+        visitsBody.data.every((visit) =>
+          ["A1", "A2", "B", "C", "D1", "D2", "E"].every((deposit) =>
+            Number.isFinite(visit.formulario.depositos[deposit]),
+          ),
+        ),
+      );
+    }
+
+    const propertiesResponse = await request("/v1/imoveis");
+    assert.equal(propertiesResponse.status, 200);
+    const propertiesBody = (await propertiesResponse.json()) as {
+      data: Array<{
+        visitasPorCiclo?: Record<string, { dataAtividade: string } | null>;
+      }>;
+    };
+    assert.ok(propertiesBody.data.length > 1000);
+    assert.ok(
+      propertiesBody.data.some(
+        (property) => property.visitasPorCiclo?.["2026-1"],
+      ),
+      "a lista deve expor visita histórica para seleção de ciclo",
+    );
+  });
+
   test("erro de validação tem envelope estável e request_id correlacionável", async () => {
     const response = await request(
       "/v1/visitas",
@@ -1869,6 +2005,28 @@ describe("VIGIA+ API — segurança e contratos", () => {
       },
     );
     assert.equal(actionResponse.status, 201);
+    const cycleUpdate = await request(
+      `/v1/planejamento/ciclos/${cycleBody.data.id}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ nome: "Ciclo de demonstração revisado" }),
+      },
+    );
+    assert.equal(cycleUpdate.status, 200);
+    assert.equal(
+      ((await cycleUpdate.json()) as { data: { nome: string } }).data.nome,
+      "Ciclo de demonstração revisado",
+    );
+    const publishedCycle = await request(
+      `/v1/planejamento/ciclos/${cycleBody.data.id}/publicar`,
+      { method: "POST", body: "{}" },
+    );
+    assert.equal(publishedCycle.status, 200);
+    assert.equal(
+      ((await publishedCycle.json()) as { data: { status: string } }).data
+        .status,
+      "ATIVO",
+    );
     const actionsResponse = await request(
       `/v1/planejamento/ciclos/${cycleBody.data.id}/acoes`,
     );
@@ -2024,6 +2182,17 @@ describe("VIGIA+ API — segurança e contratos", () => {
     assert.ok(cycle.data.visitas > 0);
     assert.equal(cycle.data.aceId, "u-4");
     assert.equal(cycle.data.templateVersion, "resumo-ciclo-v1");
+
+    const periodResponse = await request(
+      "/v1/relatorios/periodo?periodo=CICLO&referencia=6%2F2026&aceId=u-4",
+    );
+    assert.equal(periodResponse.status, 200);
+    const period = (await periodResponse.json()) as {
+      data: { cicloId: string; aceId: string; templateVersion: string };
+    };
+    assert.equal(period.data.cicloId, "ciclo-2026-6");
+    assert.equal(period.data.aceId, "u-4");
+    assert.equal(period.data.templateVersion, "resumo-ciclo-v1");
 
     const invalidPeriod = await request(
       "/v1/relatorios/semanal?semana=semana-qualquer",

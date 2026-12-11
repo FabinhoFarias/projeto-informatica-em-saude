@@ -13,6 +13,7 @@ type PropertyDto = {
   territorioId?: string;
   ultimaVisita?: { acesso?: string; dataAtividade?: string } | null;
 };
+const emptyProperties: PropertyDto[] = [];
 
 export function TerritoryHousesPanel({ apiData }: { apiData?: unknown }) {
   const payload = apiData as
@@ -23,7 +24,7 @@ export function TerritoryHousesPanel({ apiData }: { apiData?: unknown }) {
     : [];
   const properties = Array.isArray(payload?.properties)
     ? payload.properties
-    : [];
+    : emptyProperties;
   const [territoryId, setTerritoryId] = useState(territories[0]?.id ?? "");
   const territory =
     territories.find((item) => item.id === territoryId) ?? territories[0];

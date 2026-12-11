@@ -34,6 +34,7 @@ type SimulationData = {
 };
 
 const riskWeight = { Baixo: 1, Médio: 1.5, Alto: 2.5, Crítico: 4 } as const;
+const emptyTerritories: Territory[] = [];
 
 function distribute(total: number, weights: number[]) {
   if (!weights.length || total <= 0) return weights.map(() => 0);
@@ -55,7 +56,9 @@ function distribute(total: number, weights: number[]) {
 export function SimulationDashboard({ apiData }: { apiData?: unknown }) {
   const data =
     apiData && typeof apiData === "object" ? (apiData as SimulationData) : null;
-  const territories = Array.isArray(data?.territories) ? data.territories : [];
+  const territories = Array.isArray(data?.territories)
+    ? data.territories
+    : emptyTerritories;
   const users = Array.isArray(data?.users) ? data.users : [];
   const stock = Array.isArray(data?.stock) ? data.stock : [];
   const initialAces = users.filter(

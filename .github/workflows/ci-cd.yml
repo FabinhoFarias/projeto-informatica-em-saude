@@ -42,8 +42,8 @@ jobs:
       - name: Verificar lint
         run: npm run lint:check
 
-      - name: Executar testes unitários
-        run: npm run test:unit
+      - name: Executar testes unitários, de interface e integração
+        run: npm test
 
   build:
     name: Build de produção
@@ -76,10 +76,28 @@ jobs:
       - name: Verificar tipos e gerar build de produção
         run: npm run build
 
+  production-gate:
+    name: Aprovação para produção
+    if: always()
+    needs: [quality, build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Exigir qualidade e build aprovados
+        env:
+          QUALITY_RESULT: ${{ needs.quality.result }}
+          BUILD_RESULT: ${{ needs.build.result }}
+        shell: bash
+        run: |
+          if [[ "$QUALITY_RESULT" != "success" || "$BUILD_RESULT" != "success" ]]; then
+            echo "Produção bloqueada: qualidade=$QUALITY_RESULT; build=$BUILD_RESULT."
+            exit 1
+          fi
+          echo "Qualidade e build aprovados; a implantação pode ser promovida."
+
   delivery:
     name: Entrega contínua
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: build
+    needs: production-gate
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: production

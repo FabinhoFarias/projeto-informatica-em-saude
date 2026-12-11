@@ -2,27 +2,30 @@
 
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { canAccessPath } from "@/app/shared/identidade/permissions";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { getUnauthorizedRouteRedirect } from "@/app/shared/identidade/permissions";
 import { useRole } from "@/components/identidade/rbac-context";
 
 export function RouteAccess({ children }: { children: ReactNode }) {
   const role = useRole();
   const pathname = usePathname();
+  const router = useRouter();
+  const redirectTo = getUnauthorizedRouteRedirect(role, pathname);
 
-  if (canAccessPath(role, pathname)) return children;
+  useEffect(() => {
+    if (redirectTo) router.replace(redirectTo);
+  }, [redirectTo, router]);
 
-  return (
-    <section className="mx-auto max-w-xl border border-slate-200 bg-white p-8 text-center">
-      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
-        Acesso restrito
-      </p>
-      <h1 className="mt-3 text-xl font-bold text-slate-950">
-        Seu perfil não tem permissão para esta rota
-      </h1>
-      <p className="mt-2 text-sm leading-6 text-slate-600">
-        As permissões são definidas pelo administrador do sistema. Se precisar
-        de acesso, solicite a revisão do seu perfil.
-      </p>
-    </section>
+  return redirectTo ? (
+    <div
+      role="status"
+      aria-live="polite"
+      className="mx-auto max-w-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600"
+    >
+      Redirecionando para a página inicial do seu perfil…
+    </div>
+  ) : (
+    children
   );
 }

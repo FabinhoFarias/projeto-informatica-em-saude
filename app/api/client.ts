@@ -68,15 +68,23 @@ export async function apiServerFetch<T>(
   const accessToken = await token();
   const municipalityId = municipalityIdFromToken(accessToken);
   const scopedPath = pathForMunicipality(path, municipalityId);
-  const response = await fetch(`${baseUrl}${scopedPath}`, {
-    ...options,
-    // Respostas autorizadas não podem cair no Data Cache compartilhado do Next.
-    cache: "no-store",
-    headers: {
-      ...options.headers,
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${baseUrl}${scopedPath}`, {
+      ...options,
+      // Respostas autorizadas não podem cair no Data Cache compartilhado do Next.
+      cache: "no-store",
+      headers: {
+        ...options.headers,
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
+  } catch (cause) {
+    throw new Error(
+      `Não foi possível conectar à API em ${baseUrl}. Confira se o serviço está ativo e se API_BASE_URL aponta para ele.`,
+      { cause },
+    );
+  }
   if (!response.ok) {
     throw new ApiServerFetchError(
       `API retornou HTTP ${response.status}`,

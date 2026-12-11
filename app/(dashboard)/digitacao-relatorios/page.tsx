@@ -7,12 +7,19 @@ export const instant = false;
 export default async function DigitizationReportsPage() {
   const properties = await apiServices.properties("?limit=200");
   const aces = await apiServices.aces();
-  const weekly = await apiServices.reportForPeriod("SEMANA", "2026-W47");
+  let weekly: unknown;
+  let reportUnavailable = false;
+  try {
+    weekly = await apiServices.reportForPeriod("SEMANA", "2026-W47");
+  } catch {
+    reportUnavailable = true;
+  }
   return (
     <DigitizationWorkspace
       apiData={{ properties, aces }}
       reportAction={generateConsolidatedReport}
       initialReport={weekly}
+      initialReportUnavailable={reportUnavailable}
     />
   );
 }

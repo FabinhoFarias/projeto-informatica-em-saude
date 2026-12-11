@@ -47,10 +47,12 @@ const fieldClass =
 
 export function ConsolidatedReports({
   initialReport,
+  initialUnavailable = false,
   aces,
   onGenerate,
 }: {
   initialReport?: unknown;
+  initialUnavailable?: boolean;
   aces: unknown[];
   onGenerate: (
     period: ConsolidationPeriod,
@@ -65,7 +67,11 @@ export function ConsolidatedReports({
     normalizeReport(initialReport),
   );
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(
+    initialUnavailable
+      ? "Não foi possível carregar o relatório agora. Você pode tentar novamente usando o botão abaixo."
+      : "",
+  );
 
   const changePeriod = (next: ConsolidationPeriod) => {
     setPeriod(next);
@@ -77,11 +83,10 @@ export function ConsolidatedReports({
     setError("");
     try {
       setReport(normalizeReport(await onGenerate(period, reference, aceId)));
-    } catch (cause) {
+    } catch {
+      setReport({});
       setError(
-        cause instanceof Error
-          ? cause.message
-          : "Não foi possível gerar o consolidado.",
+        "Não foi possível consultar este relatório agora. Confira o período e tente novamente em instantes.",
       );
     } finally {
       setLoading(false);
@@ -196,6 +201,12 @@ export function ConsolidatedReports({
           }
         />
       </div>
+      {report.visitas === 0 && (
+        <p className="mt-4 border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+          Não encontramos visitas para esse período. Escolha outra data ou
+          referência e consulte novamente.
+        </p>
+      )}
       {report.dias && report.dias.length > 0 && (
         <div className="mt-5 overflow-x-auto border border-slate-200">
           <table className="w-full min-w-[520px] text-left text-sm">

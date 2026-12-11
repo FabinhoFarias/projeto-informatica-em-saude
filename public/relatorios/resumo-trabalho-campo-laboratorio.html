@@ -16,10 +16,23 @@
     -->
 
     <!-- Botão visível somente na interface; não aparece no papel. -->
-    <button class="print-button" type="button" onclick="window.print()" disabled>
+    <button
+      class="print-button"
+      type="button"
+      onclick="window.print()"
+      disabled
+    >
       Imprimir
     </button>
-    <p id="api-report-status" role="status" aria-live="polite">Carregando relatório da API…</p>
+    <p
+      id="api-report-status"
+      class="api-report-status"
+      role="status"
+      aria-live="polite"
+    >
+      <span class="api-report-spinner" aria-hidden="true"></span>
+      <span>Carregando relatório da API…</span>
+    </p>
 
     <!-- Folha completa; tamanho e rotação são controlados por boletins.css. -->
     <main class="sheet summary-page">
@@ -407,7 +420,10 @@
           document.body.classList.add("report-ready");
         } catch (error) {
           const status = document.getElementById("api-report-status");
-          status.textContent = error instanceof Error ? error.message : "Não foi possível carregar o resumo da API.";
+          status.textContent =
+            error instanceof Error
+              ? error.message
+              : "Não foi possível carregar o resumo da API.";
           document.querySelector(".print-button").disabled = true;
           console.error(error);
         }

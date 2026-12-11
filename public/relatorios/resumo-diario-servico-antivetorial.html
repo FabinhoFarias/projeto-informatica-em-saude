@@ -18,10 +18,23 @@
     -->
 
     <!-- Botão visível somente na interface; o CSS o oculta na impressão. -->
-    <button class="print-button" type="button" onclick="window.print()" disabled>
+    <button
+      class="print-button"
+      type="button"
+      onclick="window.print()"
+      disabled
+    >
       Imprimir
     </button>
-    <p id="api-report-status" role="status" aria-live="polite">Carregando relatório da API…</p>
+    <p
+      id="api-report-status"
+      class="api-report-status"
+      role="status"
+      aria-live="polite"
+    >
+      <span class="api-report-spinner" aria-hidden="true"></span>
+      <span>Carregando relatório da API…</span>
+    </p>
 
     <!--
       FOLHA DO RELATÓRIO
@@ -47,19 +60,11 @@
         -->
         <div class="daily-meta">
           <!-- Identificação territorial. -->
+          <label>Município<span id="municipio"></span></label>
           <label
-            >Município<span id="municipio"
-              ></span
-            ></label
-          >
-          <label
-            >Código e nome da localidade<span
-              id="localidade"
-            ></span
+            >Código e nome da localidade<span id="localidade"></span
           ></label>
-          <label
-            >Categ. localid.<span id="categoria"></span
-          ></label>
+          <label>Categ. localid.<span id="categoria"></span></label>
           <label>Zona<span id="zona"></span></label>
           <label
             >Tipo<span id="tipo" class="choices"
@@ -77,11 +82,7 @@
               >&nbsp;/&nbsp;/&nbsp;</span
             ></label
           >
-          <label
-            >Ciclo/ano<span id="ciclo-ano"
-              >&nbsp;/&nbsp;</span
-            ></label
-          >
+          <label>Ciclo/ano<span id="ciclo-ano">&nbsp;/&nbsp;</span></label>
           <!-- Legenda oficial dos tipos de atividade antivetorial. -->
           <div class="activities">
             <b>Atividades</b><span>1–LI · Levantamento de Índice</span
@@ -173,9 +174,7 @@
             <th class="detail-label-larvicida-1-quantidade">
               Larvicida 1 qtd.
             </th>
-            <th class="detail-label-larvicida-1-depositos">
-              Larvicida 1 dep.
-            </th>
+            <th class="detail-label-larvicida-1-depositos">Larvicida 1 dep.</th>
             <th class="detail-label-larvicida-2-tipo">Larvicida 2 tipo</th>
             <th class="detail-label-larvicida-2-quantidade">
               Larvicida 2 qtd.
@@ -190,23 +189,14 @@
 
       <!-- TOTAIS calculados pela API para a data escolhida. -->
       <div class="daily-total" aria-label="Totais">
-        <span id="total-imoveis"></span
-        ><span id="total-depositos"></span
-        ><span id="total-amostras"></span
-        ><span id="total-tratados"></span>
+        <span id="total-imoveis"></span><span id="total-depositos"></span
+        ><span id="total-amostras"></span><span id="total-tratados"></span>
       </div>
 
       <!-- RODAPÉ: assinaturas e legenda dos códigos utilizados na tabela. -->
       <footer class="daily-footer">
-        <label
-          >Assinatura do Agente<span
-            id="agente"
-          ></span></label
-        ><label
-          >Assinatura do Supervisor<span
-            id="supervisor"
-          ></span
-        ></label>
+        <label>Assinatura do Agente<span id="agente"></span></label
+        ><label>Assinatura do Supervisor<span id="supervisor"></span></label>
         <div class="report-code-legend">
           <b>Tipo do imóvel</b>
           <p>
@@ -241,7 +231,8 @@
         firstSheet.classList.add("report-page");
         const pageCount = Math.max(1, Math.ceil(rows.length / ROWS_PER_SHEET));
         for (let pageIndex = 0; pageIndex < pageCount; pageIndex++) {
-          const page = pageIndex === 0 ? firstSheet : firstSheet.cloneNode(true);
+          const page =
+            pageIndex === 0 ? firstSheet : firstSheet.cloneNode(true);
           if (pageIndex > 0) {
             page.classList.add("report-page");
             firstSheet.parentElement.appendChild(page);
@@ -298,7 +289,11 @@
           const response = await fetch(endpoint, { cache: "no-store" });
           if (!response.ok) throw new Error("Relatório indisponível");
           const report = await response.json();
-          if (!Array.isArray(report.rows) || !report.metadata || !report.totals) {
+          if (
+            !Array.isArray(report.rows) ||
+            !report.metadata ||
+            !report.totals
+          ) {
             throw new Error("A API retornou um relatório incompleto.");
           }
           const metadata = report.metadata || {};
@@ -335,7 +330,10 @@
         } catch (error) {
           // Sem resposta válida da API não habilita uma impressão enganosa.
           const status = document.getElementById("api-report-status");
-          status.textContent = error instanceof Error ? error.message : "Não foi possível carregar o relatório da API.";
+          status.textContent =
+            error instanceof Error
+              ? error.message
+              : "Não foi possível carregar o relatório da API.";
           console.error(error);
         }
       }

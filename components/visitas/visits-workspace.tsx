@@ -18,24 +18,18 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { PageHeading } from "@/components/plataforma/dashboard-ui";
 import type { SectorPropertyDTO } from "@/app/api/contracts";
-
-type Outcome = "VISITADO" | "RECUSA" | "FECHADO" | "NAO_VISITADO";
-type Grouping = "quarteirao" | "rua";
-type VisitFilter = "TODOS" | "NAO_VISITADOS" | "PENDENCIAS";
-
-function cycleKey(date: Date) {
-  return `${date.getFullYear()}-${Math.floor(date.getMonth() / 2) + 1}`;
-}
-
-function isLastWeekOfCycle(cycle: string) {
-  const [year, cycleNumber] = cycle.split("-").map(Number);
-  if (!year || !cycleNumber) return false;
-  const end = new Date(year, cycleNumber * 2, 0, 23, 59, 59, 999);
-  const now = new Date();
-  return (
-    cycleKey(now) === cycle && end.getTime() - now.getTime() <= 7 * 86400000
-  );
-}
+import {
+  countUnvisitedProperties,
+  cycleKey,
+  filterProperties,
+  groupProperties,
+  outcomeForProperty,
+  propertyNeedsAlert,
+  visitInCycle,
+  type PropertyGrouping,
+  type VisitFilter,
+  type VisitOutcome,
+} from "@/app/shared/visitas/visit-presentation";
 
 function cycleOptions() {
   const now = new Date();
@@ -56,41 +50,20 @@ function cycleOptions() {
   });
 }
 
-function visitInCycle(property: SectorPropertyDTO, cycle: string) {
-  const visit = property.ultimaVisita;
-  if (!visit || cycleKey(new Date(`${visit.dataAtividade}T12:00:00`)) !== cycle)
-    return null;
-  return visit;
-}
-
-function outcome(property: SectorPropertyDTO, cycle: string): Outcome {
-  const visit = visitInCycle(property, cycle);
-  if (!visit) return "NAO_VISITADO";
-  if (visit.acesso === "REALIZADO") return "VISITADO";
-  return visit.acesso === "RECUSA" ? "RECUSA" : "FECHADO";
-}
-
-const outcomeLabels: Record<Outcome, string> = {
+const outcomeLabels: Record<VisitOutcome, string> = {
   VISITADO: "Visitado no ciclo",
   RECUSA: "Entrada recusada",
   FECHADO: "Ninguém em casa ou imóvel fechado",
   NAO_VISITADO: "Não visitado no ciclo",
 };
 
-const outcomeStyles: Record<Outcome, string> = {
+const outcomeStyles: Record<VisitOutcome, string> = {
   VISITADO:
     "border-emerald-600 bg-emerald-100 text-emerald-950 hover:bg-emerald-200",
   RECUSA: "border-orange-500 bg-orange-100 text-orange-950 hover:bg-orange-200",
   FECHADO: "border-amber-500 bg-amber-100 text-amber-950 hover:bg-amber-200",
   NAO_VISITADO:
     "border-color-border bg-white text-slate-900 hover:border-red-300 hover:bg-slate-50",
-};
-
-const outcomePriority: Record<Outcome, number> = {
-  NAO_VISITADO: 0,
-  RECUSA: 1,
-  FECHADO: 2,
-  VISITADO: 3,
 };
 
 function propertyType(type: SectorPropertyDTO["tipo"]) {
@@ -125,14 +98,6 @@ function propertyTypeIcon(type: SectorPropertyDTO["tipo"]): LucideIcon {
   return icons[type];
 }
 
-function normalizeSearch(value: string | number | null | undefined) {
-  return String(value ?? "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLocaleLowerCase("pt-BR")
-    .trim();
-}
-
 export function VisitsWorkspace({
   title = "Imóveis do meu setor",
   description = "Organize por quarteirão ou rua e acompanhe a situação de cada imóvel no ciclo de dois meses.",
@@ -147,58 +112,21 @@ export function VisitsWorkspace({
   const cycles = useMemo(() => cycleOptions(), []);
   const properties = initialProperties;
   const [cycle, setCycle] = useState(cycles[0].key);
-  const [grouping, setGrouping] = useState<Grouping>("quarteirao");
+  const [grouping, setGrouping] = useState<PropertyGrouping>("quarteirao");
   const [search, setSearch] = useState("");
   const [visitFilter, setVisitFilter] = useState<VisitFilter>("TODOS");
 
   const filtered = useMemo(() => {
-    const term = normalizeSearch(search);
-    return properties
-      .filter((property) => {
-        const state = outcome(property, cycle);
-        if (visitFilter === "NAO_VISITADOS" && state !== "NAO_VISITADO")
-          return false;
-        if (
-          visitFilter === "PENDENCIAS" &&
-          !["RECUSA", "FECHADO"].includes(state)
-        )
-          return false;
-        const propertyNumber = normalizeSearch(property.numero);
-        const street = normalizeSearch(property.logradouro);
-        const block = normalizeSearch(property.quarteirao);
-        const numericSearch = /^\d+$/.test(term);
-
-        if (numericSearch) {
-          return (
-            propertyNumber === term ||
-            street.includes(term) ||
-            block.includes(term)
-          );
-        }
-
-        return street.includes(term) || block.includes(term);
-      })
-      .sort((a, b) => a.sequenciaPercurso - b.sequenciaPercurso);
+    return filterProperties(properties, cycle, visitFilter, search);
   }, [cycle, properties, search, visitFilter]);
 
+  const unvisitedCount = useMemo(
+    () => countUnvisitedProperties(properties, cycle),
+    [cycle, properties],
+  );
+
   const groups = useMemo(() => {
-    const grouped = new Map<string, SectorPropertyDTO[]>();
-    for (const property of filtered) {
-      const key =
-        grouping === "quarteirao" ? property.quarteirao : property.logradouro;
-      grouped.set(key, [...(grouped.get(key) ?? []), property]);
-    }
-    for (const properties of grouped.values()) {
-      properties.sort((a, b) => {
-        const stateA = outcome(a, cycle);
-        const stateB = outcome(b, cycle);
-        return (
-          outcomePriority[stateA] - outcomePriority[stateB] ||
-          a.sequenciaPercurso - b.sequenciaPercurso
-        );
-      });
-    }
-    return [...grouped];
+    return groupProperties(filtered, grouping, cycle);
   }, [cycle, filtered, grouping]);
 
   return (
@@ -296,6 +224,10 @@ export function VisitsWorkspace({
           </fieldset>
         </div>
       </section>
+      <p className="mt-3 text-sm text-slate-600" aria-live="polite">
+        {properties.length} imóveis atribuídos · {unvisitedCount} sem visita
+        neste ciclo.
+      </p>
       <div className="mt-4 space-y-4">
         {groups.map(([key, items]) => (
           <section
@@ -317,11 +249,9 @@ export function VisitsWorkspace({
             </p>
             <div className="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-10">
               {items.map((property) => {
-                const state = outcome(property, cycle);
+                const state = outcomeForProperty(property, cycle);
                 const visit = visitInCycle(property, cycle);
-                const showAlert =
-                  property.alertaBairro === true ||
-                  (state === "NAO_VISITADO" && isLastWeekOfCycle(cycle));
+                const showAlert = propertyNeedsAlert(property, cycle);
                 const deposits = visit?.formulario?.depositos
                   ? Object.values(visit.formulario.depositos).reduce(
                       (total, value) => total + Number(value ?? 0),
@@ -352,9 +282,13 @@ export function VisitsWorkspace({
                           className="mt-0.5 h-2.5 w-2.5 shrink-0 rounded-full bg-red-500 shadow-sm ring-1 ring-white md:ring-2"
                           aria-hidden="true"
                         />
-                      ) : (
+                      ) : visit ? (
                         <span className="shrink-0 whitespace-nowrap text-[8px] font-bold md:text-[9px]">
                           {deposits} dep.
+                        </span>
+                      ) : (
+                        <span className="shrink-0 whitespace-nowrap text-[7px] font-semibold md:text-[9px]">
+                          Sem visita
                         </span>
                       )}
                     </span>

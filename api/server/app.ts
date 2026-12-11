@@ -725,6 +725,58 @@ export function createApi(
     );
   }
 
+  function cycleKeyForId(cycleId: string) {
+    const cycle = mockApiData.ciclos.find((item) => item.id === cycleId);
+    if (!cycle) return undefined;
+    const start = new Date(`${cycle.inicio}T12:00:00`);
+    return `${start.getFullYear()}-${Math.floor(start.getMonth() / 2) + 1}`;
+  }
+
+  function visitIndexByPropertyAndCycle(municipalityId: string) {
+    const availableCycles = mockApiData.ciclos.filter(
+      (cycle) => cycle.municipalityId === municipalityId,
+    );
+    type CycleVisitSummary = {
+      id: string;
+      acesso: "REALIZADO" | "FECHADO" | "RECUSA";
+      dataAtividade: string;
+      formulario: { depositos: Record<string, number> };
+    };
+    const index = new Map<string, Record<string, CycleVisitSummary | null>>();
+    for (const visit of aceMemoryStore.visits({ municipalityId })) {
+      const propertyId = String(visit.imovelId ?? "");
+      const cycleKey = cycleKeyForId(String(visit.cicloId ?? ""));
+      if (!propertyId || !cycleKey) continue;
+
+      const visitsForProperty = index.get(propertyId) ?? {};
+      const previous = visitsForProperty[cycleKey];
+      const currentDate = String(visit.dataAtividade ?? visit.createdAt ?? "");
+      const previousDate = String(previous?.dataAtividade ?? "");
+      if (!previous || currentDate >= previousDate) {
+        const form = (visit.formulario ?? {}) as Record<string, unknown>;
+        const deposits = (form.depositos ?? {}) as Record<string, number>;
+        visitsForProperty[cycleKey] = {
+          id: String(visit.id),
+          acesso: visit.acesso as CycleVisitSummary["acesso"],
+          dataAtividade: String(visit.dataAtividade ?? visit.createdAt ?? ""),
+          formulario: { depositos: deposits },
+        };
+        index.set(propertyId, visitsForProperty);
+      }
+    }
+
+    // A presença explícita de null diferencia "sem visita neste ciclo" de
+    // "histórico não carregado" no contrato consumido pela tela.
+    for (const [propertyId, visitsForProperty] of index) {
+      for (const cycle of availableCycles) {
+        const key = cycleKeyForId(cycle.id);
+        if (key && !(key in visitsForProperty)) visitsForProperty[key] = null;
+      }
+      index.set(propertyId, visitsForProperty);
+    }
+    return index;
+  }
+
   function cycleBelongsToMunicipality(cycleId: string, municipalityId: string) {
     return mockApiData.ciclos.some(
       (cycle) =>
@@ -1326,6 +1378,25 @@ export function createApi(
           : requestedAceId;
       const reportCycleId =
         cicloId ?? defaultCycleId(request.user!.municipalityId);
+      const cicloDoRelatorio = mockApiData.ciclos.find(
+        (cycle) =>
+          cycle.id === reportCycleId &&
+          cycle.municipalityId === request.user!.municipalityId,
+      );
+      if (
+        requestedDate &&
+        cicloDoRelatorio &&
+        (requestedDate < cicloDoRelatorio.inicio ||
+          requestedDate > cicloDoRelatorio.fim)
+      ) {
+        return response.status(400).json({
+          error: {
+            code: "REPORT_DATE_OUTSIDE_CYCLE",
+            message:
+              "A data selecionada está fora do período do ciclo informado.",
+          },
+        });
+      }
       const snapshot = await operationalReportSnapshot(
         request.user!.municipalityId,
         reportCycleId,
@@ -1652,11 +1723,6 @@ export function createApi(
         },
       });
     },
-  );
-  app.get(
-    "/v1/:municipalityId/relatorios/periodo",
-    requirePermission("reports:read"),
-    resolveReportPeriod,
   );
   const weeklyReportHandler = async (request: Request, response: Response) => {
     const cicloId = request.query.cicloId
@@ -2508,6 +2574,9 @@ export function createApi(
       const pageItems = hasPagination
         ? result.slice((page - 1) * limit, page * limit)
         : result;
+      const visitsByCycle = visitIndexByPropertyAndCycle(
+        request.user!.municipalityId,
+      );
       response.setHeader("X-Total-Count", String(result.length));
       response.setHeader("X-Page", String(page));
       response.setHeader("X-Page-Size", String(limit));
@@ -2544,6 +2613,7 @@ export function createApi(
               origem: "CADASTRO_DEMO",
             },
             pontoMapa: mapPosition.pontoMapa,
+            visitasPorCiclo: visitsByCycle.get(property.id) ?? {},
             ultimaVisita: normalizeVisit(
               aceMemoryStore.latestVisit(
                 property.id,
@@ -2600,6 +2670,10 @@ export function createApi(
             origem: "CADASTRO_DEMO",
           },
           pontoMapa: mapPosition.pontoMapa,
+          visitasPorCiclo:
+            visitIndexByPropertyAndCycle(request.user!.municipalityId).get(
+              property.id,
+            ) ?? {},
           ultimaVisita: normalizeVisit(
             aceMemoryStore.latestVisit(
               property.id,
@@ -3070,7 +3144,7 @@ export function createApi(
         return response.status(404).json({ error: "ACE não encontrado" });
       if (request.user?.role === "AGENTE_CAMPO" && aceId !== request.user.id)
         return response.status(404).json({ error: "ACE não encontrado" });
-      const properties = (
+      const assignedProperties = (
         await listProperties.execute({
           assignedAceId: aceId,
           municipalityId: request.user!.municipalityId,
@@ -3080,33 +3154,46 @@ export function createApi(
           property.municipalityId === request.user!.municipalityId &&
           resourceInScope(request, property),
       );
-      return response.json({
-        data: properties.map((property) => ({
-          ...property,
-          numero: property.number,
-          tipo: property.type,
-          logradouro: property.street,
-          quarteirao: String(property.block),
-          codigoLocal: property.id,
-          imovelVersaoId: property.id,
-          territorioId: property.neighborhood,
-          situacaoCadastral: "ATIVO",
-          zona: "URBANA",
-          lado: "NORTE",
-          sequenciaPercurso: Number(property.number),
-          coordenadas: {
-            latitude: -7.94,
-            longitude: -35.29,
-            origem: "CADASTRO_DEMO",
-          },
-          pontoMapa: { x: 0, y: 0 },
-          ultimaVisita: normalizeVisit(
-            aceMemoryStore.latestVisit(
-              property.id,
-              request.user!.municipalityId,
-            ),
+      const includeUnvisited =
+        String(request.query.incluirNaoVisitados ?? "true") !== "false";
+      const properties = assignedProperties
+        .map((property) => ({
+          property,
+          latestVisit: aceMemoryStore.latestVisit(
+            property.id,
+            request.user!.municipalityId,
           ),
-        })),
+        }))
+        .filter(({ latestVisit }) => includeUnvisited || latestVisit !== null);
+      const visitsByCycle = visitIndexByPropertyAndCycle(
+        request.user!.municipalityId,
+      );
+      return response.json({
+        data: properties.map(({ property, latestVisit }) => {
+          return {
+            ...property,
+            numero: property.number,
+            tipo: property.type,
+            logradouro: property.street,
+            quarteirao: String(property.block),
+            codigoLocal: property.id,
+            imovelVersaoId: property.id,
+            territorioId: property.neighborhood,
+            situacaoCadastral: "ATIVO",
+            zona: "URBANA",
+            lado: "NORTE",
+            sequenciaPercurso: Number(property.number),
+            coordenadas: {
+              latitude: -7.94,
+              longitude: -35.29,
+              origem: "CADASTRO_DEMO",
+            },
+            pontoMapa: { x: 0, y: 0 },
+            visitasPorCiclo: visitsByCycle.get(property.id) ?? {},
+            semVisita: latestVisit === null,
+            ultimaVisita: normalizeVisit(latestVisit),
+          };
+        }),
       });
     },
   );

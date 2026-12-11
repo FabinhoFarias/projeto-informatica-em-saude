@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   MetricCard,
   PageHeading,
@@ -130,7 +131,7 @@ export function OverviewDashboard({
             return left.name.localeCompare(right.name, "pt-BR");
           return Number(right[sortKey]) - Number(left[sortKey]);
         }),
-    [normalizedSearch, sortKey],
+    [neighborhoods, normalizedSearch, sortKey],
   );
 
   const projectedCases = neighborhoods.reduce(
@@ -640,11 +641,20 @@ function FieldPortal({
   data: ManagerDashboardData;
   role: string;
 }) {
+  const router = useRouter();
   const [routeStarted, setRouteStarted] = useState(false);
-  const reportDates = data.dailyReport.dates;
+  const selectedCycle = data.cycles.find((cycle) => cycle.id === data.cycleId);
+  const reportDates = data.dailyReport.dates.filter(
+    (date) =>
+      (!selectedCycle?.inicio || date >= selectedCycle.inicio) &&
+      (!selectedCycle?.fim || date <= selectedCycle.fim),
+  );
   const fallbackDate = reportDates.at(-1) ?? "";
   const [reportDate, setReportDate] = useState(fallbackDate);
   const [reportCycleId, setReportCycleId] = useState(data.cycleId);
+  const activeReportCycle = data.cycles.find(
+    (cycle) => cycle.id === reportCycleId,
+  );
   const [reportAceId, setReportAceId] = useState("");
   const reportFilters = new URLSearchParams();
   if (reportDate) reportFilters.set("data", reportDate);
@@ -701,7 +711,20 @@ function FieldPortal({
             <input
               type="date"
               value={reportDate}
-              onChange={(event) => setReportDate(event.target.value)}
+              min={activeReportCycle?.inicio || undefined}
+              max={activeReportCycle?.fim || undefined}
+              onChange={(event) => {
+                const nextDate = event.target.value;
+                if (
+                  activeReportCycle &&
+                  ((activeReportCycle.inicio &&
+                    nextDate < activeReportCycle.inicio) ||
+                    (activeReportCycle.fim && nextDate > activeReportCycle.fim))
+                ) {
+                  return;
+                }
+                setReportDate(nextDate);
+              }}
               className="mt-1 h-10 w-full border border-slate-300 bg-white px-3 text-sm font-normal"
             />
             {reportDates.length > 0 && (
@@ -714,7 +737,14 @@ function FieldPortal({
             Ciclo
             <select
               value={reportCycleId}
-              onChange={(event) => setReportCycleId(event.target.value)}
+              onChange={(event) => {
+                const nextCycleId = event.target.value;
+                setReportCycleId(nextCycleId);
+                setReportDate("");
+                router.replace(
+                  `/painel?cicloId=${encodeURIComponent(nextCycleId)}`,
+                );
+              }}
               className="mt-1 h-10 w-full border border-slate-300 bg-white px-3 text-sm font-normal"
             >
               {data.cycles.map((cycle) => (

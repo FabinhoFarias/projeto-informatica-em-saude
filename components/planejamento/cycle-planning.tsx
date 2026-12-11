@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import { PageHeading, Panel } from "@/components/plataforma/dashboard-ui";
 
 export function CyclePlanning({ apiData }: { apiData?: unknown }) {
@@ -57,32 +57,17 @@ export function CyclePlanning({ apiData }: { apiData?: unknown }) {
   const [actionName, setActionName] = useState("");
   const [actionActivity, setActionActivity] = useState(options[0] ?? "");
   const [actionTerritories, setActionTerritories] = useState<string[]>([]);
-  const cycleActionRows = data.actions ?? [];
-  const initialActions = useMemo(
-    () =>
-      cycleActionRows.map((action) => ({
-        name: action.nome ?? action.name ?? "Ação do ciclo",
-        activity:
-          action.atividade ?? action.activity ?? "Atividade não informada",
-        territories:
-          action.territories ??
-          action.territoryIds ??
-          (action.bairroId ? [action.bairroId] : []),
-      })),
-    [cycleActionRows],
+  const [actions, setActions] = useState(() =>
+    (data.actions ?? []).map((action) => ({
+      name: action.nome ?? action.name ?? "Ação do ciclo",
+      activity:
+        action.atividade ?? action.activity ?? "Atividade não informada",
+      territories:
+        action.territories ??
+        action.territoryIds ??
+        (action.bairroId ? [action.bairroId] : []),
+    })),
   );
-  const [actions, setActions] = useState(initialActions);
-
-  useEffect(() => {
-    setName(currentCycle?.nome ?? "");
-    setStart(currentCycle?.inicio ?? "");
-    setEnd(currentCycle?.fim ?? "");
-    setActivities(currentCycle?.atividades ?? []);
-    setPublished(cycleIsOpen);
-    setActions(initialActions);
-    setActionTerritories([]);
-    setActionName("");
-  }, [currentCycle, cycleIsOpen, initialActions]);
   const toggle = (activity: string) =>
     setActivities((current) =>
       current.includes(activity)
@@ -124,28 +109,41 @@ export function CyclePlanning({ apiData }: { apiData?: unknown }) {
             const isOpen =
               cycle.status === "ATIVO" || cycle.status === "ABERTO";
             const isSelected = cycle.id === currentCycle?.id;
+            const cycleNumber = cycle.inicio
+              ? Math.floor((Number(cycle.inicio.slice(5, 7)) - 1) / 2) + 1
+              : apiCycles.indexOf(cycle) + 1;
             const href = `/planejamento?ano=${year}&ciclo=${encodeURIComponent(cycle.id)}`;
             return (
               <Link
                 key={cycle.id}
                 href={href}
                 aria-current={isSelected ? "page" : undefined}
-                className={`flex min-h-24 items-start justify-between gap-3 border p-4 transition-colors ${
+                className={`flex min-h-32 items-start justify-between gap-3 rounded-lg border p-4 transition-colors ${
                   isSelected
-                    ? "border-emerald-800 bg-emerald-50"
-                    : "border-slate-200 bg-white hover:border-emerald-700"
+                    ? "border-emerald-800 bg-emerald-50 shadow-sm"
+                    : "border-slate-200 bg-white hover:border-emerald-700 hover:shadow-sm"
                 }`}
               >
-                <span>
+                <span className="min-w-0">
+                  <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Ciclo {cycleNumber}
+                  </span>
                   <span className="block font-semibold text-slate-900">
                     {cycle.nome}
                   </span>
-                  <span className="mt-1 block text-xs text-slate-500">
-                    {cycle.inicio} a {cycle.fim}
+                  <span className="mt-3 flex flex-wrap gap-1.5">
+                    {(cycle.atividades ?? []).map((activity) => (
+                      <span
+                        key={`${cycle.id}-${activity}`}
+                        className="rounded-full bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-600"
+                      >
+                        {activity}
+                      </span>
+                    ))}
                   </span>
                 </span>
                 <span
-                  className={`shrink-0 rounded-full px-2 py-1 text-xs font-semibold ${
+                  className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${
                     isOpen
                       ? "bg-emerald-100 text-emerald-800"
                       : "bg-slate-100 text-slate-600"
@@ -254,13 +252,6 @@ export function CyclePlanning({ apiData }: { apiData?: unknown }) {
           description="Direcione uma ação a um ou mais bairros dentro deste ciclo."
         >
           <div className="space-y-3">
-            <input
-              value={actionName}
-              onChange={(event) => setActionName(event.target.value)}
-              placeholder="Ex.: Mutirão de recuperação"
-              disabled={!cycleIsOpen}
-              className="min-h-10 w-full border border-slate-300 px-3 text-sm disabled:bg-slate-100"
-            />
             <select
               value={actionActivity}
               onChange={(event) => setActionActivity(event.target.value)}
@@ -271,6 +262,14 @@ export function CyclePlanning({ apiData }: { apiData?: unknown }) {
                 <option key={item}>{item}</option>
               ))}
             </select>
+            <textarea
+              value={actionName}
+              onChange={(event) => setActionName(event.target.value)}
+              placeholder="Descreva o que deve ser feito neste bairro. Ex.: realizar mutirão de recuperação nos imóveis pendentes."
+              disabled={!cycleIsOpen}
+              rows={3}
+              className="w-full resize-y border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-100"
+            />
             <div className="grid max-h-40 gap-2 overflow-y-auto sm:grid-cols-2">
               {mappedTerritories.slice(0, 12).map((territory) => (
                 <label

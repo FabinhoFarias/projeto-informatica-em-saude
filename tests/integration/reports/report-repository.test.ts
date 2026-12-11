@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { GetOperationalReportSnapshotUseCase } from "../backend/application/use-cases/get-operational-report-snapshot";
-import { InMemoryOperationalReportRepository } from "../database/mock/repositories/in-memory-operational-report-repository";
-import { MockOperationalReportRepository } from "../database/mock/repositories/mock-operational-report-repository";
-import { MockPropertyRepository } from "../database/mock/repositories/mock-property-repository";
-import { aceMemoryStore } from "../database/mock/stores/ace-memory-store";
+import { GetOperationalReportSnapshotUseCase } from "@/api/backend/application/use-cases/get-operational-report-snapshot";
+import { InMemoryOperationalReportRepository } from "@/api/database/mock/repositories/in-memory-operational-report-repository";
+import { MockOperationalReportRepository } from "@/api/database/mock/repositories/mock-operational-report-repository";
+import { MockPropertyRepository } from "@/api/database/mock/repositories/mock-property-repository";
+import { aceMemoryStore } from "@/api/database/mock/stores/ace-memory-store";
 
 describe("caso de uso de snapshot de relatórios", () => {
   test("mantém o mesmo resultado com o repositório mockado e o adaptador em memória", async () => {

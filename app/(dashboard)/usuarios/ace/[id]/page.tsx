@@ -24,7 +24,7 @@ export default async function AceProfilePage({
     retornos: unknown[];
   }>(`/v1/usuarios/aces/${id}/historico`);
   const properties = await apiServerFetch<SectorPropertyDTO[]>(
-    `/v1/usuarios/aces/${id}/imoveis`,
+    `/v1/usuarios/aces/${id}/imoveis?incluirNaoVisitados=true`,
   );
   return (
     <AceProfile

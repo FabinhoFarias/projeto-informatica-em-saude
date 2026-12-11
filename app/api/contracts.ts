@@ -15,6 +15,26 @@ export interface MapBoundsDTO {
   minLon: number;
   maxLon: number;
 }
+
+export type SanitationStatus = "ABERTO" | "EM_TRATATIVA" | "RESOLVIDO";
+export interface SanitationPointDTO {
+  id: string;
+  municipalityId: string;
+  tipo: string;
+  endereco: string;
+  bairro: string;
+  responsavel: string;
+  prazo: string;
+  status: SanitationStatus;
+  observacoes?: string;
+  agravos?: string[];
+  historico?: Array<{
+    status?: SanitationStatus;
+    em?: string;
+    por?: string;
+    observacao?: string;
+  }>;
+}
 export interface HotspotSnapshotDTO {
   municipalityId: string;
   events: AgentLocationEventDTO[];
@@ -201,6 +221,15 @@ export interface SectorPropertyDTO {
   };
   pontoMapa: { x: number; y: number };
   ultimaVisita: FieldVisitDTO | null;
+  /** Última visita do imóvel em cada ciclo disponível no mock da API. */
+  visitasPorCiclo?: Record<
+    string,
+    | (Pick<FieldVisitDTO, "id" | "acesso" | "dataAtividade"> & {
+        formulario: Pick<FieldVisitFormDTO, "depositos">;
+      })
+    | null
+  >;
+  semVisita?: boolean;
 }
 
 export type LaboratorySampleStatus =

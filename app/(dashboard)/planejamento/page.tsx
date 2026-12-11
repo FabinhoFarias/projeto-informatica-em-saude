@@ -34,6 +34,7 @@ export default async function PlanejamentoPage({
 
   return (
     <CyclePlanning
+      key={`${selectedCycle?.id ?? "sem-ciclo"}:${JSON.stringify(selectedCycle)}:${JSON.stringify(actions)}`}
       apiData={{
         cycles,
         selectedCycleId: selectedCycle?.id,

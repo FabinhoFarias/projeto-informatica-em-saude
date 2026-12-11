@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { TerritoryHousesPanel } from "@/components/territorios/territory-houses-panel";
 
 type ReviewStatus =
@@ -17,6 +17,7 @@ type Territory = {
   focosInformados?: number;
   imoveisPendentes?: number;
 };
+const emptyTerritories: Territory[] = [];
 function evaluateTerritory(item: Territory) {
   const score =
     Number(item.notificacoesRecentes ?? 0) + Number(item.focosInformados ?? 0);
@@ -34,16 +35,13 @@ export function TerritorialPrioritization({
   properties?: unknown;
 }) {
   const demoTerritories = (
-    Array.isArray(_apiData) ? _apiData : []
+    Array.isArray(_apiData) ? _apiData : emptyTerritories
   ) as Territory[];
   const [selectedId, setSelectedId] = useState(demoTerritories[0]?.id ?? "");
   const [decisions, setDecisions] = useState<Record<string, ReviewStatus>>({});
-  const selected = useMemo(
-    () =>
-      demoTerritories.find((item) => item.id === selectedId) ??
-      demoTerritories[0],
-    [selectedId],
-  );
+  const selected =
+    demoTerritories.find((item) => item.id === selectedId) ??
+    demoTerritories[0];
   const result = selected
     ? evaluateTerritory(selected)
     : { nivel: "Acompanhar", motivos: [], sugestao: "" };

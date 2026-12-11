@@ -5,10 +5,8 @@ import { useRouter } from "next/navigation";
 
 export default function DashboardError({
   error,
-  reset,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
 }) {
   const router = useRouter();
   useEffect(() => {

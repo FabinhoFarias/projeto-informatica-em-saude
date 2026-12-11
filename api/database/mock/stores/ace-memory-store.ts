@@ -1,68 +1,69 @@
 import crypto from "node:crypto";
-import { properties } from "../data/properties";
+import { properties as imoveisMockados } from "../data/properties";
+import { mockCycles as ciclosMockados } from "../data/territories";
 
 export type StoredRecord = Record<string, unknown> & { id: string };
-const MOCK_SEED_MUNICIPALITIES = ["lagoa-de-itaenga", "recife"] as const;
+const PREFEITURAS_DEMONSTRACAO = ["lagoa-de-itaenga", "recife"] as const;
 
-const demoAceIds = ["u-4", "u-5", "u-8", "u-10"];
-const recifeAceIds = ["recife-u-4", "recife-u-5"];
-const assignedProperties = properties.filter(
-  (property) => property.assignedAceId,
+const IDS_ACES_LAGOA = ["u-4", "u-5", "u-8", "u-10"];
+const IDS_ACES_RECIFE = ["recife-u-4", "recife-u-5"];
+const IMOVEIS_ATRIBUIDOS = imoveisMockados.filter(
+  (imovel) => imovel.assignedAceId,
 );
-const seededVisitProperties = MOCK_SEED_MUNICIPALITIES.flatMap(
-  (municipalityId) => {
-    const municipalityProperties = assignedProperties.filter(
-      (property) => property.municipalityId === municipalityId,
+const IMOVEIS_COM_VISITAS_INICIAIS = PREFEITURAS_DEMONSTRACAO.flatMap(
+  (idPrefeitura) => {
+    const imoveisDaPrefeitura = IMOVEIS_ATRIBUIDOS.filter(
+      (imovel) => imovel.municipalityId === idPrefeitura,
     );
-    const neighborhoods = [
-      ...new Set(municipalityProperties.map((p) => p.neighborhood)),
+    const bairros = [
+      ...new Set(imoveisDaPrefeitura.map((imovel) => imovel.neighborhood)),
     ];
-    return neighborhoods.flatMap((neighborhood, index) => {
-      const group = municipalityProperties.filter(
-        (p) => p.neighborhood === neighborhood,
+    return bairros.flatMap((bairro, indice) => {
+      const imoveisDoBairro = imoveisDaPrefeitura.filter(
+        (imovel) => imovel.neighborhood === bairro,
       );
-      const coverage =
-        30 + (index * 40) / Math.max(1, neighborhoods.length - 1);
-      return group
-        .slice(0, Math.round((group.length * coverage) / 100))
-        .map((property) => ({ property, municipalityId }));
+      const cobertura = 30 + (indice * 40) / Math.max(1, bairros.length - 1);
+      return imoveisDoBairro
+        .slice(0, Math.round((imoveisDoBairro.length * cobertura) / 100))
+        .map((imovel) => ({ imovel, idPrefeitura }));
     });
   },
 );
-const visits: StoredRecord[] = seededVisitProperties.map(
-  ({ property, municipalityId }, index) => {
-    const aceIds = municipalityId === "recife" ? recifeAceIds : demoAceIds;
-    const aceId = property.assignedAceId ?? aceIds[index % aceIds.length];
-    const dataAtividade = `2026-11-${String(17 + (index % 6)).padStart(2, "0")}`;
-    const concluida = index % 19 !== 0 && index % 17 !== 0;
+const visitas: StoredRecord[] = IMOVEIS_COM_VISITAS_INICIAIS.map(
+  ({ imovel, idPrefeitura }, indice) => {
+    const idsAces =
+      idPrefeitura === "recife" ? IDS_ACES_RECIFE : IDS_ACES_LAGOA;
+    const idAce = imovel.assignedAceId ?? idsAces[indice % idsAces.length];
+    const dataAtividade = `2026-11-${String(17 + (indice % 6)).padStart(2, "0")}`;
+    const visitaConcluida = indice % 19 !== 0 && indice % 17 !== 0;
     return {
-      id: `visita-seed-${index + 1}`,
-      municipalityId,
-      imovelId: property.id,
-      aceId,
+      id: `visita-seed-${indice + 1}`,
+      municipalityId: idPrefeitura,
+      imovelId: imovel.id,
+      aceId: idAce,
       cicloId:
-        municipalityId === "recife" ? "recife-ciclo-2026-6" : "ciclo-2026-6",
+        idPrefeitura === "recife" ? "recife-ciclo-2026-6" : "ciclo-2026-6",
       acesso:
-        index % 19 === 0
+        indice % 19 === 0
           ? "RECUSA"
-          : index % 17 === 0
+          : indice % 17 === 0
             ? "FECHADO"
             : "REALIZADO",
       dataAtividade,
       formulario: {
         depositos: {
-          A1: concluida ? index % 3 : 0,
-          A2: concluida ? index % 2 : 0,
-          B: concluida ? (index + 1) % 4 : 0,
-          C: concluida ? index % 2 : 0,
-          D1: concluida ? index % 3 : 0,
-          D2: concluida ? (index + 1) % 3 : 0,
-          E: concluida ? index % 2 : 0,
+          A1: visitaConcluida ? indice % 3 : 0,
+          A2: visitaConcluida ? indice % 2 : 0,
+          B: visitaConcluida ? (indice + 1) % 4 : 0,
+          C: visitaConcluida ? indice % 2 : 0,
+          D1: visitaConcluida ? indice % 3 : 0,
+          D2: visitaConcluida ? (indice + 1) % 3 : 0,
+          E: visitaConcluida ? indice % 2 : 0,
         },
-        imovelInspecionado: concluida,
-        quantidadeTubitos: concluida && index % 5 === 0 ? 2 : 0,
-        depositosEliminados: concluida ? index % 3 : 0,
-        imovelTratado: concluida && index % 4 === 0,
+        imovelInspecionado: visitaConcluida,
+        quantidadeTubitos: visitaConcluida && indice % 5 === 0 ? 2 : 0,
+        depositosEliminados: visitaConcluida ? indice % 3 : 0,
+        imovelTratado: visitaConcluida && indice % 4 === 0,
       },
       statusConteudo: "CONCLUIDO",
       status: "SINCRONIZADO",
@@ -71,9 +72,210 @@ const visits: StoredRecord[] = seededVisitProperties.map(
     };
   },
 );
+
+/** Registros históricos determinísticos para permitir comparar ciclos no protótipo. */
+const visitasHistoricas: StoredRecord[] = ciclosMockados
+  .filter((ciclo) => ciclo.status === "ENCERRADO")
+  .flatMap((ciclo) => {
+    const numeroCiclo = Number(ciclo.id.match(/-(\d+)$/)?.[1] ?? 0);
+    const inicioCiclo = new Date(`${ciclo.inicio}T12:00:00-03:00`);
+    const fimCiclo = new Date(`${ciclo.fim}T12:00:00-03:00`);
+    const diasNoCiclo =
+      Math.floor((fimCiclo.getTime() - inicioCiclo.getTime()) / 86400000) + 1;
+    const percentualCobertura = 40 + numeroCiclo * 5;
+    const imoveisDaPrefeitura = IMOVEIS_ATRIBUIDOS.filter(
+      (imovel) => imovel.municipalityId === ciclo.municipalityId,
+    );
+
+    return imoveisDaPrefeitura.flatMap((imovel, indice) => {
+      const pontuacao = (indice * 37 + numeroCiclo * 19) % 100;
+      if (pontuacao >= percentualCobertura) return [];
+
+      const dataVisita = new Date(inicioCiclo);
+      dataVisita.setDate(dataVisita.getDate() + ((indice * 13) % diasNoCiclo));
+      const dataAtividade = dataVisita.toISOString().slice(0, 10);
+      const resultadoAcesso =
+        indice % 23 === 0
+          ? "RECUSA"
+          : indice % 17 === 0
+            ? "FECHADO"
+            : "REALIZADO";
+      const visitaConcluida = resultadoAcesso === "REALIZADO";
+      const numeroImovel = Number(imovel.number) || indice + 1;
+
+      return [
+        {
+          id: `visita-seed-${ciclo.id}-${imovel.id}`,
+          municipalityId: ciclo.municipalityId,
+          imovelId: imovel.id,
+          aceId: imovel.assignedAceId,
+          cicloId: ciclo.id,
+          acesso: resultadoAcesso,
+          dataAtividade,
+          formulario: {
+            atividade: numeroCiclo % 2 === 0 ? "LI_T" : "LI",
+            horaEntrada: `08:${String(indice % 60).padStart(2, "0")}`,
+            tipoVisita: indice % 6 === 0 ? "R" : "N",
+            supervisor: "Gestor ACE",
+            sequenciaNumero: indice % 3,
+            depositos: {
+              A1: visitaConcluida ? indice % 3 : 0,
+              A2: visitaConcluida ? indice % 2 : 0,
+              B: visitaConcluida ? (indice + 1) % 4 : 0,
+              C: visitaConcluida ? indice % 2 : 0,
+              D1: visitaConcluida ? indice % 3 : 0,
+              D2: visitaConcluida ? (indice + 1) % 3 : 0,
+              E: visitaConcluida ? indice % 2 : 0,
+            },
+            imovelInspecionado: visitaConcluida,
+            amostraInicial:
+              visitaConcluida && indice % 5 === 0 ? 2000 + numeroImovel : 0,
+            amostraFinal:
+              visitaConcluida && indice % 5 === 0 ? 2001 + numeroImovel : 0,
+            quantidadeTubitos: visitaConcluida && indice % 5 === 0 ? 2 : 0,
+            depositosEliminados: visitaConcluida ? indice % 3 : 0,
+            imovelTratado: visitaConcluida && indice % 4 === 0,
+          },
+          statusConteudo: "CONCLUIDO",
+          status: "SINCRONIZADO",
+          origem: "MOCK_SEED_HISTORICO",
+          createdAt: `${dataAtividade}T08:00:00-03:00`,
+        },
+      ];
+    });
+  });
+visitas.push(...visitasHistoricas);
+
+/**
+ * Visitas demonstrativas para relatórios diários de novembro e dezembro de
+ * 2026. Cada ACE recebe pelo menos 50 registros em cada dia útil. A geração
+ * é determinística, preserva os registros já existentes e evita repetir o
+ * mesmo imóvel na mesma data.
+ */
+function gerarVisitasDemonstrativasEmDiasUteis() {
+  const registrosGerados: StoredRecord[] = [];
+  const chavesImovelDataExistentes = new Set(
+    visitas.map(
+      (visita) => `${visita.imovelId}:${String(visita.dataAtividade ?? "")}`,
+    ),
+  );
+  const acesPorPrefeitura = new Map<string, string[]>([
+    ["lagoa-de-itaenga", IDS_ACES_LAGOA],
+    ["recife", IDS_ACES_RECIFE],
+  ]);
+  const datasUteis: string[] = [];
+
+  for (let mes = 11; mes <= 12; mes += 1) {
+    const diasNoMes = new Date(Date.UTC(2026, mes, 0)).getUTCDate();
+    for (let dia = 1; dia <= diasNoMes; dia += 1) {
+      const data = new Date(Date.UTC(2026, mes - 1, dia));
+      const diaDaSemana = data.getUTCDay();
+      if (diaDaSemana !== 0 && diaDaSemana !== 6) {
+        datasUteis.push(
+          `2026-${String(mes).padStart(2, "0")}-${String(dia).padStart(2, "0")}`,
+        );
+      }
+    }
+  }
+
+  for (const [idPrefeitura, idsAces] of acesPorPrefeitura) {
+    const cicloId =
+      idPrefeitura === "recife" ? "recife-ciclo-2026-6" : "ciclo-2026-6";
+    for (const [indiceData, dataAtividade] of datasUteis.entries()) {
+      for (const [indiceAce, idAce] of idsAces.entries()) {
+        const imoveisDoAce = IMOVEIS_ATRIBUIDOS.filter(
+          (imovel) =>
+            imovel.municipalityId === idPrefeitura &&
+            imovel.assignedAceId === idAce,
+        );
+        let quantidadeAdicionada = 0;
+        const indiceInicial =
+          (indiceData * 50) % Math.max(1, imoveisDoAce.length);
+
+        for (
+          let deslocamento = 0;
+          deslocamento < imoveisDoAce.length && quantidadeAdicionada < 50;
+          deslocamento += 1
+        ) {
+          const imovel =
+            imoveisDoAce[(indiceInicial + deslocamento) % imoveisDoAce.length];
+          if (!imovel) continue;
+          const chaveImovelData = `${imovel.id}:${dataAtividade}`;
+          if (chavesImovelDataExistentes.has(chaveImovelData)) continue;
+
+          const sequencia =
+            indiceData * 200 + indiceAce * 50 + quantidadeAdicionada;
+          const resultadoAcesso =
+            sequencia % 29 === 0
+              ? "RECUSA"
+              : sequencia % 23 === 0
+                ? "FECHADO"
+                : "REALIZADO";
+          const visitaConcluida = resultadoAcesso === "REALIZADO";
+          const indiceVisita = sequencia + 1;
+          const criadoEm = `${dataAtividade}T${String(7 + (quantidadeAdicionada % 9)).padStart(2, "0")}:${String((quantidadeAdicionada * 7) % 60).padStart(2, "0")}:00-03:00`;
+
+          registrosGerados.push({
+            id: `visita-demo-${idPrefeitura}-${dataAtividade}-${idAce}-${String(quantidadeAdicionada + 1).padStart(2, "0")}`,
+            municipalityId: idPrefeitura,
+            imovelId: imovel.id,
+            aceId: idAce,
+            cicloId,
+            acesso: resultadoAcesso,
+            dataAtividade,
+            formulario: {
+              atividade: sequencia % 3 === 0 ? "LI_T" : "LI",
+              horaEntrada: criadoEm.slice(11, 16),
+              tipoVisita: sequencia % 8 === 0 ? "R" : "N",
+              supervisor: "Gestor ACE",
+              depositos: {
+                A1: visitaConcluida ? sequencia % 3 : 0,
+                A2: visitaConcluida ? (sequencia + 1) % 3 : 0,
+                B: visitaConcluida ? (sequencia + 2) % 4 : 0,
+                C: visitaConcluida ? sequencia % 2 : 0,
+                D1: visitaConcluida ? (sequencia + 1) % 3 : 0,
+                D2: visitaConcluida ? (sequencia + 2) % 3 : 0,
+                E: visitaConcluida ? sequencia % 2 : 0,
+              },
+              imovelInspecionado: visitaConcluida,
+              amostraInicial:
+                visitaConcluida && sequencia % 11 === 0
+                  ? 3000 + indiceVisita
+                  : 0,
+              amostraFinal:
+                visitaConcluida && sequencia % 11 === 0
+                  ? 3001 + indiceVisita
+                  : 0,
+              quantidadeTubitos:
+                visitaConcluida && sequencia % 11 === 0 ? 2 : 0,
+              depositosEliminados: visitaConcluida ? sequencia % 3 : 0,
+              imovelTratado: visitaConcluida && sequencia % 5 === 0,
+              larvicida1Tipo:
+                visitaConcluida && sequencia % 5 === 0 ? "Pyriproxyfen" : "",
+              larvicida1Quantidade:
+                visitaConcluida && sequencia % 5 === 0 ? 1 : 0,
+              larvicida1Depositos:
+                visitaConcluida && sequencia % 5 === 0 ? 1 : 0,
+            },
+            statusConteudo: "CONCLUIDO",
+            status: "SINCRONIZADO",
+            origem: "MOCK_RELATORIO_DIARIO",
+            createdAt: criadoEm,
+          });
+          chavesImovelDataExistentes.add(chaveImovelData);
+          quantidadeAdicionada += 1;
+        }
+      }
+    }
+  }
+
+  return registrosGerados;
+}
+
+visitas.push(...gerarVisitasDemonstrativasEmDiasUteis());
 const occurrences: StoredRecord[] = [];
 const attachments: StoredRecord[] = [];
-const returns: StoredRecord[] = visits
+const returns: StoredRecord[] = visitas
   .filter((visit) => visit.acesso === "RECUSA" || visit.acesso === "FECHADO")
   .map((visit, index) => ({
     id: `retorno-seed-${index + 1}`,
@@ -91,12 +293,12 @@ const assignments: StoredRecord[] = Array.from({ length: 60 }, (_, index) => ({
   quarteiraoId: `quarteirao-${index + 1}`,
   aceId:
     index < 12
-      ? demoAceIds[0]
+      ? IDS_ACES_LAGOA[0]
       : index < 27
-        ? demoAceIds[1]
+        ? IDS_ACES_LAGOA[1]
         : index < 44
-          ? demoAceIds[2]
-          : demoAceIds[3],
+          ? IDS_ACES_LAGOA[2]
+          : IDS_ACES_LAGOA[3],
   cicloId: "ciclo-2026-6",
   origem: "MOCK",
   createdAt: "2026-11-01T08:00:00-03:00",
@@ -105,7 +307,7 @@ const assignments: StoredRecord[] = Array.from({ length: 60 }, (_, index) => ({
     id: `recife-atribuicao-${index + 1}`,
     municipalityId: "recife",
     quarteiraoId: `recife-quarteirao-${index + 1}`,
-    aceId: recifeAceIds[index < 46 ? 0 : 1],
+    aceId: IDS_ACES_RECIFE[index < 46 ? 0 : 1],
     cicloId: "recife-ciclo-2026-6",
     origem: "MOCK",
     createdAt: "2026-11-01T08:00:00-03:00",
@@ -158,7 +360,7 @@ export const aceMemoryStore = {
   ) {
     const key = idempotencyKey(municipalityId, operationUuid);
     const digest = fingerprint(payload);
-    const existingVisit = visits.find(
+    const existingVisit = visitas.find(
       (item) =>
         item.municipalityId === municipalityId &&
         item.operationUuid === operationUuid,
@@ -186,25 +388,25 @@ export const aceMemoryStore = {
       status: "SINCRONIZADO",
       origem: "API_MOCK",
     });
-    visits.push(item);
+    visitas.push(item);
     visitIdempotency.set(key, { actorId: userId, fingerprint: digest });
     return { outcome: "created" as const, record: item };
   },
   visit(id: string, municipalityId: string) {
     return (
-      visits.find(
+      visitas.find(
         (item) => item.id === id && item.municipalityId === municipalityId,
       ) ?? null
     );
   },
   visitsByProperty(propertyId: string, municipalityId: string) {
-    return visits.filter(
+    return visitas.filter(
       (item) =>
         item.imovelId === propertyId && item.municipalityId === municipalityId,
     );
   },
   visitsByAce(aceId: string, municipalityId: string) {
-    return visits.filter(
+    return visitas.filter(
       (item) => item.aceId === aceId && item.municipalityId === municipalityId,
     );
   },
@@ -213,7 +415,7 @@ export const aceMemoryStore = {
     propertyId?: string;
     municipalityId: string;
   }) {
-    return visits.filter(
+    return visitas.filter(
       (item) =>
         (!filters.aceId || item.aceId === filters.aceId) &&
         (!filters.propertyId || item.imovelId === filters.propertyId) &&
@@ -221,7 +423,13 @@ export const aceMemoryStore = {
     );
   },
   latestVisit(propertyId: string, municipalityId: string) {
-    return this.visitsByProperty(propertyId, municipalityId).at(-1) ?? null;
+    return (
+      this.visitsByProperty(propertyId, municipalityId).sort((left, right) =>
+        String(right.dataAtividade ?? right.createdAt ?? "").localeCompare(
+          String(left.dataAtividade ?? left.createdAt ?? ""),
+        ),
+      )[0] ?? null
+    );
   },
   createOccurrence(
     visitId: string,

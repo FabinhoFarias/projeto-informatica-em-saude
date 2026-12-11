@@ -1,4 +1,5 @@
 import { apiServerFetch } from "@/app/api/client";
+import type { SanitationPointDTO } from "@/app/api/contracts";
 
 /** Acesso server-side aos recursos da API. Componentes não importam este módulo. */
 export const apiServices = {
@@ -40,7 +41,7 @@ export const apiServices = {
   aceHistory: (id: string) =>
     apiServerFetch(`/v1/usuarios/aces/${id}/historico`),
   aceProperties: (id: string) =>
-    apiServerFetch(`/v1/usuarios/aces/${id}/imoveis`),
+    apiServerFetch(`/v1/usuarios/aces/${id}/imoveis?incluirNaoVisitados=true`),
   samples: () => apiServerFetch("/v1/amostras"),
   sample: (id: string) => apiServerFetch(`/v1/amostras/${id}`),
   stock: () => apiServerFetch("/v1/estoque"),
@@ -58,6 +59,8 @@ export const apiServices = {
     if (aceId) query.set("aceId", aceId);
     return apiServerFetch(`/v1/relatorios/periodo?${query.toString()}`);
   },
+  dailyReport: (query = "") =>
+    apiServerFetch(`/v1/relatorios/diario${query ? `?${query}` : ""}`),
   cycles: (year = new Date().getFullYear()) =>
     apiServerFetch(`/v1/planejamento/ciclos?ano=${year}`),
   cycleActions: (id: string) =>
@@ -65,7 +68,7 @@ export const apiServices = {
   maps: () => apiServerFetch("/v1/mapas"),
   aceMap: () => apiServerFetch("/v1/mapas/aces"),
   hotspots: () => apiServerFetch("/v1/hotspots"),
-  sanitation: () => apiServerFetch("/v1/saneamento"),
+  sanitation: () => apiServerFetch<SanitationPointDTO[]>("/v1/saneamento"),
   prioritization: () => apiServerFetch("/v1/priorizacao"),
   diagnosis: () => apiServerFetch("/v1/diagnostico"),
   ingestion: () => apiServerFetch("/v1/ingestao"),

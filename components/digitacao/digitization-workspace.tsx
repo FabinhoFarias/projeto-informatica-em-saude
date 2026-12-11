@@ -11,10 +11,12 @@ import { PageHeading, Panel } from "@/components/plataforma/dashboard-ui";
 export function DigitizationWorkspace({
   apiData,
   initialReport,
+  initialReportUnavailable = false,
   reportAction,
 }: {
   apiData?: { properties?: unknown; aces?: unknown };
   initialReport?: unknown;
+  initialReportUnavailable?: boolean;
   reportAction: (
     period: "SEMANA" | "MES" | "CICLO" | "SEMANA_EPIDEMIOLOGICA",
     reference: string,
@@ -81,6 +83,7 @@ export function DigitizationWorkspace({
         )}
         <ConsolidatedReports
           initialReport={initialReport}
+          initialUnavailable={initialReportUnavailable}
           aces={aces}
           onGenerate={reportAction}
         />

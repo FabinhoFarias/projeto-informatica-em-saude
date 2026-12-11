@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import {
   MetricCard,
@@ -86,7 +87,13 @@ export interface ManagerDashboardData {
     retornos: number;
   };
   cycleId: string;
-  cycles: Array<{ id: string; nome: string; status: string }>;
+  cycles: Array<{
+    id: string;
+    nome: string;
+    status: string;
+    inicio: string;
+    fim: string;
+  }>;
   aceHistories: Record<string, Record<string, unknown>>;
 }
 
@@ -95,6 +102,7 @@ export function ManagerOperationsDashboard({
 }: {
   apiData: ManagerDashboardData;
 }) {
+  const router = useRouter();
   const institutionPrimary = "#006b4f";
   const [search, setSearch] = useState("");
   const [mode, setMode] = useState<"BAIRROS" | "SETORES" | "QUARTEIROES">(
@@ -182,7 +190,9 @@ export function ManagerOperationsDashboard({
           <select
             value={apiData.cycleId}
             onChange={(event) => {
-              window.location.href = `/painel?cicloId=${encodeURIComponent(event.target.value)}`;
+              router.push(
+                `/painel?cicloId=${encodeURIComponent(event.target.value)}`,
+              );
             }}
             className="mt-1 block min-h-10 min-w-64 border border-slate-300 bg-white px-3 text-sm font-normal"
           >

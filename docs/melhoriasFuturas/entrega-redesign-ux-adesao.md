@@ -8,14 +8,14 @@ Demonstrar que a interface foi revisada para reduzir fricção, cliques desneces
 
 O redesign deve ser avaliado por perfil de usuário. O VIGIA+ possui, principalmente, os seguintes fluxos:
 
-| Perfil | Tarefa principal a observar |
-| --- | --- |
-| ACE de campo | Encontrar o imóvel, registrar a visita e consultar pendências/retornos |
-| ACE laboratorista | Registrar coleta, tubitos, recebimento e resultado da amostra |
-| Digitador | Transcrever ficha de papel e gerar consolidados |
-| Gestor | Conferir cobertura, atribuir setores, acompanhar ACEs e planejar o ciclo |
-| Administrador | Configurar prefeitura, usuários, módulos e políticas de acesso |
-| Profissional APS | Consultar informações autorizadas e alertas operacionais |
+| Perfil            | Tarefa principal a observar                                              |
+| ----------------- | ------------------------------------------------------------------------ |
+| ACE de campo      | Encontrar o imóvel, registrar a visita e consultar pendências/retornos   |
+| ACE laboratorista | Registrar coleta, tubitos, recebimento e resultado da amostra            |
+| Digitador         | Transcrever ficha de papel e gerar consolidados                          |
+| Gestor            | Conferir cobertura, atribuir setores, acompanhar ACEs e planejar o ciclo |
+| Administrador     | Configurar prefeitura, usuários, módulos e políticas de acesso           |
+| Profissional APS  | Consultar informações autorizadas e alertas operacionais                 |
 
 ## 2. Fundamentação teórica
 
@@ -119,14 +119,14 @@ Uma alteração só deve ser mantida quando não prejudicar os três critérios.
 
 Para cada fluxo analisado, produzir uma tabela como esta:
 
-| Item | Antes | Depois | Evidência |
-| --- | --- | --- | --- |
-| Telas percorridas | preencher | preencher | capturas ou gravação |
-| Cliques | preencher | preencher | contagem reproduzível |
-| Campos digitados | preencher | preencher | formulário comparado |
-| Tempo estimado | preencher | preencher | mesma tarefa e perfil |
-| Feedback | preencher | preencher | mensagem/estado visível |
-| Risco mitigado | preencher | preencher | justificativa técnica |
+| Item              | Antes     | Depois    | Evidência               |
+| ----------------- | --------- | --------- | ----------------------- |
+| Telas percorridas | preencher | preencher | capturas ou gravação    |
+| Cliques           | preencher | preencher | contagem reproduzível   |
+| Campos digitados  | preencher | preencher | formulário comparado    |
+| Tempo estimado    | preencher | preencher | mesma tarefa e perfil   |
+| Feedback          | preencher | preencher | mensagem/estado visível |
+| Risco mitigado    | preencher | preencher | justificativa técnica   |
 
 ### O que mudou
 

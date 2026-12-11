@@ -3,10 +3,13 @@ import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
 
 const specification = JSON.parse(
-  readFileSync(new URL("../openapi-v1.json", import.meta.url), "utf8"),
+  readFileSync(
+    new URL("../../../api/openapi-v1.json", import.meta.url),
+    "utf8",
+  ),
 );
 const expressSource = readFileSync(
-  new URL("../server/app.ts", import.meta.url),
+  new URL("../../../api/server/app.ts", import.meta.url),
   "utf8",
 );
 

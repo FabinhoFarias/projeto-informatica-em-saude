@@ -168,9 +168,11 @@ export default async function OverviewPage({
       id: String(cycle.id ?? ""),
       nome: String(cycle.nome ?? cycle.id ?? ""),
       status: String(cycle.status ?? ""),
+      inicio: String(cycle.inicio ?? ""),
+      fim: String(cycle.fim ?? ""),
     })),
     aceHistories,
   };
 
-  return <OverviewDashboard managerData={apiData} />;
+  return <OverviewDashboard key={cicloId} managerData={apiData} />;
 }

@@ -1,5 +1,11 @@
 import { spawnSync } from "node:child_process";
-import { openSync, closeSync, unlinkSync, statfsSync } from "node:fs";
+import {
+  openSync,
+  closeSync,
+  unlinkSync,
+  statfsSync,
+  readdirSync,
+} from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 
@@ -11,13 +17,26 @@ const formatFiles = [
   "api/**/*.{ts,tsx,mjs,json,md}",
   "components/**/*.{ts,tsx}",
   "scripts/*.{mjs,js,ts}",
-  "tests/*.{mjs,js,ts}",
+  "tests/**/*.{mjs,js,ts,tsx}",
   "*.{json,md,mjs,ts}",
 ];
+function collectTests(directory) {
+  return readdirSync(join(root, directory), { withFileTypes: true })
+    .flatMap((entry) => {
+      const path = join(directory, entry.name);
+      if (entry.isDirectory()) return collectTests(path);
+      return entry.isFile() && /\.test\.(mjs|js|ts|tsx)$/.test(entry.name)
+        ? [path]
+        : [];
+    })
+    .sort();
+}
 const commands = {
   typecheck: ["node_modules/typescript/bin/tsc", "--noEmit"],
   lint: [
     "node_modules/eslint/bin/eslint.js",
+    "--ignore-pattern",
+    "api/dist/**",
     ...source,
     "eslint.config.mjs",
     "next.config.ts",
@@ -28,16 +47,29 @@ const commands = {
     "--check",
     ...formatFiles,
   ],
+  "test:unit": [
+    "node_modules/tsx/dist/cli.mjs",
+    "--test",
+    "--test-concurrency=1",
+    ...collectTests("tests/unit"),
+  ],
+  "test:ui": [
+    "node_modules/tsx/dist/cli.mjs",
+    "--test",
+    "--test-concurrency=1",
+    ...collectTests("tests/ui"),
+  ],
+  "test:integration": [
+    "node_modules/tsx/dist/cli.mjs",
+    "--test",
+    "--test-concurrency=1",
+    ...collectTests("tests/integration"),
+  ],
   test: [
     "node_modules/tsx/dist/cli.mjs",
     "--test",
     "--test-concurrency=1",
-    "tests/api.test.ts",
-    "api/tests/operational-report-repository.test.ts",
-    "api/tests/openapi-contract.test.mjs",
-    "tests/hotspots.test.mjs",
-    "tests/marco-dois-rules.test.mjs",
-    "tests/update-progress.test.js",
+    ...collectTests("tests"),
   ],
 };
 const requested = process.argv[2] ?? "all";
@@ -64,7 +96,8 @@ try {
     const disk = statfsSync(root);
     // Testes unitários e de contrato usam um servidor efêmero e não precisam
     // do mesmo espaço reservado para build/formatação em massa.
-    const minimumFreeGiB = step === "test" || step === "typecheck" ? 1 : 10;
+    const minimumFreeGiB =
+      step.startsWith("test") || step === "typecheck" ? 1 : 10;
     if (disk.bavail * disk.bsize < minimumFreeGiB * 1024 ** 3) {
       throw new Error(
         `Verificação cancelada: são necessários ${minimumFreeGiB} GiB livres no volume do projeto.`,

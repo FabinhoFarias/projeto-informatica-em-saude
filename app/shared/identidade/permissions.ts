@@ -19,6 +19,11 @@ export function getRoleHomeRoute(role: Role) {
   return roleHomeRoutes[role];
 }
 
+/** Retorna a página inicial do perfil quando ele tenta abrir uma rota restrita. */
+export function getUnauthorizedRouteRedirect(role: Role, pathname: string) {
+  return canAccessPath(role, pathname) ? null : getRoleHomeRoute(role);
+}
+
 export const roleLabels: Record<Role, string> = {
   ADMIN: "Administrador do Sistema",
   GESTOR: "Gestor de Saúde Municipal",

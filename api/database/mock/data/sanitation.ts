@@ -9,6 +9,7 @@ export const mockSanitation = [
     prazo: "2026-11-28",
     status: "EM_TRATATIVA",
     observacoes: "Coleta programada e vistoria do ACE solicitadas.",
+    agravos: ["Água parada", "Resíduos acumulados"],
   },
   {
     id: "san-002",
@@ -20,6 +21,7 @@ export const mockSanitation = [
     prazo: "2026-11-26",
     status: "ABERTO",
     observacoes: "Necessária notificação do proprietário.",
+    agravos: ["Água parada", "Terreno sem manutenção"],
   },
   {
     id: "san-003",
@@ -31,6 +33,7 @@ export const mockSanitation = [
     prazo: "2026-11-24",
     status: "RESOLVIDO",
     observacoes: "Vedação realizada durante a visita do ciclo atual.",
+    agravos: ["Recipiente sem vedação"],
   },
   {
     id: "san-004",
@@ -42,6 +45,7 @@ export const mockSanitation = [
     prazo: "2026-12-02",
     status: "ABERTO",
     observacoes: "Aguardando remoção dos pneus.",
+    agravos: ["Pneus expostos", "Água parada"],
   },
   {
     id: "san-005",
@@ -53,6 +57,7 @@ export const mockSanitation = [
     prazo: "2026-11-30",
     status: "EM_TRATATIVA",
     observacoes: "Ordem de serviço registrada.",
+    agravos: ["Canaleta obstruída", "Água parada"],
   },
 ];
 const recifeNeighborhoods = ["Boa Viagem", "Casa Amarela", "Várzea", "Ibura"];

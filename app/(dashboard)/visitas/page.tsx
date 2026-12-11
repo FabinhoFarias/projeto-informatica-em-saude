@@ -4,13 +4,7 @@ import type { SectorPropertyDTO } from "@/app/api/contracts";
 
 export const instant = false;
 
-export default async function VisitsPage({
-  searchParams: _searchParams,
-}: {
-  searchParams: Promise<{ page?: string }>;
-}) {
-  const properties = await apiServerFetch<SectorPropertyDTO[]>(
-    "/v1/imoveis?limit=1000",
-  );
+export default async function VisitsPage() {
+  const properties = await apiServerFetch<SectorPropertyDTO[]>("/v1/imoveis");
   return <VisitsWorkspace properties={properties} />;
 }
