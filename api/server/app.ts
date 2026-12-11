@@ -151,6 +151,14 @@ export function createApi(
       limit: process.env.NODE_ENV === "test" ? 10_000 : 120,
       standardHeaders: "draft-8",
       legacyHeaders: false,
+      handler: (_request, response) =>
+        response.status(429).json({
+          error: {
+            code: "RATE_LIMITED",
+            message:
+              "Muitas solicitações em pouco tempo. Aguarde um instante e tente novamente.",
+          },
+        }),
     }),
   );
   app.use((request, response, next) => {
@@ -159,7 +167,9 @@ export function createApi(
         request.header("x-forwarded-proto") ??
         (request.secure ? "https" : "http");
       if (protocol !== "https")
-        return response.status(426).json({ error: "HTTPS obrigatório" });
+        return response.status(426).json({
+          error: "Esta operação exige uma conexão segura HTTPS.",
+        });
     }
     return next();
   });
@@ -1202,6 +1212,17 @@ export function createApi(
       const visitados = snapshot.assignedProperties.filter((property) =>
         snapshot.visitedPropertyIds.has(property.id),
       ).length;
+      const visitadosMunicipais = snapshot.properties.filter((property) =>
+        snapshot.visitedPropertyIds.has(property.id),
+      ).length;
+      const pendentesMunicipais = Math.max(
+        0,
+        snapshot.properties.length - visitadosMunicipais,
+      );
+      const semAtribuicao = Math.max(
+        0,
+        snapshot.properties.length - atribuidos,
+      );
       return response.json({
         data: {
           municipalityId: request.user!.municipalityId,
@@ -1211,6 +1232,15 @@ export function createApi(
           pendentes: Math.max(0, atribuidos - visitados),
           percentual: atribuidos
             ? Math.round((visitados / atribuidos) * 100)
+            : 0,
+          totalImoveisMunicipais: snapshot.properties.length,
+          visitadosMunicipais,
+          pendentesMunicipais,
+          semAtribuicao,
+          percentualMunicipal: snapshot.properties.length
+            ? Math.round(
+                (visitadosMunicipais / snapshot.properties.length) * 100,
+              )
             : 0,
         },
       });

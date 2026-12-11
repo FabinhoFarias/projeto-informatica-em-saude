@@ -2,6 +2,19 @@ import crypto from "node:crypto";
 import type { NextFunction, Request, RequestHandler, Response } from "express";
 import { z } from "zod";
 
+const codigoPorStatus: Record<number, string> = {
+  400: "BAD_REQUEST",
+  401: "UNAUTHENTICATED",
+  403: "FORBIDDEN",
+  404: "NOT_FOUND",
+  409: "CONFLICT",
+  413: "PAYLOAD_TOO_LARGE",
+  422: "UNPROCESSABLE",
+  426: "HTTPS_REQUIRED",
+  429: "RATE_LIMITED",
+  503: "SERVICE_UNAVAILABLE",
+};
+
 export const requestContext: RequestHandler = (request, response, next) => {
   const supplied = request.header("x-request-id") ?? "";
   const requestId = /^[A-Za-z0-9._:-]{1,100}$/.test(supplied)
@@ -37,19 +50,7 @@ export const requestContext: RequestHandler = (request, response, next) => {
       const code =
         typeof details?.code === "string"
           ? details.code
-          : response.statusCode === 400
-            ? "BAD_REQUEST"
-            : response.statusCode === 401
-              ? "UNAUTHENTICATED"
-              : response.statusCode === 403
-                ? "FORBIDDEN"
-                : response.statusCode === 404
-                  ? "NOT_FOUND"
-                  : response.statusCode === 409
-                    ? "CONFLICT"
-                    : response.statusCode === 429
-                      ? "RATE_LIMITED"
-                      : "REQUEST_FAILED";
+          : (codigoPorStatus[response.statusCode] ?? "REQUEST_FAILED");
       return json({
         error: {
           code,
@@ -59,6 +60,27 @@ export const requestContext: RequestHandler = (request, response, next) => {
         },
       });
     }
+
+    if (
+      response.statusCode >= 200 &&
+      response.statusCode < 300 &&
+      response.statusCode !== 204 &&
+      typeof body === "object" &&
+      body !== null &&
+      !Array.isArray(body) &&
+      !("message" in body)
+    ) {
+      const message =
+        response.statusCode === 201
+          ? "Registro criado com sucesso."
+          : response.statusCode === 202
+            ? "Solicitação aceita para processamento."
+            : request.method === "GET"
+              ? "Consulta realizada com sucesso."
+              : "Operação realizada com sucesso.";
+      return json({ message, ...body });
+    }
+
     return json(body);
   }) as Response["json"];
 
@@ -98,9 +120,13 @@ export function apiErrorHandler(
       : 500;
   const isClientError = status >= 400 && status < 500;
   const message =
-    isClientError && error instanceof Error
-      ? error.message
-      : "Erro interno ao processar a solicitação.";
+    status === 400
+      ? "O corpo da solicitação está inválido. Confira o JSON enviado e tente novamente."
+      : status === 413
+        ? "O corpo da solicitação ultrapassa o tamanho permitido. Reduza os dados enviados e tente novamente."
+        : isClientError && error instanceof Error
+          ? error.message
+          : "Ocorreu um erro interno ao processar a solicitação. Tente novamente mais tarde.";
   return response.status(isClientError ? status : 500).json({
     error: {
       code: status === 413 ? "PAYLOAD_TOO_LARGE" : "INTERNAL_ERROR",

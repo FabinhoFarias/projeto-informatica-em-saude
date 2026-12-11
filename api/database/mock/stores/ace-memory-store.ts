@@ -10,25 +10,63 @@ const IDS_ACES_RECIFE = ["recife-u-4", "recife-u-5"];
 const IMOVEIS_ATRIBUIDOS = imoveisMockados.filter(
   (imovel) => imovel.assignedAceId,
 );
-const IMOVEIS_COM_VISITAS_INICIAIS = PREFEITURAS_DEMONSTRACAO.flatMap(
-  (idPrefeitura) => {
-    const imoveisDaPrefeitura = IMOVEIS_ATRIBUIDOS.filter(
-      (imovel) => imovel.municipalityId === idPrefeitura,
-    );
-    const bairros = [
-      ...new Set(imoveisDaPrefeitura.map((imovel) => imovel.neighborhood)),
-    ];
-    return bairros.flatMap((bairro, indice) => {
-      const imoveisDoBairro = imoveisDaPrefeitura.filter(
-        (imovel) => imovel.neighborhood === bairro,
+const PERCENTUAL_COBERTURA_INICIAL_POR_ACE: Record<string, number> = {
+  "u-4": 95,
+  "u-5": 99,
+  "u-8": 98,
+  "u-10": 90,
+};
+
+function imoveisElegiveisParaVisitaDemonstrativa(
+  idPrefeitura: string,
+  idAce: string,
+) {
+  const imoveisDoAce = IMOVEIS_ATRIBUIDOS.filter(
+    (imovel) =>
+      imovel.municipalityId === idPrefeitura && imovel.assignedAceId === idAce,
+  );
+  if (idPrefeitura !== "lagoa-de-itaenga") return imoveisDoAce;
+
+  const percentual = PERCENTUAL_COBERTURA_INICIAL_POR_ACE[idAce] ?? 0;
+  const quantidadeVisitada = Math.round(
+    (imoveisDoAce.length * percentual) / 100,
+  );
+  return imoveisDoAce.slice(0, quantidadeVisitada);
+}
+
+type ImovelDemonstrativoComPrefeitura = {
+  imovel: (typeof IMOVEIS_ATRIBUIDOS)[number];
+  idPrefeitura: string;
+};
+
+const IMOVEIS_COM_VISITAS_INICIAIS =
+  PREFEITURAS_DEMONSTRACAO.flatMap<ImovelDemonstrativoComPrefeitura>(
+    (idPrefeitura) => {
+      if (idPrefeitura === "lagoa-de-itaenga") {
+        return IDS_ACES_LAGOA.flatMap((idAce) =>
+          imoveisElegiveisParaVisitaDemonstrativa(idPrefeitura, idAce).map(
+            (imovel) => ({ imovel, idPrefeitura }),
+          ),
+        );
+      }
+
+      const imoveisDaPrefeitura = IMOVEIS_ATRIBUIDOS.filter(
+        (imovel) => imovel.municipalityId === idPrefeitura,
       );
-      const cobertura = 30 + (indice * 40) / Math.max(1, bairros.length - 1);
-      return imoveisDoBairro
-        .slice(0, Math.round((imoveisDoBairro.length * cobertura) / 100))
-        .map((imovel) => ({ imovel, idPrefeitura }));
-    });
-  },
-);
+      const bairros = [
+        ...new Set(imoveisDaPrefeitura.map((imovel) => imovel.neighborhood)),
+      ];
+      return bairros.flatMap((bairro, indice) => {
+        const imoveisDoBairro = imoveisDaPrefeitura.filter(
+          (imovel) => imovel.neighborhood === bairro,
+        );
+        const cobertura = 30 + (indice * 40) / Math.max(1, bairros.length - 1);
+        return imoveisDoBairro
+          .slice(0, Math.round((imoveisDoBairro.length * cobertura) / 100))
+          .map((imovel) => ({ imovel, idPrefeitura }));
+      });
+    },
+  );
 const visitas: StoredRecord[] = IMOVEIS_COM_VISITAS_INICIAIS.map(
   ({ imovel, idPrefeitura }, indice) => {
     const idsAces =
@@ -183,22 +221,23 @@ function gerarVisitasDemonstrativasEmDiasUteis() {
       idPrefeitura === "recife" ? "recife-ciclo-2026-6" : "ciclo-2026-6";
     for (const [indiceData, dataAtividade] of datasUteis.entries()) {
       for (const [indiceAce, idAce] of idsAces.entries()) {
-        const imoveisDoAce = IMOVEIS_ATRIBUIDOS.filter(
-          (imovel) =>
-            imovel.municipalityId === idPrefeitura &&
-            imovel.assignedAceId === idAce,
+        const imoveisElegiveis = imoveisElegiveisParaVisitaDemonstrativa(
+          idPrefeitura,
+          idAce,
         );
         let quantidadeAdicionada = 0;
         const indiceInicial =
-          (indiceData * 50) % Math.max(1, imoveisDoAce.length);
+          (indiceData * 50) % Math.max(1, imoveisElegiveis.length);
 
         for (
           let deslocamento = 0;
-          deslocamento < imoveisDoAce.length && quantidadeAdicionada < 50;
+          deslocamento < imoveisElegiveis.length && quantidadeAdicionada < 50;
           deslocamento += 1
         ) {
           const imovel =
-            imoveisDoAce[(indiceInicial + deslocamento) % imoveisDoAce.length];
+            imoveisElegiveis[
+              (indiceInicial + deslocamento) % imoveisElegiveis.length
+            ];
           if (!imovel) continue;
           const chaveImovelData = `${imovel.id}:${dataAtividade}`;
           if (chavesImovelDataExistentes.has(chaveImovelData)) continue;

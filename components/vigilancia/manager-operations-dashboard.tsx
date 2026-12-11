@@ -23,6 +23,11 @@ export interface ManagerDashboardData {
     visitados: number;
     pendentes: number;
     percentual: number;
+    totalImoveisMunicipais?: number;
+    visitadosMunicipais?: number;
+    pendentesMunicipais?: number;
+    semAtribuicao?: number;
+    percentualMunicipal?: number;
   };
   territories: Array<{
     id: string;
@@ -165,6 +170,13 @@ export function ManagerOperationsDashboard({
   const visited = rows.reduce((sum, row) => sum + row.visited, 0);
   const sectors = rows.reduce((sum, row) => sum + row.sectors, 0);
   const coverage = properties ? Math.round((visited / properties) * 100) : 0;
+  const coberturaMunicipal = apiData.coverage.percentualMunicipal ?? coverage;
+  const visitadosMunicipais = apiData.coverage.visitadosMunicipais ?? visited;
+  const totalImoveisMunicipais =
+    apiData.coverage.totalImoveisMunicipais ?? properties;
+  const pendentesMunicipais =
+    apiData.coverage.pendentesMunicipais ?? properties - visited;
+  const imoveisSemAtribuicao = apiData.coverage.semAtribuicao ?? 0;
   const completed = rows.filter((row) => row.coverage >= 80).length;
   const selectedAce = aceRows.find((ace) => ace.id === selectedAceId);
   const selectedHistory = selectedAce
@@ -213,8 +225,8 @@ export function ManagerOperationsDashboard({
       >
         <MetricCard
           label="Cobertura municipal"
-          value={`${coverage}%`}
-          detail="Imóveis visitados no ciclo atual"
+          value={`${coberturaMunicipal}%`}
+          detail={`${visitadosMunicipais} de ${totalImoveisMunicipais} imóveis visitados no ciclo`}
           trend="Meta: 80%"
         />
         <MetricCard
@@ -228,9 +240,9 @@ export function ManagerOperationsDashboard({
           detail="Setores de campo no ciclo"
         />
         <MetricCard
-          label="Imóveis pendentes"
-          value={String(properties - visited)}
-          detail="Visitas ou retornos necessários"
+          label="Imóveis a visitar"
+          value={String(pendentesMunicipais)}
+          detail={`${imoveisSemAtribuicao} ainda sem ACE atribuído`}
         />
       </section>
       <div className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">

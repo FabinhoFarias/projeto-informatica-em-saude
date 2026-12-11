@@ -84,8 +84,14 @@ export default function PublicDocsPage() {
           protegido por autenticação.
         </p>
         <Link
+          href="/docs/api"
+          className="mt-6 inline-flex min-h-11 items-center border border-emerald-800 px-5 text-sm font-semibold text-emerald-900 hover:bg-emerald-50"
+        >
+          Explorar documentação da API
+        </Link>
+        <Link
           href="/login"
-          className="mt-6 inline-flex min-h-11 items-center bg-emerald-800 px-5 text-sm font-semibold text-white hover:bg-emerald-900"
+          className="ml-3 mt-6 inline-flex min-h-11 items-center bg-emerald-800 px-5 text-sm font-semibold text-white hover:bg-emerald-900"
         >
           Entrar na plataforma
         </Link>
